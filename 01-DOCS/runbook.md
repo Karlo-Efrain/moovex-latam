@@ -104,6 +104,8 @@ for port in 5101 5102 5103 5104; do curl -s --max-time 3 http://127.0.0.1:$port/
 ```bash
 sudo tar -czf /home/opc/backup-manual-$(date +## 5. Escalación
 
+## 5. Escalación
+
 Llamar a humano si: cerebro no arranca tras 3 intentos, postgres no responde, backup no restaura, acceso no autorizado, pérdida de datos.
 
 **Snapshot antes de escalar:**
@@ -111,7 +113,6 @@ Llamar a humano si: cerebro no arranca tras 3 intentos, postgres no responde, ba
 { date; for svc in moovex-*; do echo -n "$svc: "; systemctl is-active $svc; done; for port in 5100 5101 5102 5103 5104; do curl -s http://127.0.0.1:$port/health; done; git log --oneline -3; } > /tmp/snapshot-$(date +)
 ```
 
-Llamar a humano si: cerebro no arranca tras 3 intentos, postgres no responde, backup no restaura, acceso no autorizado, pérdida de datos.
 
 ## 6. Referencia rápida
 

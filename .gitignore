@@ -14,3 +14,6 @@ venv/
 01-DOCS/specs/_test_*/
 01-DOCS/specs/_e2e_test/
 /tmp/
+
+# Logs
+06-LOGS/
