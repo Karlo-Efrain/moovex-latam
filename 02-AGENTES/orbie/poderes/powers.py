@@ -1911,4 +1911,3 @@ def poder_sdd_pipeline(params: dict) -> dict:
         return pipeline.run(params, cerebro="orbie")
     except Exception as e:
         return _error("poder_sdd_pipeline", "E_INTERNAL", str(e))
-# CD test Fri Nov 27 12:20:17 AM CST 2026
