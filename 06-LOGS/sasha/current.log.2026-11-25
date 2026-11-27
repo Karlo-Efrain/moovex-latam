@@ -1,2 +1,0 @@
-2026-11-25 21:41:39,108 INFO sasha poder_buscar: patron='PODERES_ASIGNADOS' archivos=47 resultados=3 truncado=False
-2026-11-25 21:59:46,304 INFO sasha poder_buscar: patron='poder_memoria' rutas=3 resultados=5 truncado=True

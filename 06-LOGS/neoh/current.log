@@ -1,4 +1,0 @@
-2026-11-26 12:12:00,948 INFO neoh poder_crear_archivo: /home/opc/moovex-latam-v3/tmp_validate/test.txt (4 B, modo=w)
-2026-11-26 13:07:31,509 INFO neoh poder_leer_archivo: /home/opc/moovex-latam-v3/01-DOCS/matriz_distribucion.md (500 B)
-2026-11-26 13:21:14,431 INFO neoh poder_crear_archivo: /home/opc/moovex-latam-v3/tmp_test/test.txt (4 B, modo=w)
-2026-11-26 13:21:14,431 INFO neoh poder_crear_archivo: /home/opc/moovex-latam-v3/tmp_test/test.txt (5 B, modo=a)
