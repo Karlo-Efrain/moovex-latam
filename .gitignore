@@ -3,6 +3,13 @@ __pycache__/
 venv/
 .venv/
 *.bak-*
+
+# Datos de usuario (nunca en git)
+09-DATA/
+13-SECRETS/
+14-SEGURIDAD/claves/
+
+# Backups y temporales
 *.tar.gz
 01-DOCS/specs/_test_*/
 01-DOCS/specs/_e2e_test/

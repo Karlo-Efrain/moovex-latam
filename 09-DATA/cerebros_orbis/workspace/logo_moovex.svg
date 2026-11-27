@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" width="400" height="200">
-    <rect width="400" height="200" fill="#05080f" rx="10"/>
-    <rect x="10" y="10" width="380" height="180" fill="none" stroke="#00e5ff" stroke-width="2" rx="8"/>
-    <text x="200" y="100" font-family="Arial, sans-serif" font-size="36" font-weight="bold" fill="#00e5ff" text-anchor="middle" dominant-baseline="middle">MOOVEX</text>
-    <text x="200" y="140" font-family="Arial, sans-serif" font-size="14" fill="#7a8ea6" text-anchor="middle" dominant-baseline="middle">MOOVEX LATAM</text>
-</svg>

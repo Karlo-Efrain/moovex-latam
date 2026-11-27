@@ -1,6 +1,0 @@
-Capítulo 1
-Este es el primer capítulo del libro. Habla sobre el comienzo de la historia.
-Capítulo 2
-Este es el segundo capítulo. La trama se complica.
-Capítulo 3
-Este es el tercer capítulo. El clímax de la historia.
