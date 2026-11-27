@@ -108,4 +108,19 @@ Llamar a humano si: cerebro no arranca tras 3 intentos, postgres no responde, ba
 
 **Snapshot antes de escalar:**
 ```bash
-{ date; for svc in moovex-*; do echo -n "$svc: "; systemctl is-active $svc; done; for port in 5100 5101 5102 5103 5104; do curl -s http://127.0.0.1:$port/health; done; git log --oneline -3; } > /tmp/snapshot-$(date +
+{ date; for svc in moovex-*; do echo -n "$svc: "; systemctl is-active $svc; done; for port in 5100 5101 5102 5103 5104; do curl -s http://127.0.0.1:$port/health; done; git log --oneline -3; } > /tmp/snapshot-$(date +)
+```
+
+Llamar a humano si: cerebro no arranca tras 3 intentos, postgres no responde, backup no restaura, acceso no autorizado, pérdida de datos.
+
+## 6. Referencia rápida
+
+**Puertos:** 5100 moovnet · 5101 orbie · 5102 arieh · 5103 sasha · 5104 neoh · 5432 postgres · 11434 ollama · 8083 nginx
+
+**Env:** orbie=/etc/moovex-orbie.env · arieh=/etc/moovex/arieh.env · sasha/neoh=/etc/moovex-secrets/*.env
+
+**NUNCA sin backup:** rm -rf 02-AGENTES/01-DOCS/04-COMPARTIDO · git reset --hard · DROP DATABASE · systemctl disable moovex-*
+
+---
+
+**Lecciones aplicadas:** #48/#49 (verificar backups) · #60 (no sed en Python) · #69 (bloques >40 líneas → printf) · #70 (ast, no index) · #71 (backup-sesion-final)
