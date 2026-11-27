@@ -1,0 +1,358 @@
+version: '1.0'
+agentes:
+  orbie:
+    modelo: deepseek-flash
+    provider: deepseek
+    skills:
+    - nombre: verify_book
+      tipo: skill
+      local_only: false
+    poderes:
+    - nombre: poder_analisis_causa_raiz
+      tipo: poder
+      local_only: false
+    - nombre: poder_analisis_criptoactivos
+      tipo: poder
+      local_only: false
+    - nombre: poder_analisis_derivados
+      tipo: poder
+      local_only: false
+    - nombre: poder_analisis_fundamental
+      tipo: poder
+      local_only: false
+    - nombre: poder_analisis_intermercado
+      tipo: poder
+      local_only: false
+    - nombre: poder_analisis_liquidaciones_apalancamiento
+      tipo: poder
+      local_only: false
+    - nombre: poder_analisis_materias_primas
+      tipo: poder
+      local_only: false
+    - nombre: poder_analisis_mercado
+      tipo: poder
+      local_only: false
+    - nombre: poder_analisis_renta_variable
+      tipo: poder
+      local_only: false
+    - nombre: poder_analisis_sentimiento_mercado
+      tipo: poder
+      local_only: false
+    - nombre: poder_analisis_tecnico
+      tipo: poder
+      local_only: false
+    - nombre: poder_analisis_volatilidad
+      tipo: poder
+      local_only: false
+    - nombre: poder_analizar_codigo
+      tipo: poder
+      local_only: false
+    - nombre: poder_analizar_financiero
+      tipo: poder
+      local_only: false
+    - nombre: poder_aprendizaje_refuerzo_inverso
+      tipo: poder
+      local_only: false
+    - nombre: poder_autorizacion
+      tipo: poder
+      local_only: false
+    - nombre: poder_backtesting
+      tipo: poder
+      local_only: false
+    - nombre: poder_backup
+      tipo: poder
+      local_only: false
+    - nombre: poder_bdatos
+      tipo: poder
+      local_only: false
+    - nombre: poder_buscar
+      tipo: poder
+      local_only: false
+    - nombre: poder_buscar_web
+      tipo: poder
+      local_only: false
+    - nombre: poder_catalogo_habilidades
+      tipo: poder
+      local_only: false
+    - nombre: poder_ciberseguridad
+      tipo: poder
+      local_only: false
+    - nombre: poder_clonacion_sistemas
+      tipo: poder
+      local_only: false
+    - nombre: poder_clonacion_web
+      tipo: poder
+      local_only: false
+    - nombre: poder_conectar_cerebros
+      tipo: poder
+      local_only: false
+    - nombre: poder_confianza_evidencia
+      tipo: poder
+      local_only: false
+    - nombre: poder_continuidad_operativa
+      tipo: poder
+      local_only: false
+    - nombre: poder_contratos
+      tipo: poder
+      local_only: false
+    - nombre: poder_control_circuitos
+      tipo: poder
+      local_only: false
+    - nombre: poder_control_costos
+      tipo: poder
+      local_only: false
+    - nombre: poder_control_versiones
+      tipo: poder
+      local_only: false
+    - nombre: poder_creacion_literaria
+      tipo: poder
+      local_only: false
+    - nombre: poder_crear_archivo
+      tipo: poder
+      local_only: false
+    - nombre: poder_crear_tarea
+      tipo: poder
+      local_only: false
+    - nombre: poder_creativo
+      tipo: poder
+      local_only: false
+    - nombre: poder_critica_creativa
+      tipo: poder
+      local_only: false
+    - nombre: poder_cumplimiento_normativo
+      tipo: poder
+      local_only: false
+    - nombre: poder_deep_research_multicerebro
+      tipo: poder
+      local_only: false
+    - nombre: poder_desplegar_skill
+      tipo: poder
+      local_only: false
+    - nombre: poder_diagnostico_servicio
+      tipo: poder
+      local_only: false
+    - nombre: poder_diseno
+      tipo: poder
+      local_only: false
+    - nombre: poder_diseno_curricular
+      tipo: poder
+      local_only: false
+    - nombre: poder_econometrico
+      tipo: poder
+      local_only: false
+    - nombre: poder_editorial
+      tipo: poder
+      local_only: false
+    - nombre: poder_ejecutar_comando
+      tipo: poder
+      local_only: false
+    - nombre: poder_embeddings
+      tipo: poder
+      local_only: false
+    - nombre: poder_enrutar
+      tipo: poder
+      local_only: false
+    - nombre: poder_ensenanza
+      tipo: poder
+      local_only: false
+    - nombre: poder_especulacion
+      tipo: poder
+      local_only: false
+    - nombre: poder_estado_sistema
+      tipo: poder
+      local_only: false
+    - nombre: poder_estrategia
+      tipo: poder
+      local_only: false
+    - nombre: poder_evaluacion_educativa
+      tipo: poder
+      local_only: false
+    - nombre: poder_evaluacion_inteligencia
+      tipo: poder
+      local_only: false
+    - nombre: poder_generar_pagina
+      tipo: poder
+      local_only: false
+    - nombre: poder_gestion_cambios
+      tipo: poder
+      local_only: false
+    - nombre: poder_gestion_conocimiento
+      tipo: poder
+      local_only: false
+    - nombre: poder_gestion_dependencias
+      tipo: poder
+      local_only: false
+    - nombre: poder_gestion_portafolio
+      tipo: poder
+      local_only: false
+    - nombre: poder_gestion_proyecto
+      tipo: poder
+      local_only: false
+    - nombre: poder_gestion_publicaciones
+      tipo: poder
+      local_only: false
+    - nombre: poder_gestion_recursos
+      tipo: poder
+      local_only: false
+    - nombre: poder_gestion_universo_activos
+      tipo: poder
+      local_only: false
+    - nombre: poder_gobernanza
+      tipo: poder
+      local_only: false
+    - nombre: poder_imagenes
+      tipo: poder
+      local_only: false
+    - nombre: poder_ingenieria
+      tipo: poder
+      local_only: false
+    - nombre: poder_ingenieria_inversa_asistida
+      tipo: poder
+      local_only: false
+    - nombre: poder_ingenieria_inversa_software
+      tipo: poder
+      local_only: false
+    - nombre: poder_ingesta_datos_mercado
+      tipo: poder
+      local_only: false
+    - nombre: poder_inspeccionar
+      tipo: poder
+      local_only: false
+    - nombre: poder_integraciones
+      tipo: poder
+      local_only: false
+    - nombre: poder_inteligencia_onchain
+      tipo: poder
+      local_only: false
+    - nombre: poder_investigacion_cientifica
+      tipo: poder
+      local_only: false
+    - nombre: poder_investigacion_operaciones
+      tipo: poder
+      local_only: false
+    - nombre: poder_lectura_graficos
+      tipo: poder
+      local_only: false
+    - nombre: poder_leer_archivo
+      tipo: poder
+      local_only: false
+    - nombre: poder_legal
+      tipo: poder
+      local_only: false
+    - nombre: poder_listar_herramientas
+      tipo: poder
+      local_only: false
+    - nombre: poder_macroeconomico
+      tipo: poder
+      local_only: false
+    - nombre: poder_mapear_sistema
+      tipo: poder
+      local_only: false
+    - nombre: poder_marketing
+      tipo: poder
+      local_only: false
+    - nombre: poder_matematicas
+      tipo: poder
+      local_only: false
+    - nombre: poder_memoria
+      tipo: poder
+      local_only: false
+    - nombre: poder_microeconomico
+      tipo: poder
+      local_only: false
+    - nombre: poder_microestructura_mercado
+      tipo: poder
+      local_only: false
+    - nombre: poder_modelos_negocio
+      tipo: poder
+      local_only: false
+    - nombre: poder_negociacion
+      tipo: poder
+      local_only: false
+    - nombre: poder_notificar
+      tipo: poder
+      local_only: false
+    - nombre: poder_optimizacion_rendimiento
+      tipo: poder
+      local_only: false
+    - nombre: poder_planificacion
+      tipo: poder
+      local_only: false
+    - nombre: poder_programar_sistema
+      tipo: poder
+      local_only: false
+    - nombre: poder_proteccion_cibernetica
+      tipo: poder
+      local_only: false
+    - nombre: poder_recuperacion
+      tipo: poder
+      local_only: false
+    - nombre: poder_registro_usuario
+      tipo: poder
+      local_only: false
+    - nombre: poder_regresion
+      tipo: poder
+      local_only: false
+    - nombre: poder_respuesta_incidentes
+      tipo: poder
+      local_only: false
+    - nombre: poder_revision_adversarial
+      tipo: poder
+      local_only: false
+    - nombre: poder_riesgo
+      tipo: poder
+      local_only: false
+    - nombre: poder_rollback
+      tipo: poder
+      local_only: false
+    - nombre: poder_salud_cerebros
+      tipo: poder
+      local_only: false
+    - nombre: poder_secretos
+      tipo: poder
+      local_only: false
+    - nombre: poder_seguimiento_ballenas
+      tipo: poder
+      local_only: false
+    - nombre: poder_seguridad_ejecucion
+      tipo: poder
+      local_only: false
+    - nombre: poder_traducir_texto
+      tipo: poder
+      local_only: false
+    - nombre: poder_trazabilidad
+      tipo: poder
+      local_only: false
+    - nombre: poder_validacion_datos_mercado
+      tipo: poder
+      local_only: false
+    - nombre: poder_verificacion_resultado
+      tipo: poder
+      local_only: false
+    - nombre: poder_verificar_skill
+      tipo: poder
+      local_only: false
+  arieh:
+    modelo: qwen2.5:3b
+    provider: qwen
+    skills:
+    - nombre: quantitative_intelligence
+      tipo: skill
+      local_only: true
+    - nombre: investment_intelligence
+      tipo: skill
+      local_only: true
+  sasha:
+    modelo: gemini-3.5-flash-lite
+    provider: gemini
+    skills:
+    - nombre: general_assistant
+      tipo: skill
+      local_only: false
+  neoh:
+    modelo: openai/gpt-oss-120b
+    provider: groq
+    skills:
+    - nombre: analyze_text
+      tipo: skill
+      local_only: false

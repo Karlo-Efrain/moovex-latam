@@ -1,0 +1,3 @@
+2026-11-13 07:38:18,793 INFO audit upload file_id=*** filename=test_reconexion.txt size=32
+2026-11-13 07:38:24,951 INFO audit task async id=test_reconexion job_id=*** skill=verify_book
+2026-11-13 07:39:18,153 INFO audit task async id=test_reconexion2 job_id=*** skill=verify_book

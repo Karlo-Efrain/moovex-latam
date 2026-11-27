@@ -1,0 +1,407 @@
+Generado desde matriz_distribucion.md (110 poderes).
+Cada poder: docstring, validación, resultado estructurado, log.
+"""
+
+import json
+import os
+import sys
+import time
+from datetime import datetime
+
+sys.path.insert(0, "/home/opc/moovex-latam-v3/04-COMPARTIDO/lib")
+import httputil
+import logutil
+import llm_client
+
+PODERES_ASIGNADOS = [
+    "poder_salud_cerebros",
+    "poder_trazabilidad",
+    "poder_memoria",
+    "poder_enrutar",
+    "poder_estado_sistema",
+    "poder_catalogo_habilidades",
+    "poder_listar_herramientas",
+    "poder_inspeccionar",
+    "poder_diagnostico_servicio",
+]
+
+
+def _ok(poder, data):
+    """Resultado estructurado de éxito."""
+    return {"status": "ok", "poder": poder, "data": data}
+
+
+def _error(poder, code, detail):
+    """Resultado estructurado de error."""
+    return {"status": "error", "poder": poder, "error": {"code": code, "detail": detail}}
+
+
+def poder_salud_cerebros(params: dict) -> dict:
+    """Poder 1: Ping /health a :5100-:5104, Ollama y nginx.
+
+    Args:
+        params: dict opcional con {"timeout": 3}
+    Returns:
+        dict con status, poder, data (lista de servicios con estado y latencia)
+    """
+    timeout = params.get("timeout", 3) if isinstance(params, dict) else 3
+    servicios = [
+        ("moovnet", "http://127.0.0.1:5100/health"),
+        ("orbie",   "http://127.0.0.1:5101/health"),
+        ("arieh",   "http://127.0.0.1:5102/health"),
+        ("sasha",   "http://127.0.0.1:5103/health"),
+        ("neoh",    "http://127.0.0.1:5104/health"),
+        ("ollama",  "http://127.0.0.1:11434/api/tags"),
+        ("nginx",   "http://127.0.0.1:8083/"),
+    ]
+    resultados = []
+    for nombre, url in servicios:
+        t0 = time.time()
+        try:
+            import urllib.request
+            with urllib.request.urlopen(url, timeout=timeout) as resp:
+                latencia = round((time.time() - t0) * 1000, 2)
+                resultados.append({
+                    "servicio": nombre,
+                    "vivo": True,
+                    "status_http": resp.status,
+                    "latencia_ms": latencia,
+                })
+        except Exception as e:
+            latencia = round((time.time() - t0) * 1000, 2)
+            resultados.append({
+                "servicio": nombre,
+                "vivo": False,
+                "error": str(e),
+                "latencia_ms": latencia,
+            })
+    vivos = sum(1 for r in resultados if r["vivo"])
+    return _ok("poder_salud_cerebros", {
+        "total": len(servicios),
+        "vivos": vivos,
+        "caidos": len(servicios) - vivos,
+        "servicios": resultados,
+    })
+
+
+def poder_trazabilidad(params: dict) -> dict:
+    """Poder 2: Registra una petición en Postgres (tabla requests).
+
+    Args:
+        params: dict con {
+            "agente": str, "skill": str, "envelope_id": str,
+            "status": str, "detalle": str (opcional)
+        }
+    Returns:
+        dict con status, poder, data (id de la fila insertada)
+    """
+    import psycopg2
+    requeridos = ["agente", "skill", "envelope_id", "status"]
+    faltantes = [k for k in requeridos if k not in params]
+    if faltantes:
+        return _error("poder_trazabilidad", "E_BAD_REQUEST",
+                      "faltan campos: " + ", ".join(faltantes))
+    try:
+        conn = psycopg2.connect(
+            host=os.environ.get("PGHOST", "127.0.0.1"),
+            port=os.environ.get("PGPORT", "5432"),
+            dbname=os.environ.get("PGDATABASE", "moovex"),
+            user=os.environ.get("PGUSER", "moovex"),
+            password=os.environ.get("PGPASSWORD", ""),
+        )
+        cur = conn.cursor()
+        cur.execute(
+            "INSERT INTO requests (agente, skill, envelope_id, status, detalle, ts) "
+            "VALUES (%s, %s, %s, %s, %s, NOW()) RETURNING id",
+            (params["agente"], params["skill"], params["envelope_id"],
+             params["status"], params.get("detalle", "")),
+        )
+        row_id = cur.fetchone()[0]
+        conn.commit()
+        cur.close()
+        conn.close()
+        return _ok("poder_trazabilidad", {"id": row_id})
+    except Exception as e:
+        return _error("poder_trazabilidad", "E_DB", str(e))
+
+
+def _generar_embedding(texto):
+    """Genera embedding de 768 dim con nomic-embed-text (Ollama)."""
+    try:
+        import httputil
+        resp, err = httputil.post_json(
+            "http://127.0.0.1:11434/api/embeddings",
+            {"model": "nomic-embed-text", "prompt": texto},
+            timeout=30,
+        )
+        if err:
+            return None, err
+        return resp.get("embedding"), None
+    except Exception as e:
+        return None, {"code": "E_EMBEDDING", "detail": str(e)}
+
+
+def poder_memoria(params: dict) -> dict:
+    """Poder 3: Guarda y consulta hechos en memoria compartida (pgvector).
+
+    Args:
+        params: dict con {
+            "accion": "guardar" | "consultar",
+            "texto": str (si accion=guardar),
+            "query": str (si accion=consultar),
+            "limite": int (opcional, default 5, solo consultar)
+        }
+    Returns:
+        dict con status, poder, data
+    """
+    import psycopg2
+    accion = params.get("accion")
+    if accion not in ("guardar", "consultar"):
+        return _error("poder_memoria", "E_BAD_REQUEST", "accion debe ser 'guardar' o 'consultar'")
+
+    try:
+        conn = psycopg2.connect(
+            host=os.environ.get("PGHOST", "127.0.0.1"),
+            port=os.environ.get("PGPORT", "5432"),
+            dbname=os.environ.get("PGDATABASE", "moovex"),
+            user=os.environ.get("PGUSER", "moovex"),
+            password=os.environ.get("PGPASSWORD", ""),
+        )
+        cur = conn.cursor()
+
+        if accion == "guardar":
+            texto = params.get("texto", "")
+            if not texto:
+                cur.close(); conn.close()
+                return _error("poder_memoria", "E_BAD_REQUEST", "falta 'texto' para guardar")
+            emb, err = _generar_embedding(texto)
+            if err:
+                cur.close(); conn.close()
+                return _error("poder_memoria", "E_EMBEDDING", str(err))
+            import uuid as _uuid
+            doc_id = str(_uuid.uuid4())
+            chunk_id = str(_uuid.uuid4())
+            file_id = "memoria-" + doc_id
+            filename = "memoria-" + datetime.utcnow().strftime("%Y%m%d%H%M%S") + ".txt"
+            cur.execute(
+                "INSERT INTO documents (id, file_id, filename, mime, metadata) "
+                "VALUES (%s, %s, %s, %s, %s)",
+                (doc_id, file_id, filename, "text/plain",
+                 json.dumps({"tipo": "memoria", "agente": "orbie"})),
+            )
+            cur.execute(
+                "INSERT INTO chunks (id, document_id, chunk_index, content, token_count) "
+                "VALUES (%s, %s, %s, %s, %s)",
+                (chunk_id, doc_id, 0, texto, len(texto.split())),
+            )
+            cur.execute(
+                "INSERT INTO chunk_embeddings (chunk_id, embedding, model) "
+                "VALUES (%s, %s, %s)",
+                (chunk_id, emb, "nomic-embed-text"),
+            )
+            conn.commit()
+            cur.close(); conn.close()
+            return _ok("poder_memoria", {"id": doc_id, "chunk_id": chunk_id})
+
+        else:  # consultar
+            query = params.get("query", "")
+            if not query:
+                cur.close(); conn.close()
+                return _error("poder_memoria", "E_BAD_REQUEST", "falta 'query' para consultar")
+            limite = int(params.get("limite", 5))
+            emb, err = _generar_embedding(query)
+            if err:
+                cur.close(); conn.close()
+                return _error("poder_memoria", "E_EMBEDDING", str(err))
+            cur.execute(
+                "SELECT c.content, 1 - (e.embedding <=> %s::vector) AS similitud "
+                "FROM chunk_embeddings e "
+                "JOIN chunks c ON c.id = e.chunk_id "
+                "ORDER BY e.embedding <=> %s::vector "
+                "LIMIT %s",
+                (emb, emb, limite),
+            )
+            filas = cur.fetchall()
+            cur.close(); conn.close()
+            return _ok("poder_memoria", {
+                "query": query,
+                "resultados": [{"content": f[0], "similitud": round(float(f[1]), 4)} for f in filas],
+            })
+
+    except Exception as e:
+        return _error("poder_memoria", "E_DB", str(e))
+
+
+def poder_enrutar(params: dict) -> dict:
+    """Poder 4: Clasifica intención, consulta catálogo y aplica local_only.
+
+    Args:
+        params: dict con {"intencion": str, "texto": str}
+    Returns:
+        dict con status, poder, data (skill, agente, local_only, confianza)
+    """
+    import yaml
+    intencion = params.get("intencion", "")
+    texto = params.get("texto", "")
+    if not intencion and not texto:
+        return _error("poder_enrutar", "E_BAD_REQUEST", "falta 'intencion' o 'texto'")
+
+    # Cargar catálogo
+    catalogo_path = "/home/opc/moovex-latam-v3/01-DOCS/skills_catalog.yaml"
+    try:
+        with open(catalogo_path, "r", encoding="utf-8") as f:
+            catalogo = yaml.safe_load(f)
+    except Exception as e:
+        return _error("poder_enrutar", "E_CATALOGO", str(e))
+
+    # Construir lista plana de skills/poderes
+    opciones = []
+    for agente, info in catalogo.get("agentes", {}).items():
+        for sk in info.get("skills", []):
+            opciones.append({"agente": agente, "nombre": sk["nombre"],
+                             "tipo": sk.get("tipo", "skill"),
+                             "local_only": sk.get("local_only", False)})
+        for po in info.get("poderes", []):
+            opciones.append({"agente": agente, "nombre": po["nombre"],
+                             "tipo": po.get("tipo", "poder"),
+                             "local_only": po.get("local_only", False)})
+
+    if not opciones:
+        return _error("poder_enrutar", "E_CATALOGO", "catálogo vacío")
+
+    # Clasificar con LLM (DeepSeek)
+    lista_opciones = "\n".join(
+        "- " + o["agente"] + "/" + o["nombre"] + " (" + o["tipo"] + ")"
+        for o in opciones
+    )
+    prompt = (
+        "Eres un enrutador de MOOVEX LATAM. Dada la intención del usuario, "
+        "elige la mejor opción del catálogo. Responde SOLO con JSON válido: "
+        "{\"agente\": \"...\", \"nombre\": \"...\", \"confianza\": 0.0-1.0}\n\n"
+        "Intención: " + (intencion or texto) + "\n\n"
+        "Catálogo:\n" + lista_opciones
+    )
+    try:
+        import llm_client
+        resultado = llm_client.ask_json(
+            prompt,
+            system="Responde SOLO con JSON válido: {\"agente\": \"...\", \"nombre\": \"...\", \"confianza\": 0.0-1.0}",
+            provider="deepseek",
+            timeout=30,
+        )
+    except Exception as e:
+        return _error("poder_enrutar", "E_LLM", str(e))
+
+    if not resultado.get("ok"):
+        return _error("poder_enrutar", "E_LLM", str(resultado.get("error")))
+
+    data = resultado.get("data", {})
+    agente = data.get("agente")
+    nombre = data.get("nombre")
+    if not agente or not nombre:
+        return _error("poder_enrutar", "E_PARSE", "respuesta LLM incompleta: " + str(data))
+
+    # Buscar en el catálogo para aplicar local_only
+    elegido = next((o for o in opciones if o["agente"] == agente and o["nombre"] == nombre), None)
+    if not elegido:
+        return _error("poder_enrutar", "E_NOT_FOUND", "opción no encontrada en catálogo: " + agente + "/" + nombre)
+
+    return _ok("poder_enrutar", {
+        "agente": elegido["agente"],
+        "nombre": elegido["nombre"],
+        "tipo": elegido["tipo"],
+        "local_only": elegido["local_only"],
+        "confianza": data.get("confianza", 0.0),
+    })
+
+
+def poder_estado_sistema(params: dict) -> dict:
+    """Poder 5: CPU/RAM/disco/uptime del servidor.
+
+    Args:
+        params: dict opcional con {"intervalo": 1} (segundos para medir CPU)
+    Returns:
+        dict con status, poder, data (cpu, ram, disco, uptime, load)
+    """
+    try:
+        import psutil
+        intervalo = float(params.get("intervalo", 1)) if isinstance(params, dict) else 1.0
+        cpu = psutil.cpu_percent(interval=intervalo)
+        ram = psutil.virtual_memory()
+        disco = psutil.disk_usage("/")
+        load = os.getloadavg() if hasattr(os, "getloadavg") else (0, 0, 0)
+        import time
+        uptime_s = time.time() - psutil.boot_time()
+        return _ok("poder_estado_sistema", {
+            "cpu_pct": cpu,
+            "ram": {
+                "total_mb": round(ram.total / (1024 * 1024), 2),
+                "disponible_mb": round(ram.available / (1024 * 1024), 2),
+                "usado_pct": ram.percent,
+            },
+            "disco": {
+                "total_gb": round(disco.total / (1024 ** 3), 2),
+                "libre_gb": round(disco.free / (1024 ** 3), 2),
+                "usado_pct": disco.percent,
+            },
+            "uptime_horas": round(uptime_s / 3600, 2),
+            "load_avg": list(load),
+        })
+    except Exception as e:
+        return _error("poder_estado_sistema", "E_SISTEMA", str(e))
+
+
+def poder_catalogo_habilidades(params: dict) -> dict:
+    """Poder 6: Analiza skills_catalog.yaml vs health real: cobertura y huecos por cerebro.
+
+    Args:
+        params: dict opcional con {"timeout": 3}
+    Returns:
+        dict con status, poder, data (cobertura, huecos, extras por cerebro)
+    """
+    import yaml
+    import urllib.request
+    timeout = params.get("timeout", 3) if isinstance(params, dict) else 3
+
+    catalogo_path = "/home/opc/moovex-latam-v3/01-DOCS/skills_catalog.yaml"
+    try:
+        with open(catalogo_path, "r", encoding="utf-8") as f:
+            catalogo = yaml.safe_load(f)
+    except Exception as e:
+        return _error("poder_catalogo_habilidades", "E_CATALOGO", str(e))
+
+    puertos = {"orbie": 5101, "arieh": 5102, "sasha": 5103, "neoh": 5104}
+    resultado = {}
+    for agente, info in catalogo.get("agentes", {}).items():
+        esperados = set()
+        for sk in info.get("skills", []):
+            esperados.add(sk["nombre"])
+        for po in info.get("poderes", []):
+            esperados.add(po["nombre"])
+
+        reportados = set()
+        error = None
+        try:
+            puerto = puertos.get(agente)
+            if puerto:
+                with urllib.request.urlopen("http://127.0.0.1:" + str(puerto) + "/health", timeout=timeout) as resp:
+                    import json as _json
+                    health = _json.loads(resp.read())
+                    for sk in health.get("skills", []):
+                        reportados.add(sk)
+        except Exception as e:
+            error = str(e)
+
+        huecos = sorted(esperados - reportados)
+        extras = sorted(reportados - esperados)
+        cobertura = (len(esperados & reportados) / len(esperados) * 100) if esperados else 0.0
+        resultado[agente] = {
+            "esperados": sorted(esperados),
+            "reportados": sorted(reportados),
+            "huecos": huecos,
+            "extras": extras,
+            "cobertura_pct": round(cobertura, 2),
+            "error_health": error,
+        }
+
+    return _ok("poder_catalogo_habilidades", {"cerebros": resultado})

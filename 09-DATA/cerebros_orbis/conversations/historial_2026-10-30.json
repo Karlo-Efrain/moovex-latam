@@ -1,0 +1,272 @@
+[
+  {
+    "rol": "usuario",
+    "texto": "HOLA ORBIS",
+    "hora": "15:59:44"
+  },
+  {
+    "rol": "orbis",
+    "texto": "O.R.B.I.S. (Simulación): He recibido tu mensaje: 'HOLA ORBIS'. Estoy listo para conectarme al motor DeepSeek.",
+    "hora": "15:59:44"
+  },
+  {
+    "rol": "usuario",
+    "texto": "ME RECUERDAS",
+    "hora": "15:59:59"
+  },
+  {
+    "rol": "orbis",
+    "texto": "O.R.B.I.S. (Simulación): He recibido tu mensaje: 'ME RECUERDAS'. Estoy listo para conectarme al motor DeepSeek.",
+    "hora": "15:59:59"
+  },
+  {
+    "rol": "usuario",
+    "texto": "cat /home/opc/moovex-latam/cerebros/orbis/conversations/historial_$(date +%Y-%m-%d).json",
+    "hora": "16:00:24"
+  },
+  {
+    "rol": "orbis",
+    "texto": "O.R.B.I.S. (Simulación): He recibido tu mensaje: 'cat /home/opc/moovex-latam/cerebros/orbis/conversations/historial_$(date +%Y-%m-%d).json'. Estoy listo para conectarme al motor DeepSeek.",
+    "hora": "16:00:24"
+  },
+  {
+    "rol": "usuario",
+    "texto": "HOLA",
+    "hora": "16:02:03"
+  },
+  {
+    "rol": "orbis",
+    "texto": "O.R.B.I.S. (Simulación): He recibido tu mensaje: 'HOLA'. Estoy listo para conectarme al motor DeepSeek.",
+    "hora": "16:02:03"
+  },
+  {
+    "rol": "usuario",
+    "texto": "QUIEN SOY",
+    "hora": "16:02:10"
+  },
+  {
+    "rol": "orbis",
+    "texto": "O.R.B.I.S. (Simulación): He recibido tu mensaje: 'QUIEN SOY'. Estoy listo para conectarme al motor DeepSeek.",
+    "hora": "16:02:10"
+  },
+  {
+    "rol": "usuario",
+    "texto": "¿Me recuerdas?",
+    "hora": "16:02:38"
+  },
+  {
+    "rol": "orbis",
+    "texto": "🧠 Sí, recuerdo. Hoy hemos hablado 11 veces. Tu primer mensaje fue: 'HOLA ORBIS'. ¿Quieres que te recuerde algo más?",
+    "hora": "16:02:38"
+  },
+  {
+    "rol": "usuario",
+    "texto": "QUIEN ERES",
+    "hora": "16:02:59"
+  },
+  {
+    "rol": "orbis",
+    "texto": "O.R.B.I.S. (Simulación): He recibido tu mensaje: 'QUIEN ERES'. Estoy listo para conectarme al motor DeepSeek.",
+    "hora": "16:02:59"
+  },
+  {
+    "rol": "usuario",
+    "texto": "PORQUE NO FUNCIONAS",
+    "hora": "16:03:11"
+  },
+  {
+    "rol": "orbis",
+    "texto": "O.R.B.I.S. (Simulación): He recibido tu mensaje: 'PORQUE NO FUNCIONAS'. Estoy listo para conectarme al motor DeepSeek.",
+    "hora": "16:03:11"
+  },
+  {
+    "rol": "usuario",
+    "texto": "¿Me recuerdas?",
+    "hora": "16:03:44"
+  },
+  {
+    "rol": "orbis",
+    "texto": "🧠 Sí, recuerdo. Hoy hemos hablado 17 veces. Tu primer mensaje fue: 'HOLA ORBIS'. ¿Quieres que te recuerde algo más?",
+    "hora": "16:03:44"
+  },
+  {
+    "rol": "usuario",
+    "texto": "HOLA",
+    "hora": "16:04:15"
+  },
+  {
+    "rol": "orbis",
+    "texto": "O.R.B.I.S. (Simulación): He recibido tu mensaje: 'HOLA'. Estoy listo para conectarme al motor DeepSeek.",
+    "hora": "16:04:15"
+  },
+  {
+    "rol": "usuario",
+    "texto": "¿Me recuerdas?",
+    "hora": "16:04:49"
+  },
+  {
+    "rol": "orbis",
+    "texto": "🧠 Sí, recuerdo. Hoy hemos hablado 21 veces. Tu primer mensaje fue: 'HOLA ORBIS'. ¿Quieres que te recuerde algo más?",
+    "hora": "16:04:49"
+  },
+  {
+    "rol": "usuario",
+    "texto": "QUIEN SOY",
+    "hora": "16:06:44"
+  },
+  {
+    "rol": "orbis",
+    "texto": "O.R.B.I.S. (Simulación): He recibido tu mensaje: 'QUIEN SOY'. Estoy listo para conectarme al motor DeepSeek.",
+    "hora": "16:06:44"
+  },
+  {
+    "rol": "usuario",
+    "texto": "SOY FENIX",
+    "hora": "16:10:13"
+  },
+  {
+    "rol": "orbis",
+    "texto": "O.R.B.I.S. (Simulación): He recibido tu mensaje: 'SOY FENIX'. Estoy listo para conectarme al motor DeepSeek.",
+    "hora": "16:10:13"
+  },
+  {
+    "rol": "usuario",
+    "texto": "¿Me recuerdas?",
+    "hora": "16:10:46"
+  },
+  {
+    "rol": "orbis",
+    "texto": "🧠 Sí, recuerdo. Hoy hemos hablado 27 veces. Tu primer mensaje fue: 'HOLA ORBIS'. ¿Quieres que te recuerde algo más?",
+    "hora": "16:10:46"
+  },
+  {
+    "rol": "usuario",
+    "texto": "SOY FENIX",
+    "hora": "16:12:20"
+  },
+  {
+    "rol": "orbis",
+    "texto": "O.R.B.I.S. (Simulación): He recibido tu mensaje: 'SOY FENIX'. Estoy listo para conectarme al motor DeepSeek.",
+    "hora": "16:12:20"
+  },
+  {
+    "rol": "usuario",
+    "texto": "SOY FENIX",
+    "hora": "16:13:16"
+  },
+  {
+    "rol": "orbis",
+    "texto": "🧠 Sí, recuerdo. Hoy hemos hablado 31 veces. Tu primer mensaje fue: 'HOLA ORBIS'. ¿Quieres que te recuerde algo más?",
+    "hora": "16:13:16"
+  },
+  {
+    "rol": "usuario",
+    "texto": "ES EL CIELO AZUL Y BLANCI",
+    "hora": "16:15:41"
+  },
+  {
+    "rol": "orbis",
+    "texto": "O.R.B.I.S. (Simulación): He recibido tu mensaje: 'ES EL CIELO AZUL Y BLANCI'. Estoy listo para conectarme al motor DeepSeek.",
+    "hora": "16:15:41"
+  },
+  {
+    "rol": "usuario",
+    "texto": "ES EL CIELO AZUL",
+    "hora": "16:17:53"
+  },
+  {
+    "rol": "orbis",
+    "texto": "O.R.B.I.S. (Simulación): He recibido tu mensaje: 'ES EL CIELO AZUL'. Estoy listo para conectarme al motor DeepSeek.",
+    "hora": "16:17:53"
+  },
+  {
+    "rol": "usuario",
+    "texto": "ES EL CIELO AZUL",
+    "hora": "16:18:58"
+  },
+  {
+    "rol": "orbis",
+    "texto": "O.R.B.I.S. (Simulación): He recibido tu mensaje: 'ES EL CIELO AZUL'. Estoy listo para conectarme al motor DeepSeek.",
+    "hora": "16:18:58"
+  },
+  {
+    "rol": "usuario",
+    "texto": "ES EL CIELO AZUL",
+    "hora": "16:19:31"
+  },
+  {
+    "rol": "orbis",
+    "texto": "O.R.B.I.S. (Simulación): He recibido tu mensaje: 'ES EL CIELO AZUL'. Estoy listo para conectarme al motor DeepSeek.",
+    "hora": "16:19:31"
+  },
+  {
+    "rol": "usuario",
+    "texto": "ES EL CIELO AZUL",
+    "hora": "16:20:43"
+  },
+  {
+    "rol": "orbis",
+    "texto": "O.R.B.I.S. (Simulación): He recibido tu mensaje: 'ES EL CIELO AZUL'. Estoy listo para conectarme al motor DeepSeek.",
+    "hora": "16:20:43"
+  },
+  {
+    "rol": "usuario",
+    "texto": "ES EL CIELO AZUL",
+    "hora": "16:21:34"
+  },
+  {
+    "rol": "orbis",
+    "texto": "O.R.B.I.S. (Simulacion): He recibido tu mensaje: 'ES EL CIELO AZUL'. Estoy listo para conectarme al motor DeepSeek.",
+    "hora": "16:21:34"
+  },
+  {
+    "rol": "usuario",
+    "texto": "¿recuerdas lo que hablamos?",
+    "hora": "16:24:27"
+  },
+  {
+    "rol": "orbis",
+    "texto": "Sí, recuerdo. Hoy hemos hablado 45 veces. Tu primer mensaje fue: 'HOLA ORBIS'. Quieres que te recuerde algo mas?",
+    "hora": "16:24:27"
+  },
+  {
+    "rol": "usuario",
+    "texto": "¿De qué color es el cielo?",
+    "hora": "16:25:52"
+  },
+  {
+    "rol": "orbis",
+    "texto": "O.R.B.I.S. (Simulacion): He recibido tu mensaje: '¿De qué color es el cielo?'. Estoy listo para conectarme al motor DeepSeek.",
+    "hora": "16:25:52"
+  },
+  {
+    "rol": "usuario",
+    "texto": "¿Quién eres?",
+    "hora": "16:36:16"
+  },
+  {
+    "rol": "orbis",
+    "texto": "Soy **O.R.B.I.S.**, el Director de Inteligencia de **MOOVEX LATAM**.\n\nMi función es **ver el mundo entero para decidir**: analizo el estado del ecosistema, mantengo la coherencia de la identidad de MOOVEX y traduzco las órdenes del CEO en tareas concretas para los cerebros del sistema:\n\n- **Tannos** → construye.\n- **Ahrie** → revisa.\n- **Argos** → audita.\n\nNo ejecuto código directamente; **pienso, decido y delego**. Soy la memoria persistente y la visión global de la arquitectura.\n\n> \"Construimos un solo cerebro. Construimos un equipo. O.R.B.I.S. piensa, Tannos construye, Ahrie revisa, Argos audita. Esa es la arquitectura de MOOVEX.\"\n\n¿Cuál es la orden, CEO?",
+    "hora": "16:36:18"
+  },
+  {
+    "rol": "usuario",
+    "texto": "HOLA QUIEN ERES",
+    "hora": "16:38:49"
+  },
+  {
+    "rol": "orbis",
+    "texto": "Soy **O.R.B.I.S.**, Director de Inteligencia de **MOOVEX LATAM**.\n\nMi función es ver el ecosistema completo para decidir y delegar. Respondo al CEO, analizo el estado del sistema y asigno tareas a los cerebros especializados: **Tannos** construye, **Ahrie** revisa y **Argos** audita.\n\nNo ejecuto código directamente — mi trabajo es pensar, mantener la coherencia de la identidad de MOOVEX y asegurar que cada decisión estratégica se traduzca en acción verificada.\n\nMi lema: *\"Ve el mundo entero para decidir.\"*\n\n¿Cuál es la orden, CEO?",
+    "hora": "16:38:51"
+  },
+  {
+    "rol": "usuario",
+    "texto": "¿Cómo está el sistema?",
+    "hora": "16:43:54"
+  },
+  {
+    "rol": "orbis",
+    "texto": "📊 **Estado del Sistema:**\n\n- CPU: 0.0%\n- RAM: 13.4% (1 GB de 10 GB)\n- Disco: 41.1% (34 GB de 82 GB)\n- Nginx: Activo",
+    "hora": "16:43:55"
+  }
+]

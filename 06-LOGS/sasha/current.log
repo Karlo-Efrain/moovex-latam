@@ -1,0 +1,6 @@
+2026-11-26 12:12:00,868 INFO sasha poder_crear_archivo: /home/opc/moovex-latam-v3/tmp_validate/test.txt (4 B, modo=w)
+2026-11-26 13:04:22,891 INFO sasha poder_leer_archivo: /home/opc/moovex-latam-v3/01-DOCS/matriz_distribucion.md (500 B)
+2026-11-26 13:19:11,190 INFO sasha poder_crear_archivo: /home/opc/moovex-latam-v3/tmp_test/test.txt (4 B, modo=w)
+2026-11-26 13:19:11,190 INFO sasha poder_crear_archivo: /home/opc/moovex-latam-v3/tmp_test/test.txt (5 B, modo=a)
+2026-11-26 21:48:21,463 INFO sasha poder_buscar: patron='PODERES_ASIGNADOS' rutas=3 resultados=15 truncado=False
+2026-11-26 22:01:01,008 INFO sasha poder_buscar: patron='PODERES_ASIGNADOS' rutas=3 resultados=17 truncado=False

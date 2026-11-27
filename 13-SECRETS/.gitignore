@@ -1,0 +1,5 @@
+.env
+*.key
+*.age
+*.pem
+secrets.yaml

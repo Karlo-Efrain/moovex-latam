@@ -1,0 +1,8 @@
+2026-11-25 15:17:54,711 INFO moovnet MOOVNET Bus arrancando en 127.0.0.1:5100 (v0.2.0)
+2026-11-25 15:18:21,471 INFO moovnet 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-25 15:53:01,687 INFO moovnet 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-25 15:55:04,586 INFO moovnet 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-25 16:00:10,742 INFO moovnet 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-25 16:00:45,653 INFO moovnet 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-25 21:50:42,592 INFO moovnet 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-25 22:06:14,567 INFO moovnet 127.0.0.1 - "GET /health HTTP/1.1" 200 -

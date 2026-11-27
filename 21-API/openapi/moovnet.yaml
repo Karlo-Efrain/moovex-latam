@@ -1,0 +1,131 @@
+openapi: 3.0.3
+info:
+  title: MOOVNET API
+  version: 0.3.0
+  description: Coordinador MOOVEX LATAM v3
+
+paths:
+  /health:
+    get:
+      summary: Salud del Bus
+      responses:
+        '200': {description: OK}
+
+  /metrics:
+    get:
+      summary: Métricas Prometheus-lite
+      responses:
+        '200': {description: OK}
+
+  /upload:
+    post:
+      summary: Sube un archivo (libro, imagen, etc.)
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file: {type: string, format: binary}
+      responses:
+        '201':
+          description: Archivo guardado
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Upload'}
+        '400': {description: Archivo inválido}
+
+  /task:
+    post:
+      summary: Envía una tarea (sync o async según skill)
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Envelope'}
+      responses:
+        '200': {description: Tarea corta completada (sync)}
+        '202': {description: Tarea larga aceptada (async) con job_id}
+        '400': {description: Request inválido}
+
+  /task/{job_id}:
+    get:
+      summary: Consulta el estado de un job
+      parameters:
+        - in: path
+          name: job_id
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: Estado del job}
+        '404': {description: Job no encontrado}
+
+  /audit:
+    get:
+      summary: Consulta el audit log
+      parameters:
+        - in: query
+          name: job_id
+          schema: {type: string}
+        - in: query
+          name: from
+          schema: {type: string, format: date-time}
+        - in: query
+          name: to
+          schema: {type: string, format: date-time}
+        - in: query
+          name: status
+          schema: {type: string}
+        - in: query
+          name: limit
+          schema: {type: integer, default: 100}
+      responses:
+        '200':
+          description: Lista de eventos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/AuditEvent'}
+
+components:
+  schemas:
+    Envelope:
+      type: object
+      required: [id, ts, from, to, type, payload]
+      properties:
+        id: {type: string}
+        ts: {type: string}
+        from: {type: string}
+        to: {type: string}
+        type: {type: string}
+        payload: {type: object}
+        signature: {type: [string, 'null']}
+
+    Upload:
+      type: object
+      required: [file_id, filename, size_bytes, sha256]
+      properties:
+        file_id: {type: string}
+        filename: {type: string}
+        size_bytes: {type: integer}
+        sha256: {type: string}
+        mime: {type: string}
+        pages: {type: [integer, 'null']}
+        stored_at: {type: string}
+
+    AuditEvent:
+      type: object
+      properties:
+        id: {type: string}
+        ts: {type: string}
+        job_id: {type: [string, 'null']}
+        subtask_id: {type: [string, 'null']}
+        from_actor: {type: string}
+        to_actor: {type: string}
+        type: {type: string}
+        skill: {type: [string, 'null']}
+        status: {type: string}
+        latency_ms: {type: [integer, 'null']}
+        model: {type: [string, 'null']}
+        code: {type: [string, 'null']}
+        detail: {type: [string, 'null']}

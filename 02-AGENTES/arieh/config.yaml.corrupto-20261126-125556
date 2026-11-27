@@ -1,0 +1,56 @@
+# A.R.I.E.H. — Configuración del agente
+# NO contiene secretos. Los secretos van en /etc/moovex/arieh.env
+# Fecha: 2026-11-19
+
+agent:
+  name: arieh
+  version: 0.1.0
+  port: 5102
+  bind: 127.0.0.1
+  description: "Agente analítico de MOOVEX LATAM v3. Análisis cuantitativo, inversión, visión."
+  poderes:
+    - poder_memoria
+    - poder_inspeccionar
+    - poder_leer_archivo
+    - poder_crear_archivo
+    - poder_backup
+    - poder_notificar
+    - poder_notificar
+
+models:
+  ollama:
+    provider: ollama
+    model: qwen2.5:3b
+    url: http://127.0.0.1:11434/api/chat
+    timeout_s: 120
+    max_tokens: 2000
+  deepseek:
+    provider: deepseek
+    model: deepseek-flash
+    url: https://api.deepseek.com/v1/chat/completions
+    key_env: DEEPSEEK_API_KEY
+    timeout_s: 180
+    max_tokens: 2000
+
+skills:
+  quantitative_intelligence:
+    enabled: true
+    max_tokens: 2000
+    timeout_s: 180
+  investment_intelligence:
+    enabled: true
+    max_tokens: 2000
+    timeout_s: 180
+  multimodal_vision_intelligence:
+    enabled: false
+    max_tokens: 2000
+    timeout_s: 180
+
+limits:
+  max_input_chars: 20000
+  max_output_tokens: 2000
+  request_timeout_s: 120
+
+logging:
+  level: INFO
+  channel: agentes

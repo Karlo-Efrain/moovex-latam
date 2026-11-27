@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOOVEX</title>
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --primary: #00ffcc;
+            --secondary: #ff00ff;
+            --border: #ffcc00;
+            --text: #ffffff;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--text); font-family: 'Arial', sans-serif; height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .container { text-align: center; padding: 40px; border: 2px solid var(--border); border-radius: 10px; box-shadow: 0 0 20px var(--primary); }
+        h1 { color: var(--primary); font-size: 48px; margin-bottom: 20px; }
+        p { color: var(--text); font-size: 18px; margin-bottom: 30px; }
+        .btn { background: var(--primary); color: var(--bg); padding: 15px 30px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        .btn:hover { background: var(--secondary); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>MOOVEX</h1>
+        <p>Bienvenido</p>
+        <button class="btn" onclick="alert('¡Bienvenido a MOOVEX LATAM!')">Comenzar</button>
+    </div>
+    <script>
+        console.log('Página generada por O.R.B.I.S.');
+    </script>
+</body>
+</html>

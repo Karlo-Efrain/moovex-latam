@@ -1,0 +1,6 @@
+"""Modelos del cerebro S.A.S.H.A."""
+
+DEFAULT_MODEL = "qwen2.5:3b"
+DEFAULT_PROVIDER = "ollama"
+DEFAULT_TIMEOUT_S = 120
+DEFAULT_MAX_TOKENS = 2000

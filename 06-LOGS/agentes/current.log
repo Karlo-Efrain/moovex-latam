@@ -1,0 +1,82 @@
+2026-11-26 12:04:03,905 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-26 12:04:05,843 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 12:09:07,995 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-26 12:09:09,937 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 12:11:59,938 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 12:25:42,752 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-26 12:25:44,697 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 12:26:10,516 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-26 12:26:12,458 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 12:36:59,997 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-26 12:37:01,941 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 12:56:19,444 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-26 12:56:24,010 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 12:57:32,162 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 13:01:58,167 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-26 13:02:00,111 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 13:09:06,400 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 13:11:21,308 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-26 13:11:23,253 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 13:11:52,127 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 13:17:22,425 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-26 13:17:24,368 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 13:36:14,709 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 13:38:42,088 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-26 13:38:47,270 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 13:38:52,196 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 13:49:11,739 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-26 13:49:13,680 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 13:49:31,982 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 14:06:22,173 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 14:08:01,534 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-26 14:08:03,474 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 14:08:45,404 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 14:12:54,729 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 14:26:29,502 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 14:30:52,125 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 14:42:03,729 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 14:42:38,872 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 14:44:55,539 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 14:51:04,668 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-26 14:51:11,872 INFO agentes task id=test-001 skill=poder_memoria from=orbie
+2026-11-26 14:51:43,824 INFO agentes task id=test-001 skill=poder_memoria from=orbie
+2026-11-26 14:53:51,266 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-26 14:54:33,869 INFO agentes task id=test-001 skill=poder_memoria from=orbie
+2026-11-26 14:54:33,874 ERROR agentes poder falló: No module named 'psycopg2._psycopg'
+Traceback (most recent call last):
+  File "/home/opc/moovex-latam-v3/02-AGENTES/arieh/arieh.py", line 124, in do_POST
+    result = poder_fn(params)
+             ^^^^^^^^^^^^^^^^
+  File "/home/opc/moovex-latam-v3/02-AGENTES/arieh/poderes/powers.py", line 46, in poder_memoria
+    import psycopg2
+  File "/opt/moovex-venv/lib/python3.11/site-packages/psycopg2/__init__.py", line 51, in <module>
+    from psycopg2._psycopg import (                     # noqa
+ModuleNotFoundError: No module named 'psycopg2._psycopg'
+2026-11-26 14:54:33,879 INFO agentes 127.0.0.1 - "POST /task HTTP/1.1" 200 -
+2026-11-26 15:01:48,246 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 15:22:24,730 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-26 15:22:26,671 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 15:22:33,455 INFO agentes task id=test-001 skill=poder_memoria from=orbie
+2026-11-26 15:22:33,839 INFO agentes 127.0.0.1 - "POST /task HTTP/1.1" 200 -
+2026-11-26 15:22:43,141 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-26 15:22:45,086 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 15:22:48,420 INFO agentes task id=test-001 skill=poder_memoria from=orbie
+2026-11-26 15:22:48,500 INFO agentes 127.0.0.1 - "POST /task HTTP/1.1" 200 -
+2026-11-26 16:57:07,759 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 17:20:00,034 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 17:20:05,095 INFO agentes task id=audit-arieh skill=poder_memoria from=orbie
+2026-11-26 17:20:05,465 INFO agentes 127.0.0.1 - "POST /task HTTP/1.1" 200 -
+2026-11-26 21:01:33,950 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 21:03:08,503 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 21:13:05,965 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 21:33:16,584 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 21:33:26,092 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 21:41:48,694 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 21:48:33,851 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 22:03:39,828 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-26 22:04:38,968 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-26 22:05:15,288 INFO agentes 127.0.0.1 - "POST /poder HTTP/1.1" 404 -
+2026-11-26 23:39:37,258 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-26 23:47:21,018 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-26 23:51:57,647 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-26 23:53:10,611 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -

@@ -1,0 +1,7 @@
+2026-11-18 15:04:36,097 INFO agentes 127.0.0.1 - "GET /openapi.json HTTP/1.1" 404 -
+2026-11-18 15:04:36,104 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-18 15:04:36,958 INFO agentes 127.0.0.1 - "GET / HTTP/1.1" 404 -
+2026-11-23 12:37:13,422 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-23 12:42:56,007 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-23 12:49:05,180 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-25 12:17:34,407 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -

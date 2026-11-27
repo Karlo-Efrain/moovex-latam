@@ -1,0 +1,10 @@
+2026-11-26 12:12:00,788 INFO arieh poder_crear_archivo: /home/opc/moovex-latam-v3/tmp_validate/test.txt (4 B, modo=w)
+2026-11-26 12:26:58,107 INFO arieh poder_backup: /home/opc/moovex-latam-v3/07-BACKUPS/daily/2026-11-26_122657.tar.gz.age
+2026-11-26 12:37:21,877 INFO arieh poder_notificar: *** (telegram)
+2026-11-26 13:02:05,228 INFO arieh poder_leer_archivo: /home/opc/moovex-latam-v3/01-DOCS/matriz_distribucion.md (500 B)
+2026-11-26 13:17:28,536 INFO arieh poder_crear_archivo: /home/opc/moovex-latam-v3/tmp_test/test.txt (4 B, modo=w)
+2026-11-26 13:17:28,536 INFO arieh poder_crear_archivo: /home/opc/moovex-latam-v3/tmp_test/test.txt (5 B, modo=a)
+2026-11-26 13:49:16,247 INFO arieh poder_backup: /home/opc/moovex-latam-v3/07-BACKUPS/daily/2026-11-26_134916.tar.gz.age
+2026-11-26 14:08:08,281 INFO arieh poder_notificar: *** (internal)
+2026-11-26 21:48:08,790 INFO arieh poder_inspeccionar: pii=1 kpis=0 api_keys=2 local_only=True
+2026-11-26 22:00:49,979 INFO arieh poder_inspeccionar: pii=1 kpis=0 api_keys=2 local_only=True

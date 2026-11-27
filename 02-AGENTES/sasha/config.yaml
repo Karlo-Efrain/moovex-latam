@@ -1,0 +1,36 @@
+agent:
+  name: sasha
+  version: 0.2.0
+  port: 5103
+  bind: 127.0.0.1
+  description: "S.A.S.H.A. — agente operativo general de MOOVEX LATAM v3 (Gemini)."
+  poderes:
+    - poder_memoria
+    - poder_buscar
+    - poder_leer_archivo
+    - poder_crear_archivo
+
+    - poder_sdd_pipeline
+models:
+  gemini:
+    provider: gemini
+    model: gemini-3.5-flash-lite
+    url: https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent
+    api_key_env: GEMINI_API_KEY
+    timeout_s: 180
+    max_tokens: 2000
+
+skills:
+  general_assistant:
+    enabled: true
+    max_tokens: 2000
+    timeout_s: 90
+
+limits:
+  max_input_chars: 20000
+  max_output_tokens: 2000
+  request_timeout_s: 180
+
+logging:
+  level: INFO
+  channel: agentes

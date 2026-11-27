@@ -1,0 +1,26 @@
+2026-11-20 12:53:32,051 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-20 12:53:38,771 INFO agentes 127.0.0.1 - "POST /task HTTP/1.1" 400 -
+2026-11-20 12:53:43,615 INFO agentes 127.0.0.1 - "POST /task HTTP/1.1" 400 -
+2026-11-20 13:16:43,379 INFO agentes 127.0.0.1 - "POST /task HTTP/1.1" 400 -
+2026-11-20 13:16:54,755 INFO agentes 127.0.0.1 - "POST /task HTTP/1.1" 400 -
+2026-11-20 13:17:29,305 INFO agentes 127.0.0.1 - "POST /task HTTP/1.1" 400 -
+2026-11-20 13:18:12,570 INFO agentes task id=test-1 skill=*** from=moovnet
+2026-11-20 13:18:42,982 INFO agentes 127.0.0.1 - "POST /task HTTP/1.1" 200 -
+2026-11-20 13:19:03,940 INFO agentes task id=test-1 skill=*** from=moovnet
+2026-11-20 13:19:21,981 INFO agentes 127.0.0.1 - "POST /task HTTP/1.1" 200 -
+2026-11-20 13:20:58,917 INFO agentes task id=test-2 skill=*** from=moovnet
+2026-11-20 13:21:21,021 INFO agentes 127.0.0.1 - "POST /task HTTP/1.1" 200 -
+2026-11-20 13:21:23,409 INFO agentes task id=test-2 skill=*** from=moovnet
+2026-11-20 13:22:09,358 INFO agentes 127.0.0.1 - "POST /task HTTP/1.1" 200 -
+2026-11-20 23:24:13,649 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-20 23:24:26,334 INFO agentes 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-11-20 23:24:35,895 INFO agentes task id=test-1 skill=*** from=moovnet
+2026-11-20 23:24:35,896 INFO agentes 127.0.0.1 - "POST /task HTTP/1.1" 200 -
+2026-11-20 23:26:38,925 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-20 23:26:45,278 INFO agentes task id=test-1 skill=*** from=moovnet
+2026-11-20 23:27:30,228 INFO agentes 127.0.0.1 - "POST /task HTTP/1.1" 200 -
+2026-11-20 23:29:00,031 INFO agentes task id=test-2 skill=*** from=moovnet
+2026-11-20 23:30:00,094 INFO agentes 127.0.0.1 - "POST /task HTTP/1.1" 200 -
+2026-11-20 23:31:41,618 INFO agentes A.R.I.E.H. arrancando en 127.0.0.1:5102 (v0.1.0) con skills: ['quantitative_intelligence', 'investment_intelligence']
+2026-11-20 23:31:51,597 INFO agentes task id=test-2 skill=*** from=moovnet
+2026-11-20 23:32:50,016 INFO agentes 127.0.0.1 - "POST /task HTTP/1.1" 200 -

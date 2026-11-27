@@ -1,0 +1,74 @@
+# O.R.B.I.E. — Configuración del agente
+# NO contiene secretos. Los secretos van en /etc/moovex-orbie.env
+# Fecha: 2026-11-25 (actualizado con skills para health)
+
+agent:
+  name: orbie
+  version: 0.1.0
+  port: 5101
+  bind: 127.0.0.1
+  description: "Agente técnico de MOOVEX LATAM v3. Análisis de libros y código."
+  skills:
+    - verify_book
+    - code_analyzer
+    - code_debugger
+    - code_generator
+  poderes:
+    - poder_salud_cerebros
+    - poder_trazabilidad
+    - poder_memoria
+    - poder_enrutar
+    - poder_estado_sistema
+    - poder_catalogo_habilidades
+    - poder_listar_herramientas
+    - poder_inspeccionar
+    - poder_diagnostico_servicio
+    - poder_leer_archivo
+    - poder_crear_archivo
+    - poder_crear_tarea
+    - poder_backup
+    - poder_notificar
+    - poder_secretos
+    - poder_mapear_sistema
+    - poder_conectar_cerebros
+    - poder_verificar_hash
+    - poder_spec_validate
+    - poder_guardrail_check
+    - poder_spec_taxonomy
+
+    - poder_sdd_pipeline
+models:
+  deepseek:
+    provider: deepseek
+    model: deepseek-flash
+    url: https://api.deepseek.com/v1/chat/completions
+    key_env: DEEPSEEK_API_KEY
+    timeout_s: 60
+    max_tokens: 2000
+
+skills:
+  verify_book:
+    enabled: true
+    max_chunk_chars: 20000
+    max_tokens: 2000
+    timeout_s: 60
+  code_analyzer:
+    enabled: false
+    max_tokens: 2000
+    timeout_s: 60
+  code_debugger:
+    enabled: false
+    max_tokens: 2000
+    timeout_s: 60
+  code_generator:
+    enabled: false
+    max_tokens: 2000
+    timeout_s: 60
+
+limits:
+  max_input_chars: 20000
+  max_output_tokens: 2000
+  request_timeout_s: 60
+
+logging:
+  level: INFO

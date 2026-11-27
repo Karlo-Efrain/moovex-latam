@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+*.bak-*
+*.tar.gz
+01-DOCS/specs/_test_*/
+01-DOCS/specs/_e2e_test/
+/tmp/

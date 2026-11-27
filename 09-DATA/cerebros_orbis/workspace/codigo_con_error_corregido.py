@@ -1,0 +1,1 @@
+No has incluido el código Python en tu mensaje. Por favor, pégalo y lo analizo y corrijo en su totalidad.

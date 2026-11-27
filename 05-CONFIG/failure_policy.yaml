@@ -1,0 +1,44 @@
+policies:
+  E_BAD_REQUEST:
+    retry: 0
+    fallback: none
+
+  E_AGENT_DOWN:
+    retry: 0
+    fallback: other_agent_same_skill
+    alt_agents:
+      orbie:
+        - arieh
+        - sasha
+      arieh:
+        - neoh
+      sasha:
+        - neoh
+      neoh: []
+      nexus:
+        - orbie
+
+  E_TIMEOUT:
+    retry: 1
+    wait_s: 5
+    fallback: ollama_local
+
+  E_QUALITY_GATE:
+    retry: 1
+    wait_s: 0
+    fallback: none
+
+  E_RATE_LIMIT:
+    retry: 3
+    wait_s: 60
+    fallback: ollama_local
+
+  E_INTERNAL:
+    retry: 1
+    wait_s: 5
+    fallback: none
+
+ollama_local:
+  url: http://127.0.0.1:11434
+  model: qwen3.5:9b
+  timeout_s: 120
