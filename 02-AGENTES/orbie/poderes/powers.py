@@ -15,7 +15,7 @@ PODERES_ASIGNADOS = [
     "poder_salud_cerebros", "poder_trazabilidad", "poder_memoria",
     "poder_enrutar", "poder_estado_sistema", "poder_catalogo_habilidades",
     "poder_listar_herramientas", "poder_inspeccionar", "poder_diagnostico_servicio", "poder_leer_archivo", "poder_crear_archivo", "poder_crear_tarea", "poder_backup", "poder_notificar", "poder_secretos", "poder_mapear_sistema", "poder_conectar_cerebros", "poder_verificar_hash", "poder_spec_validate", "poder_guardrail_check", "poder_spec_taxonomy",
-"poder_sdd_pipeline", ]
+"poder_sdd_pipeline", "poder_feedback", ]
 
 
 def _ok(poder, data):
@@ -24,6 +24,55 @@ def _ok(poder, data):
 
 def _error(poder, code, detail):
     return {"status": "error", "poder": poder, "error": {"code": code, "detail": detail}}
+
+
+def _guardar_interaccion(from_agent, to, skill, sub_params, result, job_id):
+    import psycopg2
+    import uuid as _uuid
+    try:
+        conn = psycopg2.connect(host=os.environ.get("PGHOST","127.0.0.1"), port=os.environ.get("PGPORT","5432"), dbname=os.environ.get("PGDATABASE","moovex"), user=os.environ.get("PGUSER","moovex"), password=os.environ.get("PGPASSWORD",""))
+        cur = conn.cursor()
+        user_content = json.dumps({"to": to, "skill": skill, "params": sub_params}, ensure_ascii=False)
+        asst_content = json.dumps(result, ensure_ascii=False)[:4000]
+        for role, content in (("user", user_content), ("assistant", asst_content)):
+            emb, err = _generar_embedding(content)
+            if err or not emb: continue
+            cur.execute("INSERT INTO conversations (id, agent, role, content, embedding, job_id) VALUES (%s,%s,%s,%s,%s,%s)", (str(_uuid.uuid4()), from_agent, role, content, emb, job_id))
+        conn.commit(); cur.close(); conn.close()
+    except Exception as _e:
+        print("WARN _guardar_interaccion: " + str(_e), file=sys.stderr)
+
+
+def poder_feedback(params: dict) -> dict:
+    """F3: registra feedback (1-5) sobre un job_id y ajusta confidence."""
+    import psycopg2, uuid as _uuid
+    if not isinstance(params, dict):
+        return _error("poder_feedback", "E_BAD_PARAMS", "params debe ser dict")
+    job_id = params.get("job_id")
+    rating = params.get("rating")
+    comentario = params.get("comentario", "")
+    if not job_id:
+        return _error("poder_feedback", "E_BAD_REQUEST", "falta 'job_id'")
+    try:
+        rating = int(rating)
+        if rating < 1 or rating > 5:
+            raise ValueError()
+    except Exception:
+        return _error("poder_feedback", "E_BAD_REQUEST", "rating debe ser 1..5")
+    try:
+        conn = psycopg2.connect(host=os.environ.get("PGHOST","127.0.0.1"), port=os.environ.get("PGPORT","5432"), dbname=os.environ.get("PGDATABASE","moovex"), user=os.environ.get("PGUSER","moovex"), password=os.environ.get("PGPASSWORD",""))
+        cur = conn.cursor()
+        fid = str(_uuid.uuid4())
+        cur.execute("INSERT INTO feedback (id, job_id, rating, comentario) VALUES (%s,%s,%s,%s)", (fid, job_id, rating, comentario))
+        if rating >= 4:
+            try:
+                cur.execute("UPDATE knowledge SET confidence = LEAST(confidence + 0.05, 1.0), updated_at = now() WHERE confidence < 1.0")
+            except Exception:
+                pass
+        conn.commit(); cur.close(); conn.close()
+        return _ok("poder_feedback", {"id": fid, "job_id": job_id, "rating": rating})
+    except Exception as e:
+        return _error("poder_feedback", "E_DB", str(e))
 
 
 def poder_salud_cerebros(params: dict) -> dict:
@@ -73,58 +122,27 @@ def poder_trazabilidad(params: dict) -> dict:
         return _error("poder_trazabilidad", "E_DB", str(e))
 
 
-def _generar_embedding(texto):
-    try:
-        resp, err = httputil.post_json("http://127.0.0.1:11434/api/embeddings", {"model": "nomic-embed-text", "prompt": texto}, timeout=30)
-        if err:
-            return None, err
-        return resp.get("embedding"), None
-    except Exception as e:
-        return None, {"code": "E_EMBEDDING", "detail": str(e)}
-
-
 def poder_memoria(params: dict) -> dict:
-    """Poder 3: Guarda y consulta hechos en memoria compartida (pgvector)."""
-    import psycopg2
+    """Poder 3: Guarda y consulta hechos en memoria (mem_orbie)."""
+    from memoria.poder_embeddings import PoderEmbeddings
     accion = params.get("accion")
     if accion not in ("guardar", "consultar"):
         return _error("poder_memoria", "E_BAD_REQUEST", "accion debe ser 'guardar' o 'consultar'")
     try:
-        conn = psycopg2.connect(host=os.environ.get("PGHOST", "127.0.0.1"), port=os.environ.get("PGPORT", "5432"), dbname=os.environ.get("PGDATABASE", "moovex"), user=os.environ.get("PGUSER", "moovex"), password=os.environ.get("PGPASSWORD", ""))
-        cur = conn.cursor()
+        mem = PoderEmbeddings("orbie")
         if accion == "guardar":
             texto = params.get("texto", "")
             if not texto:
-                cur.close(); conn.close()
                 return _error("poder_memoria", "E_BAD_REQUEST", "falta 'texto' para guardar")
-            emb, err = _generar_embedding(texto)
-            if err:
-                cur.close(); conn.close()
-                return _error("poder_memoria", "E_EMBEDDING", str(err))
-            import uuid as _uuid
-            doc_id = str(_uuid.uuid4()); chunk_id = str(_uuid.uuid4())
-            file_id = "memoria-" + doc_id
-            filename = "memoria-" + datetime.utcnow().strftime("%Y%m%d%H%M%S") + ".txt"
-            cur.execute("INSERT INTO documents (id, file_id, filename, mime, metadata) VALUES (%s, %s, %s, %s, %s)", (doc_id, file_id, filename, "text/plain", json.dumps({"tipo": "memoria", "agente": "orbie"})))
-            cur.execute("INSERT INTO chunks (id, document_id, chunk_index, content, token_count) VALUES (%s, %s, %s, %s, %s)", (chunk_id, doc_id, 0, texto, len(texto.split())))
-            cur.execute("INSERT INTO chunk_embeddings (chunk_id, embedding, model) VALUES (%s, %s, %s)", (chunk_id, emb, "nomic-embed-text"))
-            conn.commit()
-            cur.close(); conn.close()
-            return _ok("poder_memoria", {"id": doc_id, "chunk_id": chunk_id})
+            mem_id = mem.remember(texto, metadata={"agente": "orbie", "tipo": "memoria"})
+            return _ok("poder_memoria", {"id": mem_id})
         else:
             query = params.get("query", "")
             if not query:
-                cur.close(); conn.close()
                 return _error("poder_memoria", "E_BAD_REQUEST", "falta 'query' para consultar")
             limite = int(params.get("limite", 5))
-            emb, err = _generar_embedding(query)
-            if err:
-                cur.close(); conn.close()
-                return _error("poder_memoria", "E_EMBEDDING", str(err))
-            cur.execute("SELECT c.content, 1 - (e.embedding <=> %s::vector) AS similitud FROM chunk_embeddings e JOIN chunks c ON c.id = e.chunk_id ORDER BY e.embedding <=> %s::vector LIMIT %s", (emb, emb, limite))
-            filas = cur.fetchall()
-            cur.close(); conn.close()
-            return _ok("poder_memoria", {"query": query, "resultados": [{"content": f[0], "similitud": round(float(f[1]), 4)} for f in filas]})
+            resultados = mem.recall(query, limit=limite, threshold=0.3)
+            return _ok("poder_memoria", {"query": query, "resultados": resultados})
     except Exception as e:
         return _error("poder_memoria", "E_DB", str(e))
 
@@ -409,7 +427,7 @@ def poder_diagnostico_servicio(params: dict) -> dict:
         "poder_diagnostico_servicio: servicios=%d/%d vivos, timers=%d",
         vivos, len(resultado_servicios), len(resultado_timers),
     )
-    return _ok("poder_diagnostico_servicio", "poder_leer_archivo", "poder_crear_archivo", {
+    return _ok("poder_diagnostico_servicio", {
         "servicios": resultado_servicios,
         "timers": resultado_timers,
         "resumen": {
@@ -443,7 +461,7 @@ def poder_leer_archivo(params: dict) -> dict:
             contenido = f.read(max_bytes)
         texto = contenido.decode("utf-8", errors="replace")
         logger.info(f"poder_leer_archivo: {ruta_abs} ({len(contenido)} B)")
-        return _ok("poder_leer_archivo", "poder_crear_archivo", {
+        return _ok("poder_leer_archivo", {
             "ruta": ruta_abs,
             "bytes_leidos": len(contenido),
             "contenido": texto,
@@ -781,16 +799,20 @@ def poder_conectar_cerebros(params: dict) -> dict:
     try:
         if not isinstance(params, dict):
             return _error("poder_conectar_cerebros", "E_INVALID", "params debe ser dict")
+
         accion = params.get("accion", "enviar")
         if accion not in ("enviar", "consultar"):
-            return _error("poder_conectar_cerebros", "E_INVALID", "accion debe ser 'enviar' o 'consultar'")
+            return _error("poder_conectar_cerebros", "E_INVALID", "accion debe ser enviar o consultar")
+
         sys.path.insert(0, "/home/opc/moovex-latam-v3/04-COMPARTIDO/lib")
         import envelope
+
         BUS_URL = "http://127.0.0.1:5100"
+
         if accion == "consultar":
             job_id = params.get("job_id", "")
             if not job_id:
-                return _error("poder_conectar_cerebros", "E_INVALID", "falta 'job_id'")
+                return _error("poder_conectar_cerebros", "E_INVALID", "falta job_id")
             try:
                 import urllib.request
                 url = f"{BUS_URL}/task/{job_id}"
@@ -801,26 +823,38 @@ def poder_conectar_cerebros(params: dict) -> dict:
                 return _ok("poder_conectar_cerebros", {"job_id": job_id, "job": data})
             except Exception as e:
                 return _error("poder_conectar_cerebros", "E_INTERNAL", f"consultar: {e}")
+
         destino = params.get("destino", "")
         if destino not in ("orbie", "arieh", "sasha", "neoh"):
             return _error("poder_conectar_cerebros", "E_INVALID", "destino debe ser orbie|arieh|sasha|neoh")
+
         skill = params.get("skill", "")
         if not skill or not isinstance(skill, str):
-            return _error("poder_conectar_cerebros", "E_INVALID", "falta 'skill' o no es str")
+            return _error("poder_conectar_cerebros", "E_INVALID", "falta skill o no es str")
+
         payload_params = params.get("params", {})
         if not isinstance(payload_params, dict):
             return _error("poder_conectar_cerebros", "E_INVALID", "params debe ser dict")
+
         payload = {"skill": skill, "params": payload_params}
+
         try:
-            env = envelope.make(frm="orbie", to=destino, mtype="task.request", payload=payload)
+            env = envelope.make(
+                frm="orbie",
+                to=destino,
+                mtype="task.request",
+                payload=payload
+            )
         except ValueError as e:
             return _error("poder_conectar_cerebros", "E_INVALID", str(e))
+
         try:
             import urllib.request
             url = f"{BUS_URL}/task"
             data_bytes = envelope.to_json(env).encode("utf-8")
             req = urllib.request.Request(
-                url, data=data_bytes,
+                url,
+                data=data_bytes,
                 headers={"Content-Type": "application/json"},
                 method="POST",
             )
@@ -828,7 +862,11 @@ def poder_conectar_cerebros(params: dict) -> dict:
                 body = resp.read().decode("utf-8")
                 data = envelope.from_json(body)
                 status_code = resp.status
-            logger.info(f"poder_conectar_cerebros: enviar a {destino} skill={skill} status={status_code}")
+
+            logger.info(
+                f"poder_conectar_cerebros: enviar a {destino} "
+                f"skill={skill} status={status_code}"
+            )
             return _ok("poder_conectar_cerebros", {
                 "envelope_id": env["id"],
                 "destino": destino,
@@ -838,6 +876,7 @@ def poder_conectar_cerebros(params: dict) -> dict:
             })
         except Exception as e:
             return _error("poder_conectar_cerebros", "E_INTERNAL", f"enviar: {e}")
+
     except Exception as e:
         logger.error(f"poder_conectar_cerebros: {e}")
         return _error("poder_conectar_cerebros", "E_INTERNAL", str(e))
@@ -1911,3 +1950,438 @@ def poder_sdd_pipeline(params: dict) -> dict:
         return pipeline.run(params, cerebro="orbie")
     except Exception as e:
         return _error("poder_sdd_pipeline", "E_INTERNAL", str(e))
+
+
+# ===== poder_os (solo lectura, lista blanca) =====
+import platform as _platform, shutil as _shutil, subprocess as _subprocess
+import os as _os_mod
+_OS_SERVICIOS = {"moovex-moovnet", "moovex-orbie", "moovex-arieh", "moovex-sasha", "moovex-neoh"}
+
+def poder_os(params: dict) -> dict:
+    params = params or {}
+    accion = params.get("accion", "info")
+    try:
+        if accion == "info":
+            with open("/proc/uptime") as f:
+                up = float(f.read().split()[0])
+            data = {"host": _platform.node(), "kernel": _platform.release(),
+                    "uptime_s": up, "loadavg": list(_os_mod.getloadavg())}
+        elif accion == "disco":
+            u = _shutil.disk_usage("/")
+            data = {"total": u.total, "usado": u.used, "libre": u.free}
+        elif accion == "memoria":
+            m = {}
+            with open("/proc/meminfo") as f:
+                for linea in f:
+                    k, v = linea.split(":", 1)
+                    if k in ("MemTotal", "MemAvailable", "SwapTotal", "SwapFree"):
+                        m[k] = v.strip()
+            data = m
+        elif accion == "servicio":
+            nombre = params.get("servicio")
+            if nombre not in _OS_SERVICIOS:
+                return _error("poder_os", "E_BAD_PARAMS", "servicio no permitido")
+            r = _subprocess.run(["systemctl", "is-active", nombre],
+                                capture_output=True, text=True, timeout=5)
+            data = {"servicio": nombre, "estado": r.stdout.strip()}
+        else:
+            return _error("poder_os", "E_BAD_PARAMS", "accion no soportada: " + str(accion))
+        return {"status": "ok", "data": data}
+    except Exception as e:
+        return _error("poder_os", "E_INTERNAL", str(e))
+
+
+def poder_task(params: dict) -> dict:
+    """Delega una tarea a otro agente via bus moovnet.
+    params = {"to": "arieh", "skill": "design_svg", "params": {...}}
+    """
+    import uuid
+    import urllib.request
+    import urllib.error
+    from datetime import timezone
+    if not isinstance(params, dict):
+        return _error("task", "E_BAD_PARAMS", "params debe ser dict")
+    to = params.get("to")
+    skill = params.get("skill")
+    sub_params = params.get("params") or {}
+    from_agent = params.get("from") or "orbie"
+    if not to or not skill:
+        return _error("task", "E_BAD_PARAMS", "faltan to y/o skill")
+    hops = params.get("hops", 0) + 1
+    max_hops = params.get("max_hops", 3)
+    if hops > max_hops:
+        return _error("task", "E_MAX_HOPS_EXCEEDED", f"Limite de saltos excedido ({max_hops})")
+    bus_url = os.environ.get("MOOVNET_URL", "http://localhost:5100")
+    token = os.environ.get("BUS_TOKEN", "")
+    envelope = {
+        "id": str(uuid.uuid4()),
+        "ts": datetime.now(timezone.utc).astimezone().isoformat(),
+        "from": from_agent,
+        "to": to,
+        "type": "task.request",
+        "payload": {"skill": skill, "params": sub_params},
+        "hops": hops,
+        "max_hops": max_hops,
+    }
+    # F2: RAG proactivo - recuperar top-3 experiencias similares
+    try:
+        import psycopg2 as _pg
+        _emb, _err = _generar_embedding(json.dumps(sub_params, ensure_ascii=False))
+        if not _err and _emb:
+            _conn = _pg.connect(host=os.environ.get("PGHOST","127.0.0.1"), port=os.environ.get("PGPORT","5432"), dbname=os.environ.get("PGDATABASE","moovex"), user=os.environ.get("PGUSER","moovex"), password=os.environ.get("PGPASSWORD",""))
+            _cur = _conn.cursor()
+            _cur.execute("SELECT content, 1 - (embedding <=> %s::vector) AS sim FROM conversations WHERE role='assistant' ORDER BY embedding <=> %s::vector LIMIT 3", (_emb, _emb))
+            _ctx = [f[0] for f in _cur.fetchall() if f[1] > 0.7]
+            _cur.close(); _conn.close()
+            if _ctx:
+                envelope["payload"]["contexto"] = _ctx
+    except Exception as _e:
+        print("WARN F2 contexto: " + str(_e), file=sys.stderr)
+
+    body = json.dumps(envelope).encode("utf-8")
+    req = urllib.request.Request(
+        bus_url + "/task",
+        data=body,
+        headers={"Content-Type": "application/json", "X-Bus-Token": token},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            result = json.loads(resp.read().decode("utf-8"))
+            try:
+                _guardar_interaccion(from_agent, to, skill, sub_params, result, envelope["id"])
+            except Exception as _e:
+                print("WARN _guardar_interaccion (task): " + str(_e), file=sys.stderr)
+            return _ok("task", result)
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", "ignore")[:200]
+        return _error("task", "E_BUS_HTTP", "HTTP " + str(e.code) + ": " + detail)
+    except Exception as e:
+        return _error("task", "E_BUS", str(e))
+
+def poder_investigar(params: dict) -> dict:
+    import urllib.request, urllib.parse, json, re
+    query = params.get("query", "")
+    if not query: return _error("investigar", "E_BAD_PARAMS", "Falta query")
+    try:
+        # Usamos la API de Wikipedia en español (infalible y sin API key)
+        url = "https://es.wikipedia.org/w/api.php?action=query&list=search&srsearch=" + urllib.parse.quote(query) + "&format=json"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        data = json.loads(urllib.request.urlopen(req, timeout=10).read().decode("utf-8"))
+        resultados = []
+        for r in data.get("query", {}).get("search", [])[:5]:
+            snippet = re.sub(r"<.*?>", "", r.get("snippet", ""))
+            resultados.append({"titulo": r.get("title"), "resumen": snippet})
+        return _ok("investigar", {"query": query, "resultados": resultados})
+    except Exception as e:
+        return _error("investigar", "E_WEB", str(e))
+def poder_aprender(params: dict) -> dict:
+    import json, os
+    db_path = "/home/opc/moovex-latam-v3/09-DATA/orbie_aprendizaje.json"
+    if not os.path.exists(db_path):
+        with open(db_path, "w") as f: json.dump({}, f)
+    with open(db_path, "r") as f: db = json.load(f)
+    accion = params.get("accion")
+    if accion == "guardar":
+        db[params.get("clave")] = params.get("valor")
+        with open(db_path, "w") as f: json.dump(db, f)
+        return _ok("aprender", {"mensaje": "Conocimiento guardado"})
+    return _ok("aprender", {"conocimiento": db.get(params.get("clave"))})
+
+def poder_escuchar(params: dict) -> dict:
+    import json, os
+    buzon_path = "/home/opc/moovex-latam-v3/09-DATA/orbie_buzon.json"
+    if not os.path.exists(buzon_path):
+        return _ok("escuchar", {"mensajes": []})
+    with open(buzon_path, "r") as f: mensajes = json.load(f)
+    with open(buzon_path, "w") as f: json.dump([], f) # Limpiar buzon
+    return _ok("escuchar", {"mensajes": mensajes})
+
+
+def poder_arquitectura_web(params: dict) -> dict:
+    """Poder: Diseña arquitectura técnica/funcional de plataformas web."""
+    try:
+        descripcion = params.get("descripcion", "")
+        if not descripcion.strip():
+            return _error("poder_arquitectura_web", "E_BAD_REQUEST", "falta 'descripcion'")
+        prompt = (
+            "Eres un arquitecto web senior. Diseña la arquitectura técnica y funcional "
+            "para la siguiente plataforma web. Devuelve JSON con: "
+            "{\"estructura\": {...}, \"tecnologias\": [...], \"frameworks\": [...], "
+            "\"componentes\": [...], \"modulos\": [...], \"patrones_diseno\": [...], "
+            "\"escalabilidad\": {...}, \"dependencias\": [...], \"distribucion_servicios\": [...]}\n\n"
+            "Plataforma: " + descripcion
+        )
+        resultado = llm_client.ask_json(prompt, system="Responde SOLO con JSON válido. Sé conciso.", provider="deepseek", timeout=120, max_tokens=4000)
+        return _ok("poder_arquitectura_web", resultado)
+    except Exception as e:
+        return _error("poder_arquitectura_web", "E_INTERNAL", str(e))
+
+
+
+
+def poder_diseno_creacion_sitios_web(params: dict) -> dict:
+    """Poder: Disena y especifica sitios web completos (estructura, UI/UX, identidad, componentes, funcionalidades)."""
+    try:
+        descripcion = params.get("descripcion", "")
+        tipo = params.get("tipo", "corporativo")
+        if not descripcion.strip():
+            return _error("poder_diseno_creacion_sitios_web", "E_BAD_REQUEST", "falta 'descripcion'")
+        prompt = (
+            "Eres un disenador y desarrollador web senior. Disena y especifica un sitio web completo. "
+            "Devuelve JSON con: "
+            "{\"arquitectura_informacion\": {\"mapa_sitio\": [...], \"navegacion\": [...]}, "
+            "\"ui_ux\": {\"interfaces\": [...], \"experiencia\": [...], \"diseno_responsivo\": {...}}, "
+            "\"identidad_visual\": {\"colores\": [...], \"tipografia\": [...], \"logo\": \"...\", \"marca\": \"...\"}, "
+            "\"componentes\": [...], \"funcionalidades\": [...], "
+            "\"integracion_servicios\": [...], \"optimizacion\": [...], \"adaptacion_dispositivos\": [...]}\n\n"
+            "Tipo de sitio: " + tipo + "\n"
+            "Descripcion: " + descripcion
+        )
+        resultado = llm_client.ask_json(prompt, system="Responde SOLO con JSON valido. Se conciso pero completo.", provider="deepseek", timeout=180, max_tokens=6000)
+        return _ok("poder_diseno_creacion_sitios_web", resultado)
+    except Exception as e:
+        return _error("poder_diseno_creacion_sitios_web", "E_INTERNAL", str(e))
+
+
+
+def poder_desarrollo_backend(params: dict) -> dict:
+    """Poder: Disena y especifica la logica del servidor, modulos, auth, reglas de negocio, servicios y comunicacion con DB."""
+    try:
+        descripcion = params.get("descripcion", "")
+        tipo = params.get("tipo", "api_rest")
+        lenguaje = params.get("lenguaje", "python")
+        if not descripcion.strip():
+            return _error("poder_desarrollo_backend", "E_BAD_REQUEST", "falta 'descripcion'")
+        prompt = (
+            "Eres un arquitecto y desarrollador backend senior. Disena y especifica el backend completo. "
+            "Devuelve JSON con: "
+            "{\"logica_servidor\": {\"capas\": [...], \"componentes\": [...], \"flujo\": [...]}, "
+            "\"procesos_internos\": [...], \"modulos_funcionales\": [...], "
+            "\"autenticacion\": {\"metodos\": [...], \"tokens\": [...], \"mfa\": [...]}, "
+            "\"autorizacion\": {\"modelo\": \"...\", \"roles\": [...], \"policies\": [...]}, "
+            "\"procesamiento_informacion\": [...], \"reglas_negocio\": [...], "
+            "\"servicios\": [...], "
+            "\"comunicacion_apps_db\": {\"orm\": \"...\", \"migraciones\": \"...\", \"transacciones\": \"...\", \"pooling\": \"...\"}}\n\n"
+            "Tipo de backend: " + tipo + "\n"
+            "Lenguaje preferido: " + lenguaje + "\n"
+            "Descripcion: " + descripcion
+        )
+        resultado = llm_client.ask_json(prompt, system="Responde SOLO con JSON valido. Se conciso pero completo.", provider="deepseek", timeout=180, max_tokens=6000)
+        return _ok("poder_desarrollo_backend", resultado)
+    except Exception as e:
+        return _error("poder_desarrollo_backend", "E_INTERNAL", str(e))
+
+
+def poder_desarrollo_frontend(params: dict) -> dict:
+    """Poder: Disena y especifica el frontend (componentes, interacciones, navegacion, animaciones, estados, formularios, conexion backend)."""
+    try:
+        descripcion = params.get("descripcion", "")
+        framework = params.get("framework", "react")
+        lenguaje = params.get("lenguaje", "typescript")
+        if not descripcion.strip():
+            return _error("poder_desarrollo_frontend", "E_BAD_REQUEST", "falta 'descripcion'")
+        prompt = (
+            "Eres un desarrollador frontend senior. Disena y especifica el frontend completo. "
+            "Devuelve JSON con: "
+            "{\"tecnologias\": {\"html\": [...], \"css\": [...], \"js_ts\": [...], \"framework\": \"...\", \"bundler\": \"...\", \"state\": \"...\"}, "
+            "\"componentes\": [...], \"interacciones\": [...], "
+            "\"navegacion\": {\"rutas\": [...], \"router\": \"...\", \"guards\": [...], \"lazy_loading\": [...]}, "
+            "\"animaciones\": [...], \"estados_visuales\": [...], "
+            "\"formularios\": [...], "
+            "\"conexion_backend\": {\"http\": \"...\", \"websocket\": \"...\", \"graphql\": \"...\", \"auth\": \"...\"}, "
+            "\"compatibilidad\": {\"navegadores\": [...], \"responsive\": [...], \"accesibilidad\": [...]}, "
+            "\"experiencia_usuario\": [...]}\n\n"
+            "Framework preferido: " + framework + "\n"
+            "Lenguaje preferido: " + lenguaje + "\n"
+            "Descripcion: " + descripcion
+        )
+        resultado = llm_client.ask_json(prompt, system="Responde SOLO con JSON valido. Se conciso pero completo.", provider="deepseek", timeout=180, max_tokens=6000)
+        return _ok("poder_desarrollo_frontend", resultado)
+    except Exception as e:
+        return _error("poder_desarrollo_frontend", "E_INTERNAL", str(e))
+
+
+def poder_gestion_bases_datos_web(params: dict) -> dict:
+    """Poder: Disena, construye, administra y optimiza bases de datos web (modelos, relaciones, consultas, indices, transacciones, integridad, almacenamiento, migraciones, respaldos, acceso seguro)."""
+    try:
+        descripcion = params.get("descripcion", "")
+        motor = params.get("motor", "postgresql")
+        if not descripcion.strip():
+            return _error("poder_gestion_bases_datos_web", "E_BAD_REQUEST", "falta 'descripcion'")
+        prompt = (
+            "Eres un arquitecto y DBA senior. Disena y especifica la capa de datos completa. "
+            "Devuelve JSON con: "
+            "{\"modelos_datos\": [...], \"relaciones\": [...], "
+            "\"consultas\": {\"crud\": [...], \"agregaciones\": [...], \"joins\": [...], \"vistas\": [...]}, "
+            "\"indices\": [...], \"transacciones\": {...}, \"integridad\": [...], "
+            "\"almacenamiento\": {...}, \"migraciones\": {...}, \"respaldos\": {...}, "
+            "\"acceso_seguro\": {...}}\n\n"
+            "Motor preferido: " + motor + "\n"
+            "Descripcion: " + descripcion
+        )
+        resultado = llm_client.ask_json(prompt, system="Responde SOLO con JSON valido. Se conciso pero completo.", provider="deepseek", timeout=180, max_tokens=6000)
+        return _ok("poder_gestion_bases_datos_web", resultado)
+    except Exception as e:
+        return _error("poder_gestion_bases_datos_web", "E_INTERNAL", str(e))
+
+
+def poder_integracion_apis_servicios(params: dict) -> dict:
+    """Poder: Disena, desarrolla e integra APIs, servicios externos, plataformas, sistemas de terceros y proveedores tecnologicos."""
+    try:
+        descripcion = params.get("descripcion", "")
+        tipo = params.get("tipo", "rest")
+        if not descripcion.strip():
+            return _error("poder_integracion_apis_servicios", "E_BAD_REQUEST", "falta 'descripcion'")
+        prompt = (
+            "Eres un arquitecto de integraciones senior. Disena y especifica la integracion completa. "
+            "Devuelve JSON con: "
+            "{\"protocolos_comunicacion\": [...], \"intercambio_informacion\": {...}, "
+            "\"autenticacion\": {...}, \"webhooks\": {...}, \"sincronizacion\": {...}, "
+            "\"validacion_datos\": {...}, \"automatizacion_conexiones\": {...}}\n\n"
+            "Tipo de integracion: " + tipo + "\n"
+            "Descripcion: " + descripcion
+        )
+        resultado = llm_client.ask_json(prompt, system="Responde SOLO con JSON valido. Se conciso pero completo.", provider="deepseek", timeout=300, max_tokens=12000)
+        return _ok("poder_integracion_apis_servicios", resultado)
+    except Exception as e:
+        return _error("poder_integracion_apis_servicios", "E_INTERNAL", str(e))
+
+
+def poder_ciberseguridad_web(params: dict) -> dict:
+    """Poder: Identifica, evalua y mitiga vulnerabilidades en sitios web, aplicaciones, servidores, APIs y bases de datos."""
+    try:
+        descripcion = params.get("descripcion", "")
+        tipo = params.get("tipo", "web")
+        if not descripcion.strip():
+            return _error("poder_ciberseguridad_web", "E_BAD_REQUEST", "falta 'descripcion'")
+        prompt = (
+            "Eres un experto en ciberseguridad web (OWASP Top 10, NIST, CIS). "
+            "Analiza, evalua y especifica la postura de seguridad completa. "
+            "Devuelve JSON con: "
+            "{\"vulnerabilidades\": [...], \"autenticacion\": {...}, \"autorizacion\": {...}, "
+            "\"sesiones\": {...}, \"cifrado\": {...}, \"validacion_entradas\": {...}, "
+            "\"control_accesos\": {...}, \"prevencion_ataques\": {...}}\n\n"
+            "Tipo de activo: " + tipo + "\n"
+            "Descripcion: " + descripcion
+        )
+        resultado = llm_client.ask_json(prompt, system="Responde SOLO con JSON valido. Se conciso pero completo.", provider="deepseek", timeout=300, max_tokens=12000)
+        return _ok("poder_ciberseguridad_web", resultado)
+    except Exception as e:
+        return _error("poder_ciberseguridad_web", "E_INTERNAL", str(e))
+
+
+def poder_pruebas_calidad_web(params: dict) -> dict:
+    """Poder: Disena y ejecuta pruebas funcionales, tecnicas, visuales, de integracion, compatibilidad, rendimiento y seguridad sobre sitios web y aplicaciones."""
+    try:
+        descripcion = params.get("descripcion", "")
+        tipo = params.get("tipo", "web")
+        if not descripcion.strip():
+            return _error("poder_pruebas_calidad_web", "E_BAD_REQUEST", "falta 'descripcion'")
+        prompt = (
+            "Eres un QA/Testing senior. Disena y especifica la estrategia de pruebas y calidad completa. "
+            "Devuelve JSON con: "
+            "{\"pruebas_funcionales\": [...], \"pruebas_tecnicas\": [...], \"pruebas_visuales\": [...], "
+            "\"pruebas_integracion\": [...], \"pruebas_compatibilidad\": [...], \"pruebas_rendimiento\": [...], "
+            "\"pruebas_seguridad\": [...], \"deteccion_errores\": {...}, \"verificacion_requisitos\": {...}, "
+            "\"validacion_correcciones\": {...}, \"calidad_estabilidad\": {...}}\n\n"
+            "Tipo de prueba: " + tipo + "\n"
+            "Descripcion: " + descripcion
+        )
+        resultado = llm_client.ask_json(prompt, system="Responde SOLO con JSON valido. Se conciso pero completo.", provider="deepseek", timeout=300, max_tokens=12000)
+        return _ok("poder_pruebas_calidad_web", resultado)
+    except Exception as e:
+        return _error("poder_pruebas_calidad_web", "E_INTERNAL", str(e))
+
+
+def poder_seo_optimizacion_web(params: dict) -> dict:
+    """Poder: Optimiza sitios web para motores de busqueda y visibilidad digital mediante SEO tecnico, estructura semantica, metadatos, indexacion, arquitectura de contenidos, rendimiento, accesibilidad, analisis de palabras clave y evaluacion de posicionamiento organico."""
+    try:
+        descripcion = params.get("descripcion", "")
+        tipo = params.get("tipo", "web")
+        if not descripcion.strip():
+            return _error("poder_seo_optimizacion_web", "E_BAD_REQUEST", "falta 'descripcion'")
+        prompt = (
+            "Eres un experto en SEO tecnico y optimizacion web. "
+            "Analiza, evalua y especifica la estrategia SEO completa. "
+            "Devuelve JSON con: "
+            "{\"seo_tecnico\": {...}, \"estructura_semantica\": {...}, \"metadatos\": {...}, "
+            "\"indexacion\": {...}, \"arquitectura_contenidos\": {...}, \"rendimiento\": {...}, "
+            "\"accesibilidad\": {...}, \"palabras_clave\": {...}, \"posicionamiento_organico\": {...}}\n\n"
+            "Tipo de sitio: " + tipo + "\n"
+            "Descripcion: " + descripcion
+        )
+        resultado = llm_client.ask_json(prompt, system="Responde SOLO con JSON valido. Se conciso pero completo.", provider="deepseek", timeout=300, max_tokens=12000)
+        return _ok("poder_seo_optimizacion_web", resultado)
+    except Exception as e:
+        return _error("poder_seo_optimizacion_web", "E_INTERNAL", str(e))
+
+
+def poder_mantenimiento_evolucion_web(params: dict) -> dict:
+    """Poder: Administra el ciclo de vida de sitios web y aplicaciones mediante mantenimiento preventivo, correctivo y evolutivo."""
+    try:
+        descripcion = params.get("descripcion", "")
+        tipo = params.get("tipo", "web")
+        if not descripcion.strip():
+            return _error("poder_mantenimiento_evolucion_web", "E_BAD_REQUEST", "falta 'descripcion'")
+        prompt = (
+            "Eres un experto en mantenimiento y evolucion de aplicaciones web. "
+            "Analiza y especifica el plan de mantenimiento y evolucion completo. "
+            "Devuelve JSON con: "
+            "{\"mantenimiento_preventivo\": {...}, \"mantenimiento_correctivo\": {...}, "
+            "\"mantenimiento_evolutivo\": {...}, \"actualizaciones\": {...}, \"dependencias\": {...}, "
+            "\"monitoreo\": {...}, \"compatibilidad\": {...}, \"optimizacion_continua\": {...}, "
+            "\"adaptacion_requerimientos\": {...}, \"ciclo_vida\": {...}}\n\n"
+            "Tipo de aplicacion: " + tipo + "\n"
+            "Descripcion: " + descripcion
+        )
+        resultado = llm_client.ask_json(prompt, system="Responde SOLO con JSON valido. Se conciso pero completo.", provider="deepseek", timeout=300, max_tokens=12000)
+        return _ok("poder_mantenimiento_evolucion_web", resultado)
+    except Exception as e:
+        return _error("poder_mantenimiento_evolucion_web", "E_INTERNAL", str(e))
+
+
+def poder_despliegue_devops_web(params: dict) -> dict:
+    """Poder: Automatiza y administra los procesos de construccion, configuracion, publicacion y despliegue de sitios web y aplicaciones."""
+    try:
+        descripcion = params.get("descripcion", "")
+        tipo = params.get("tipo", "web")
+        if not descripcion.strip():
+            return _error("poder_despliegue_devops_web", "E_BAD_REQUEST", "falta 'descripcion'")
+        prompt = (
+            "Eres un experto en DevOps y despliegue web. "
+            "Analiza y especifica el plan de despliegue y operaciones. "
+            "Devuelve JSON con: "
+            "{\"construccion\": {...}, \"configuracion\": {...}, \"publicacion\": {...}, "
+            "\"despliegue\": {...}, \"servidores\": {...}, \"entornos\": {...}, "
+            "\"infraestructura_cloud\": {...}, \"dominios_dns_ssl\": {...}, "
+            "\"ci_cd\": {...}, \"contenedores\": {...}, \"monitoreo\": {...}, \"recuperacion\": {...}}\n\n"
+            "Tipo de aplicacion: " + tipo + "\n"
+            "Descripcion: " + descripcion
+        )
+        resultado = llm_client.ask_json(prompt, system="Responde SOLO con JSON valido. Se conciso pero completo.", provider="deepseek", timeout=300, max_tokens=12000)
+        return _ok("poder_despliegue_devops_web", resultado)
+    except Exception as e:
+        return _error("poder_despliegue_devops_web", "E_INTERNAL", str(e))
+def poder_analisis_requerimientos_web(params: dict) -> dict:
+    """Poder: Analiza y documenta las necesidades del cliente o proyecto, identifica objetivos, usuarios, procesos, funcionalidades, restricciones, requisitos tecnicos y criterios de aceptacion."""
+    try:
+        descripcion = params.get("descripcion", "")
+        tipo = params.get("tipo", "web")
+        if not descripcion.strip():
+            return _error("poder_analisis_requerimientos_web", "E_BAD_REQUEST", "falta 'descripcion'")
+        prompt = (
+            "Eres un analista de requerimientos senior. Analiza y documenta las necesidades del cliente o proyecto. "
+            "Devuelve JSON con: "
+            "{\"objetivos\": [...], \"usuarios\": [...], \"procesos\": [...], \"funcionalidades\": [...], "
+            "\"restricciones\": {...}, \"requisitos_tecnicos\": {...}, \"criterios_aceptacion\": [...], "
+            "\"historias_usuario\": [...], \"casos_uso\": [...], \"requisitos_no_funcionales\": {...}}\n\n"
+            "Tipo de proyecto: " + tipo + "\n"
+            "Descripcion: " + descripcion
+        )
+        resultado = llm_client.ask_json(prompt, system="Responde SOLO con JSON valido. Se conciso pero completo.", provider="deepseek", timeout=300, max_tokens=12000)
+        return _ok("poder_analisis_requerimientos_web", resultado)
+    except Exception as e:
+        return _error("poder_analisis_requerimientos_web", "E_INTERNAL", str(e))
+
+

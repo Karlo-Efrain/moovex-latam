@@ -1,0 +1,7 @@
+{
+  "assets": [
+    {"asset": "NVDA",    "timeframe": "1d", "capital": 50000},
+    {"asset": "BTCUSDT", "timeframe": "4h", "capital": 10000},
+    {"asset": "ETHUSDT", "timeframe": "1d", "capital": 25000}
+  ]
+}

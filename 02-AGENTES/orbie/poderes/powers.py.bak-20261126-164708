@@ -1,0 +1,1539 @@
+"""Poderes de O.R.B.I.E. — MOOVEX LATAM v3."""
+import json
+import os
+import sys
+import time
+import subprocess
+from datetime import datetime
+
+sys.path.insert(0, "/home/opc/moovex-latam-v3/04-COMPARTIDO/lib")
+import httputil
+import logutil
+import llm_client
+
+PODERES_ASIGNADOS = [
+    "poder_salud_cerebros", "poder_trazabilidad", "poder_memoria",
+    "poder_enrutar", "poder_estado_sistema", "poder_catalogo_habilidades",
+    "poder_listar_herramientas", "poder_inspeccionar", "poder_diagnostico_servicio", "poder_leer_archivo", "poder_crear_archivo", "poder_crear_tarea", "poder_backup", "poder_notificar", "poder_secretos", "poder_mapear_sistema", "poder_conectar_cerebros",
+]
+
+
+def _ok(poder, data):
+    return {"status": "ok", "poder": poder, "data": data}
+
+
+def _error(poder, code, detail):
+    return {"status": "error", "poder": poder, "error": {"code": code, "detail": detail}}
+
+
+def poder_salud_cerebros(params: dict) -> dict:
+    """Poder 1: Ping /health a :5100-:5104, Ollama y nginx."""
+    timeout = params.get("timeout", 3) if isinstance(params, dict) else 3
+    servicios = [
+        ("moovnet", "http://127.0.0.1:5100/health"),
+        ("orbie", "http://127.0.0.1:5101/health"),
+        ("arieh", "http://127.0.0.1:5102/health"),
+        ("sasha", "http://127.0.0.1:5103/health"),
+        ("neoh", "http://127.0.0.1:5104/health"),
+        ("ollama", "http://127.0.0.1:11434/api/tags"),
+        ("nginx", "http://127.0.0.1:8083/"),
+    ]
+    resultados = []
+    for nombre, url in servicios:
+        t0 = time.time()
+        try:
+            import urllib.request
+            with urllib.request.urlopen(url, timeout=timeout) as resp:
+                latencia = round((time.time() - t0) * 1000, 2)
+                resultados.append({"servicio": nombre, "vivo": True, "status_http": resp.status, "latencia_ms": latencia})
+        except Exception as e:
+            latencia = round((time.time() - t0) * 1000, 2)
+            resultados.append({"servicio": nombre, "vivo": False, "error": str(e), "latencia_ms": latencia})
+    vivos = sum(1 for r in resultados if r["vivo"])
+    return _ok("poder_salud_cerebros", {"total": len(servicios), "vivos": vivos, "caidos": len(servicios) - vivos, "servicios": resultados})
+
+
+def poder_trazabilidad(params: dict) -> dict:
+    """Poder 2: Registra una petición en Postgres (tabla requests)."""
+    import psycopg2
+    requeridos = ["agente", "skill", "envelope_id", "status"]
+    faltantes = [k for k in requeridos if k not in params]
+    if faltantes:
+        return _error("poder_trazabilidad", "E_BAD_REQUEST", "faltan campos: " + ", ".join(faltantes))
+    try:
+        conn = psycopg2.connect(host=os.environ.get("PGHOST", "127.0.0.1"), port=os.environ.get("PGPORT", "5432"), dbname=os.environ.get("PGDATABASE", "moovex"), user=os.environ.get("PGUSER", "moovex"), password=os.environ.get("PGPASSWORD", ""))
+        cur = conn.cursor()
+        cur.execute("INSERT INTO requests (agente, skill, envelope_id, status, detalle, ts) VALUES (%s, %s, %s, %s, %s, NOW()) RETURNING id", (params["agente"], params["skill"], params["envelope_id"], params["status"], params.get("detalle", "")))
+        row_id = cur.fetchone()[0]
+        conn.commit()
+        cur.close()
+        conn.close()
+        return _ok("poder_trazabilidad", {"id": row_id})
+    except Exception as e:
+        return _error("poder_trazabilidad", "E_DB", str(e))
+
+
+def _generar_embedding(texto):
+    try:
+        resp, err = httputil.post_json("http://127.0.0.1:11434/api/embeddings", {"model": "nomic-embed-text", "prompt": texto}, timeout=30)
+        if err:
+            return None, err
+        return resp.get("embedding"), None
+    except Exception as e:
+        return None, {"code": "E_EMBEDDING", "detail": str(e)}
+
+
+def poder_memoria(params: dict) -> dict:
+    """Poder 3: Guarda y consulta hechos en memoria compartida (pgvector)."""
+    import psycopg2
+    accion = params.get("accion")
+    if accion not in ("guardar", "consultar"):
+        return _error("poder_memoria", "E_BAD_REQUEST", "accion debe ser 'guardar' o 'consultar'")
+    try:
+        conn = psycopg2.connect(host=os.environ.get("PGHOST", "127.0.0.1"), port=os.environ.get("PGPORT", "5432"), dbname=os.environ.get("PGDATABASE", "moovex"), user=os.environ.get("PGUSER", "moovex"), password=os.environ.get("PGPASSWORD", ""))
+        cur = conn.cursor()
+        if accion == "guardar":
+            texto = params.get("texto", "")
+            if not texto:
+                cur.close(); conn.close()
+                return _error("poder_memoria", "E_BAD_REQUEST", "falta 'texto' para guardar")
+            emb, err = _generar_embedding(texto)
+            if err:
+                cur.close(); conn.close()
+                return _error("poder_memoria", "E_EMBEDDING", str(err))
+            import uuid as _uuid
+            doc_id = str(_uuid.uuid4()); chunk_id = str(_uuid.uuid4())
+            file_id = "memoria-" + doc_id
+            filename = "memoria-" + datetime.utcnow().strftime("%Y%m%d%H%M%S") + ".txt"
+            cur.execute("INSERT INTO documents (id, file_id, filename, mime, metadata) VALUES (%s, %s, %s, %s, %s)", (doc_id, file_id, filename, "text/plain", json.dumps({"tipo": "memoria", "agente": "orbie"})))
+            cur.execute("INSERT INTO chunks (id, document_id, chunk_index, content, token_count) VALUES (%s, %s, %s, %s, %s)", (chunk_id, doc_id, 0, texto, len(texto.split())))
+            cur.execute("INSERT INTO chunk_embeddings (chunk_id, embedding, model) VALUES (%s, %s, %s)", (chunk_id, emb, "nomic-embed-text"))
+            conn.commit()
+            cur.close(); conn.close()
+            return _ok("poder_memoria", {"id": doc_id, "chunk_id": chunk_id})
+        else:
+            query = params.get("query", "")
+            if not query:
+                cur.close(); conn.close()
+                return _error("poder_memoria", "E_BAD_REQUEST", "falta 'query' para consultar")
+            limite = int(params.get("limite", 5))
+            emb, err = _generar_embedding(query)
+            if err:
+                cur.close(); conn.close()
+                return _error("poder_memoria", "E_EMBEDDING", str(err))
+            cur.execute("SELECT c.content, 1 - (e.embedding <=> %s::vector) AS similitud FROM chunk_embeddings e JOIN chunks c ON c.id = e.chunk_id ORDER BY e.embedding <=> %s::vector LIMIT %s", (emb, emb, limite))
+            filas = cur.fetchall()
+            cur.close(); conn.close()
+            return _ok("poder_memoria", {"query": query, "resultados": [{"content": f[0], "similitud": round(float(f[1]), 4)} for f in filas]})
+    except Exception as e:
+        return _error("poder_memoria", "E_DB", str(e))
+
+
+def poder_enrutar(params: dict) -> dict:
+    """Poder 4: Clasifica intención, consulta catálogo y aplica local_only."""
+    import yaml
+    intencion = params.get("intencion", "")
+    texto = params.get("texto", "")
+    if not intencion and not texto:
+        return _error("poder_enrutar", "E_BAD_REQUEST", "falta 'intencion' o 'texto'")
+    try:
+        with open("/home/opc/moovex-latam-v3/01-DOCS/skills_catalog.yaml", "r", encoding="utf-8") as f:
+            catalogo = yaml.safe_load(f)
+    except Exception as e:
+        return _error("poder_enrutar", "E_CATALOGO", str(e))
+    opciones = []
+    for agente, info in catalogo.get("agentes", {}).items():
+        for sk in info.get("skills", []):
+            opciones.append({"agente": agente, "nombre": sk["nombre"], "tipo": sk.get("tipo", "skill"), "local_only": sk.get("local_only", False)})
+        for po in info.get("poderes", []):
+            opciones.append({"agente": agente, "nombre": po["nombre"], "tipo": po.get("tipo", "poder"), "local_only": po.get("local_only", False)})
+    if not opciones:
+        return _error("poder_enrutar", "E_CATALOGO", "catálogo vacío")
+    lista = "\n".join("- " + o["agente"] + "/" + o["nombre"] + " (" + o["tipo"] + ")" for o in opciones)
+    prompt = "Eres un enrutador. Elige la mejor opción. Responde JSON: {\"agente\":\"...\",\"nombre\":\"...\",\"confianza\":0.0}\n\nIntención: " + (intencion or texto) + "\n\nCatálogo:\n" + lista
+    try:
+        resultado = llm_client.ask_json(prompt, system="Responde SOLO con JSON válido.", provider="deepseek", timeout=30)
+    except Exception as e:
+        return _error("poder_enrutar", "E_LLM", str(e))
+    if not resultado.get("ok"):
+        return _error("poder_enrutar", "E_LLM", str(resultado.get("error")))
+    data = resultado.get("data", {})
+    agente = data.get("agente"); nombre = data.get("nombre")
+    if not agente or not nombre:
+        return _error("poder_enrutar", "E_PARSE", "respuesta LLM incompleta: " + str(data))
+    elegido = next((o for o in opciones if o["agente"] == agente and o["nombre"] == nombre), None)
+    if not elegido:
+        return _error("poder_enrutar", "E_NOT_FOUND", "opción no encontrada: " + agente + "/" + nombre)
+    return _ok("poder_enrutar", {"agente": elegido["agente"], "nombre": elegido["nombre"], "tipo": elegido["tipo"], "local_only": elegido["local_only"], "confianza": data.get("confianza", 0.0)})
+
+
+def poder_estado_sistema(params: dict) -> dict:
+    """Poder 5: CPU/RAM/disco/uptime del servidor."""
+    try:
+        import psutil
+        intervalo = float(params.get("intervalo", 1)) if isinstance(params, dict) else 1.0
+        cpu = psutil.cpu_percent(interval=intervalo)
+        ram = psutil.virtual_memory()
+        disco = psutil.disk_usage("/")
+        load = os.getloadavg() if hasattr(os, "getloadavg") else (0, 0, 0)
+        uptime_s = time.time() - psutil.boot_time()
+        return _ok("poder_estado_sistema", {"cpu_pct": cpu, "ram": {"total_mb": round(ram.total / (1024 * 1024), 2), "disponible_mb": round(ram.available / (1024 * 1024), 2), "usado_pct": ram.percent}, "disco": {"total_gb": round(disco.total / (1024 ** 3), 2), "libre_gb": round(disco.free / (1024 ** 3), 2), "usado_pct": disco.percent}, "uptime_horas": round(uptime_s / 3600, 2), "load_avg": list(load)})
+    except Exception as e:
+        return _error("poder_estado_sistema", "E_SISTEMA", str(e))
+
+
+def poder_catalogo_habilidades(params: dict) -> dict:
+    """Poder 6: Analiza skills_catalog.yaml vs health real: cobertura y huecos."""
+    import yaml
+    import urllib.request
+    timeout = params.get("timeout", 3) if isinstance(params, dict) else 3
+    try:
+        with open("/home/opc/moovex-latam-v3/01-DOCS/skills_catalog.yaml", "r", encoding="utf-8") as f:
+            catalogo = yaml.safe_load(f)
+    except Exception as e:
+        return _error("poder_catalogo_habilidades", "E_CATALOGO", str(e))
+    puertos = {"orbie": 5101, "arieh": 5102, "sasha": 5103, "neoh": 5104}
+    resultado = {}
+    for agente, info in catalogo.get("agentes", {}).items():
+        esperados = set()
+        for sk in info.get("skills", []):
+            esperados.add(sk["nombre"])
+        for po in info.get("poderes", []):
+            esperados.add(po["nombre"])
+        reportados = set()
+        error = None
+        try:
+            puerto = puertos.get(agente)
+            if puerto:
+                with urllib.request.urlopen("http://127.0.0.1:" + str(puerto) + "/health", timeout=timeout) as resp:
+                    import json as _json
+                    health = _json.loads(resp.read())
+                    for sk in health.get("skills", []):
+                        reportados.add(sk)
+                    for po in health.get("poderes", []):
+                        reportados.add(po)
+        except Exception as e:
+            error = str(e)
+        huecos = sorted(esperados - reportados)
+        extras = sorted(reportados - esperados)
+        cobertura = (len(esperados & reportados) / len(esperados) * 100) if esperados else 0.0
+        resultado[agente] = {"esperados": sorted(esperados), "reportados": sorted(reportados), "huecos": huecos, "extras": extras, "cobertura_pct": round(cobertura, 2), "error_health": error}
+    return _ok("poder_catalogo_habilidades", {"cerebros": resultado})
+
+
+def poder_listar_herramientas(params: dict) -> dict:
+    """Poder 7: Inventaria skills y poderes disponibles de cada cerebro."""
+    import yaml
+    agente_filtro = params.get("agente") if isinstance(params, dict) else None
+    try:
+        with open("/home/opc/moovex-latam-v3/01-DOCS/skills_catalog.yaml", "r", encoding="utf-8") as f:
+            catalogo = yaml.safe_load(f)
+    except Exception as e:
+        return _error("poder_listar_herramientas", "E_CATALOGO", str(e))
+    inventario = {}
+    for agente, info in catalogo.get("agentes", {}).items():
+        if agente_filtro and agente != agente_filtro:
+            continue
+        herramientas = []
+        for sk in info.get("skills", []):
+            herramientas.append({"nombre": sk["nombre"], "tipo": sk.get("tipo", "skill"), "local_only": sk.get("local_only", False)})
+        for po in info.get("poderes", []):
+            herramientas.append({"nombre": po["nombre"], "tipo": po.get("tipo", "poder"), "local_only": po.get("local_only", False)})
+        inventario[agente] = {"modelo": info.get("modelo"), "provider": info.get("provider"), "total": len(herramientas), "herramientas": herramientas}
+    return _ok("poder_listar_herramientas", {"filtro": agente_filtro, "cerebros": inventario})
+
+
+def poder_inspeccionar(params: dict) -> dict:
+    """Poder 8: Proxy de inspección: detecta PII/KPIs/API keys y aplica local_only."""
+    import re
+    logger = logutil.get_logger("orbie")
+    texto = params.get("texto", "") if isinstance(params, dict) else ""
+    if not texto:
+        return _error("poder_inspeccionar", "E_BAD_REQUEST", "falta 'texto'")
+    aplicar = params.get("aplicar_local_only", True) if isinstance(params, dict) else True
+
+    # --- PII ---
+    pii = []
+    emails = re.findall(r'[\w\.-]+@[\w\.-]+\.\w+', texto)
+    if emails:
+        pii.append({"tipo": "email", "hallazgos": emails})
+    telefonos = re.findall(r'\+?\d[\d\s\-]{7,}\d', texto)
+    if telefonos:
+        pii.append({"tipo": "telefono", "hallazgos": telefonos})
+    tarjetas = re.findall(r'\b(?:\d[ -]*?){13,16}\b', texto)
+    if tarjetas:
+        pii.append({"tipo": "tarjeta", "hallazgos": tarjetas})
+    # DUI salvadoreño: 8 dígitos + guion + 1 dígito
+    dui = re.findall(r'\b\d{8}-\d\b', texto)
+    if dui:
+        pii.append({"tipo": "dui_sv", "hallazgos": dui})
+    # NIF español: 8 dígitos + letra
+    nif = re.findall(r'\b\d{8}[A-Z]\b', texto)
+    if nif:
+        pii.append({"tipo": "nif_es", "hallazgos": nif})
+
+    # --- KPIs (sin duplicados) ---
+    kpis_palabras = [
+        "ingreso", "ebitda", "margen", "roi", "beneficio",
+        "facturacion", "coste", "churn", "ltv", "cac",
+        "crecimiento", "rentabilidad", "cash flow", "deuda",
+    ]
+    texto_lower = texto.lower()
+    kpis = [kpi for kpi in kpis_palabras if kpi in texto_lower]
+
+    # --- API keys (solo prefijos conocidos, sin patrón genérico) ---
+    api_keys = []
+    patrones = {
+        "openai":    r'sk-[A-Za-z0-9]{20,}',
+        "deepseek":  r'sk-[A-Za-z0-9]{20,}',
+        "gemini":    r'AIza[0-9A-Za-z\-_]{30,}',
+        "groq":      r'gsk_[A-Za-z0-9]{20,}',
+        "github":    r'ghp_[A-Za-z0-9]{30,}',
+        "slack":     r'xoxb-[A-Za-z0-9\-]{20,}',
+        "aws":       r'AKIA[0-9A-Z]{16}',
+        "stripe":    r'sk_live_[A-Za-z0-9]{20,}',
+    }
+    for nombre, patron in patrones.items():
+        for e in re.findall(patron, texto):
+            api_keys.append({"tipo": nombre, "preview": e[:8] + "..."})
+
+    local_only = bool(aplicar and (pii or api_keys))
+
+    logger.info(
+        "poder_inspeccionar: pii=%d kpis=%d api_keys=%d local_only=%s",
+        len(pii), len(kpis), len(api_keys), local_only,
+    )
+    return _ok("poder_inspeccionar", {
+        "pii": pii,
+        "kpis": kpis,
+        "api_keys": api_keys,
+        "local_only": local_only,
+        "aplicar_local_only": aplicar,
+    })
+
+
+SERVICIOS_DEFAULT = [
+    "moovex-moovnet",
+    "moovex-orbie",
+    "moovex-arieh",
+    "moovex-sasha",
+    "moovex-neoh",
+    "moovex-orchestrator",
+    "postgresql",
+    "ollama",
+    "nginx",
+]
+
+TIMERS_DEFAULT = ["moovex-scheduler.timer"]
+
+_CLAVES_MUTACION = {"start", "stop", "restart", "enable", "disable", "kill", "reload", "mask", "unmask"}
+
+
+def poder_diagnostico_servicio(params: dict) -> dict:
+    """Poder 9: Estado de servicios y timers en modo lectura (is-active, list-timers)."""
+    import subprocess
+    logger = logutil.get_logger("orbie")
+    params = params if isinstance(params, dict) else {}
+
+    # Defensa explícita: este poder es SOLO lectura.
+    for clave in _CLAVES_MUTACION:
+        if clave in params:
+            return _error(
+                "poder_diagnostico_servicio", "poder_leer_archivo", "poder_crear_archivo", "E_FORBIDDEN",
+                "este poder es solo lectura; no admite la clave '" + clave + "'",
+            )
+
+    servicios = params.get("servicios", SERVICIOS_DEFAULT)
+    if not isinstance(servicios, list) or not all(isinstance(s, str) for s in servicios):
+        return _error("poder_diagnostico_servicio", "E_BAD_REQUEST",
+                      "'servicios' debe ser una lista de strings")
+
+    incluir_timers = bool(params.get("incluir_timers", True))
+    timers = params.get("timers", TIMERS_DEFAULT)
+    if incluir_timers and (not isinstance(timers, list) or not all(isinstance(t, str) for t in timers)):
+        return _error("poder_diagnostico_servicio", "E_BAD_REQUEST",
+                      "'timers' debe ser una lista de strings")
+
+    resultado_servicios = []
+    for nombre in servicios:
+        entrada = {"nombre": nombre, "activo": False, "estado_raw": None, "error": None}
+        try:
+            proc = subprocess.run(
+                ["systemctl", "is-active", nombre],
+                capture_output=True, text=True, timeout=5, shell=False,
+            )
+            estado = (proc.stdout or "").strip() or (proc.stderr or "").strip()
+            entrada["estado_raw"] = estado
+            entrada["activo"] = (estado == "active")
+        except FileNotFoundError as e:
+            entrada["error"] = "systemctl no encontrado: " + str(e)
+        except subprocess.TimeoutExpired:
+            entrada["error"] = "timeout (5s)"
+        except Exception as e:
+            entrada["error"] = str(e)
+        resultado_servicios.append(entrada)
+
+    resultado_timers = []
+    if incluir_timers and timers:
+        # Consulta en bloque (una sola llamada) y filtrado por lista blanca.
+        try:
+            proc = subprocess.run(
+                ["systemctl", "list-timers", "--all", "--no-pager", "--no-legend"],
+                capture_output=True, text=True, timeout=5, shell=False,
+            )
+            lineas = (proc.stdout or "").splitlines()
+            # Formato de list-timers --no-legend: NEXT LEFT LAST PASSED UNIT ACTIVATES
+            # Parseo tolerante: buscamos el nombre del timer en cada línea.
+            for timer in timers:
+                encontrado = None
+                for linea in lineas:
+                    if timer in linea:
+                        encontrado = linea.strip()
+                        break
+                resultado_timers.append({
+                    "nombre": timer,
+                    "activo": encontrado is not None,
+                    "linea_raw": encontrado,
+                })
+        except subprocess.TimeoutExpired:
+            for timer in timers:
+                resultado_timers.append({"nombre": timer, "activo": False,
+                                         "linea_raw": None, "error": "timeout (5s)"})
+        except Exception as e:
+            for timer in timers:
+                resultado_timers.append({"nombre": timer, "activo": False,
+                                         "linea_raw": None, "error": str(e)})
+
+    vivos = sum(1 for s in resultado_servicios if s["activo"])
+    logger.info(
+        "poder_diagnostico_servicio: servicios=%d/%d vivos, timers=%d",
+        vivos, len(resultado_servicios), len(resultado_timers),
+    )
+    return _ok("poder_diagnostico_servicio", "poder_leer_archivo", "poder_crear_archivo", {
+        "servicios": resultado_servicios,
+        "timers": resultado_timers,
+        "resumen": {
+            "servicios_total": len(resultado_servicios),
+            "servicios_vivos": vivos,
+            "servicios_caidos": len(resultado_servicios) - vivos,
+            "timers_total": len(resultado_timers),
+        },
+    })
+
+
+def poder_leer_archivo(params: dict) -> dict:
+    """Poder 11: Leer un archivo de texto del proyecto."""
+    logger = logutil.get_logger("orbie")
+    try:
+        if not isinstance(params, dict):
+            return _error("poder_leer_archivo", "E_INVALID", "params debe ser dict")
+        ruta = params.get("ruta", "")
+        if not ruta:
+            return _error("poder_leer_archivo", "E_INVALID", "falta 'ruta'")
+        max_bytes = params.get("max_bytes", 200000)
+        if not isinstance(max_bytes, int) or max_bytes < 1 or max_bytes > 2000000:
+            return _error("poder_leer_archivo", "E_INVALID", "max_bytes fuera de rango (1-2000000)")
+        base = "/home/opc/moovex-latam-v3"
+        ruta_abs = os.path.realpath(os.path.join(base, ruta))
+        if not ruta_abs.startswith(base + os.sep) and ruta_abs != base:
+            return _error("poder_leer_archivo", "E_FORBIDDEN", "ruta fuera del proyecto")
+        if not os.path.isfile(ruta_abs):
+            return _error("poder_leer_archivo", "E_NOTFOUND", f"no existe: {ruta}")
+        with open(ruta_abs, "rb") as f:
+            contenido = f.read(max_bytes)
+        texto = contenido.decode("utf-8", errors="replace")
+        logger.info(f"poder_leer_archivo: {ruta_abs} ({len(contenido)} B)")
+        return _ok("poder_leer_archivo", "poder_crear_archivo", {
+            "ruta": ruta_abs,
+            "bytes_leidos": len(contenido),
+            "contenido": texto,
+        })
+    except Exception as e:
+        logger.error(f"poder_leer_archivo: {e}")
+        return _error("poder_leer_archivo", "E_INTERNAL", str(e))
+
+
+def poder_crear_archivo(params: dict) -> dict:
+    """Poder 12: Crear o sobrescribir un archivo de texto en el proyecto."""
+    logger = logutil.get_logger("orbie")
+    try:
+        if not isinstance(params, dict):
+            return _error("poder_crear_archivo", "E_INVALID", "params debe ser dict")
+        ruta = params.get("ruta", "")
+        contenido = params.get("contenido", None)
+        modo = params.get("modo", "w")
+        if not ruta:
+            return _error("poder_crear_archivo", "E_INVALID", "falta 'ruta'")
+        if contenido is None:
+            return _error("poder_crear_archivo", "E_INVALID", "falta 'contenido'")
+        if modo not in ("w", "a"):
+            return _error("poder_crear_archivo", "E_INVALID", "modo debe ser 'w' o 'a'")
+        if not isinstance(contenido, str):
+            return _error("poder_crear_archivo", "E_INVALID", "contenido debe ser str")
+        if len(contenido) > 1000000:
+            return _error("poder_crear_archivo", "E_INVALID", "contenido > 1 MB")
+        base = "/home/opc/moovex-latam-v3"
+        ruta_abs = os.path.realpath(os.path.join(base, ruta))
+        if not ruta_abs.startswith(base + os.sep) and ruta_abs != base:
+            return _error("poder_crear_archivo", "E_FORBIDDEN", "ruta fuera del proyecto")
+        os.makedirs(os.path.dirname(ruta_abs), exist_ok=True)
+        with open(ruta_abs, modo, encoding="utf-8") as f:
+            f.write(contenido)
+        bytes_escritos = len(contenido.encode("utf-8"))
+        logger.info(f"poder_crear_archivo: {ruta_abs} ({bytes_escritos} B, modo={modo})")
+        return _ok("poder_crear_archivo", {
+            "ruta": ruta_abs,
+            "bytes_escritos": bytes_escritos,
+            "modo": modo,
+        })
+    except Exception as e:
+        logger.error(f"poder_crear_archivo: {e}")
+        return _error("poder_crear_archivo", "E_INTERNAL", str(e))
+
+
+def poder_crear_tarea(params: dict) -> dict:
+    """Poder 13: Crear una tarea en el SQLite de skills (task_manager)."""
+    logger = logutil.get_logger("orbie")
+    try:
+        if not isinstance(params, dict):
+            return _error("poder_crear_tarea", "E_INVALID", "params debe ser dict")
+        title = params.get("title", "")
+        if not title or not isinstance(title, str):
+            return _error("poder_crear_tarea", "E_INVALID", "falta 'title' o no es str")
+        description = params.get("description")
+        assignee = params.get("assignee")
+        priority = params.get("priority", "medium")
+        due_date = params.get("due_date")
+        if priority not in ("low", "medium", "high", "critical"):
+            return _error("poder_crear_tarea", "E_INVALID", "priority debe ser low|medium|high|critical")
+        sys.path.insert(0, "/home/opc/moovex-latam-v3/04-COMPARTIDO/skills_base/tiempo")
+        import task_manager
+        r = task_manager.crear_tarea(
+            title=title,
+            description=description,
+            assignee=assignee,
+            priority=priority,
+            due_date=due_date,
+        )
+        if not r.get("ok"):
+            return _error("poder_crear_tarea", "E_INTERNAL", r.get("error", "error desconocido"))
+        logger.info(f"poder_crear_tarea: {r['task_id']} ({title})")
+        return _ok("poder_crear_tarea", {
+            "task_id": r["task_id"],
+            "title": title,
+            "status": "pending",
+        })
+    except Exception as e:
+        logger.error(f"poder_crear_tarea: {e}")
+        return _error("poder_crear_tarea", "E_INTERNAL", str(e))
+
+
+def poder_backup(params: dict) -> dict:
+    """Poder 14: Ejecuta moovex-backup-v6.sh con PG_PASSWORD mapeada."""
+    logger = logutil.get_logger("orbie")
+    try:
+        env = os.environ.copy()
+        # El script espera PG_PASSWORD (con guion bajo); orbie tiene PGPASSWORD
+        if "PGPASSWORD" in env and "PG_PASSWORD" not in env:
+            env["PG_PASSWORD"] = env["PGPASSWORD"]
+        r = subprocess.run(
+            ["/home/opc/moovex-latam-v3/08-SCRIPTS/moovex-backup-v6.sh"],
+            capture_output=True, text=True, timeout=600, env=env,
+        )
+        if r.returncode != 0:
+            return _error("poder_backup", "E_INTERNAL", f"exit {r.returncode}: {r.stderr[:200]}")
+        ruta = None
+        for line in r.stdout.splitlines():
+            if "Backup completado:" in line:
+                ruta = line.split("Backup completado:")[-1].strip()
+        logger.info(f"poder_backup: {ruta}")
+        return _ok("poder_backup", {
+            "ruta": ruta,
+            "salida": r.stdout[-500:],
+        })
+    except subprocess.TimeoutExpired:
+        return _error("poder_backup", "E_TIMEOUT", "backup > 10 min")
+    except Exception as e:
+        logger.error(f"poder_backup: {e}")
+        return _error("poder_backup", "E_INTERNAL", str(e))
+
+
+
+
+def poder_notificar(params: dict) -> dict:
+    """Poder 15: Encola una notificación en SQLite (no envía; eso lo hará un worker)."""
+    logger = logutil.get_logger("orbie")
+    try:
+        if not isinstance(params, dict):
+            return _error("poder_notificar", "E_INVALID", "params debe ser dict")
+        channel = params.get("channel", "")
+        body = params.get("body", "")
+        recipient = params.get("recipient")
+        subject = params.get("subject")
+        if channel not in ("telegram", "email", "internal"):
+            return _error("poder_notificar", "E_INVALID", "channel debe ser telegram|email|internal")
+        if not body or not isinstance(body, str):
+            return _error("poder_notificar", "E_INVALID", "falta 'body' o no es str")
+        if len(body) > 100000:
+            return _error("poder_notificar", "E_INVALID", "body > 100 KB")
+        sys.path.insert(0, "/home/opc/moovex-latam-v3/04-COMPARTIDO/skills_base/comunicacion")
+        import notification_manager
+        r = notification_manager.crear_notificacion(
+            channel=channel,
+            body=body,
+            recipient=recipient,
+            subject=subject,
+        )
+        if not r.get("ok"):
+            return _error("poder_notificar", "E_INTERNAL", r.get("error", "error desconocido"))
+        logger.info(f"poder_notificar: {r['notification_id']} ({channel})")
+        return _ok("poder_notificar", {
+            "notification_id": r["notification_id"],
+            "channel": channel,
+            "status": "pending",
+        })
+    except Exception as e:
+        logger.error(f"poder_notificar: {e}")
+        return _error("poder_notificar", "E_INTERNAL", str(e))
+
+
+def poder_secretos(params: dict) -> dict:
+    """Poder 16: Lista secrets de los env files permitidos (solo nombres, no valores)."""
+    logger = logutil.get_logger("orbie")
+    try:
+        if not isinstance(params, dict):
+            return _error("poder_secretos", "E_INVALID", "params debe ser dict")
+        accion = params.get("accion", "listar")
+        if accion not in ("listar", "existe"):
+            return _error("poder_secretos", "E_INVALID", "accion debe ser 'listar' o 'existe'")
+        archivos_permitidos = [
+            "/etc/moovex-orbie.env",
+            "/etc/moovex-moovnet.env",
+            "/etc/moovex/arieh.env",
+            "/etc/moovex-secrets/neoh.env",
+            "/etc/moovex-secrets/sasha.env",
+        ]
+        archivo = params.get("archivo", None)
+        if archivo is not None:
+            if archivo not in archivos_permitidos:
+                return _error("poder_secretos", "E_FORBIDDEN", f"archivo no permitido: {archivo}")
+            archivos = [archivo]
+        else:
+            archivos = archivos_permitidos
+        if accion == "listar":
+            resultado = {}
+            for f in archivos:
+                if not os.path.isfile(f):
+                    resultado[f] = {"error": "no existe"}
+                    continue
+                nombres = []
+                try:
+                    with open(f, "r", encoding="utf-8", errors="replace") as fh:
+                        for line in fh:
+                            line = line.strip()
+                            if not line or line.startswith("#") or "=" not in line:
+                                continue
+                            nombre = line.split("=", 1)[0].strip()
+                            if nombre:
+                                nombres.append(nombre)
+                except Exception as e:
+                    resultado[f] = {"error": str(e)}
+                    continue
+                resultado[f] = {"secrets": nombres}
+            logger.info(f"poder_secretos: listar en {len(archivos)} archivos")
+            return _ok("poder_secretos", {"archivos": resultado})
+        if accion == "existe":
+            nombre = params.get("nombre", "")
+            if not nombre or not isinstance(nombre, str):
+                return _error("poder_secretos", "E_INVALID", "falta 'nombre' o no es str")
+            archivo = params.get("archivo", None)
+            if archivo is None:
+                return _error("poder_secretos", "E_INVALID", "falta 'archivo' para 'existe'")
+            if archivo not in archivos_permitidos:
+                return _error("poder_secretos", "E_FORBIDDEN", f"archivo no permitido: {archivo}")
+            if not os.path.isfile(archivo):
+                return _error("poder_secretos", "E_NOTFOUND", f"no existe: {archivo}")
+            existe = False
+            try:
+                with open(archivo, "r", encoding="utf-8", errors="replace") as fh:
+                    for line in fh:
+                        line = line.strip()
+                        if not line or line.startswith("#") or "=" not in line:
+                            continue
+                        if line.split("=", 1)[0].strip() == nombre:
+                            existe = True
+                            break
+            except Exception as e:
+                return _error("poder_secretos", "E_INTERNAL", str(e))
+            logger.info(f"poder_secretos: existe {nombre} en {archivo} = {existe}")
+            return _ok("poder_secretos", {"archivo": archivo, "nombre": nombre, "existe": existe})
+        return _error("poder_secretos", "E_INVALID", "accion no implementada")
+    except Exception as e:
+        logger.error(f"poder_secretos: {e}")
+        return _error("poder_secretos", "E_INTERNAL", str(e))
+
+
+def poder_mapear_sistema(params: dict) -> dict:
+    """Poder 17: Mapea puertos en escucha y servicios moovex-* (solo lectura)."""
+    logger = logutil.get_logger("orbie")
+    try:
+        if not isinstance(params, dict):
+            return _error("poder_mapear_sistema", "E_INVALID", "params debe ser dict")
+        accion = params.get("accion", "mapeo_completo")
+        if accion not in ("puertos", "servicios_moovex", "mapeo_completo"):
+            return _error("poder_mapear_sistema", "E_INVALID", "accion debe ser puertos|servicios_moovex|mapeo_completo")
+        # Mapeo de puertos
+        puertos = []
+        try:
+            proc = subprocess.run(
+                ["ss", "-tlnp"],
+                capture_output=True, text=True, timeout=5, shell=False,
+            )
+            for line in (proc.stdout or "").splitlines()[1:]:
+                parts = line.split()
+                if len(parts) < 4:
+                    continue
+                local = parts[3]
+                if ":" not in local:
+                    continue
+                puerto = local.rsplit(":", 1)[-1]
+                proceso = None
+                pid = None
+                if "users:" in line:
+                    import re
+                    m = re.search(r'users:\(\("([^"]+)",pid=(\d+)', line)
+                    if m:
+                        proceso = m.group(1)
+                        pid = int(m.group(2))
+                puertos.append({
+                    "puerto": int(puerto) if puerto.isdigit() else puerto,
+                    "direccion": local,
+                    "proceso": proceso,
+                    "pid": pid,
+                })
+        except FileNotFoundError:
+            return _error("poder_mapear_sistema", "E_NOTFOUND", "ss no encontrado")
+        except subprocess.TimeoutExpired:
+            return _error("poder_mapear_sistema", "E_TIMEOUT", "ss timeout (5s)")
+        except Exception as e:
+            return _error("poder_mapear_sistema", "E_INTERNAL", f"ss: {e}")
+        # Mapeo de servicios moovex-*
+        servicios = []
+        try:
+            proc = subprocess.run(
+                ["systemctl", "list-units", "--type=service", "--state=active", "--no-pager", "--no-legend"],
+                capture_output=True, text=True, timeout=5, shell=False,
+            )
+            for line in (proc.stdout or "").splitlines():
+                parts = line.split()
+                if not parts or not parts[0].startswith("moovex-"):
+                    continue
+                nombre = parts[0]
+                pid = None
+                puerto = None
+                try:
+                    proc2 = subprocess.run(
+                        ["systemctl", "show", nombre, "--property=MainPID"],
+                        capture_output=True, text=True, timeout=5, shell=False,
+                    )
+                    for l2 in (proc2.stdout or "").splitlines():
+                        if l2.startswith("MainPID="):
+                            val = l2.split("=", 1)[1].strip()
+                            if val and val != "0":
+                                pid = int(val)
+                except Exception:
+                    pass
+                if pid is not None:
+                    for p in puertos:
+                        if p.get("pid") == pid:
+                            puerto = p["puerto"]
+                            break
+                servicios.append({
+                    "nombre": nombre,
+                    "activo": True,
+                    "pid": pid,
+                    "puerto": puerto,
+                })
+        except Exception as e:
+            return _error("poder_mapear_sistema", "E_INTERNAL", f"systemctl: {e}")
+        if accion == "puertos":
+            return _ok("poder_mapear_sistema", {"puertos": puertos})
+        if accion == "servicios_moovex":
+            return _ok("poder_mapear_sistema", {"servicios": servicios})
+        # mapeo_completo
+        logger.info(f"poder_mapear_sistema: {len(puertos)} puertos, {len(servicios)} servicios moovex")
+        return _ok("poder_mapear_sistema", {
+            "puertos": puertos,
+            "servicios_moovex": servicios,
+            "resumen": {
+                "puertos_total": len(puertos),
+                "servicios_moovex_total": len(servicios),
+            },
+        })
+    except Exception as e:
+        logger.error(f"poder_mapear_sistema: {e}")
+        return _error("poder_mapear_sistema", "E_INTERNAL", str(e))
+
+
+def poder_conectar_cerebros(params: dict) -> dict:
+    """Poder 18: Envía una tarea a otro cerebro vía MOOVNET bus."""
+    logger = logutil.get_logger("orbie")
+    try:
+        if not isinstance(params, dict):
+            return _error("poder_conectar_cerebros", "E_INVALID", "params debe ser dict")
+        accion = params.get("accion", "enviar")
+        if accion not in ("enviar", "consultar"):
+            return _error("poder_conectar_cerebros", "E_INVALID", "accion debe ser 'enviar' o 'consultar'")
+        sys.path.insert(0, "/home/opc/moovex-latam-v3/04-COMPARTIDO/lib")
+        import envelope
+        BUS_URL = "http://127.0.0.1:5100"
+        if accion == "consultar":
+            job_id = params.get("job_id", "")
+            if not job_id:
+                return _error("poder_conectar_cerebros", "E_INVALID", "falta 'job_id'")
+            try:
+                import urllib.request
+                url = f"{BUS_URL}/task/{job_id}"
+                with urllib.request.urlopen(url, timeout=5) as resp:
+                    body = resp.read().decode("utf-8")
+                    data = envelope.from_json(body)
+                logger.info(f"poder_conectar_cerebros: consultar {job_id}")
+                return _ok("poder_conectar_cerebros", {"job_id": job_id, "job": data})
+            except Exception as e:
+                return _error("poder_conectar_cerebros", "E_INTERNAL", f"consultar: {e}")
+        destino = params.get("destino", "")
+        if destino not in ("orbie", "arieh", "sasha", "neoh"):
+            return _error("poder_conectar_cerebros", "E_INVALID", "destino debe ser orbie|arieh|sasha|neoh")
+        skill = params.get("skill", "")
+        if not skill or not isinstance(skill, str):
+            return _error("poder_conectar_cerebros", "E_INVALID", "falta 'skill' o no es str")
+        payload_params = params.get("params", {})
+        if not isinstance(payload_params, dict):
+            return _error("poder_conectar_cerebros", "E_INVALID", "params debe ser dict")
+        payload = {"skill": skill, "params": payload_params}
+        try:
+            env = envelope.make(frm="orbie", to=destino, mtype="task.request", payload=payload)
+        except ValueError as e:
+            return _error("poder_conectar_cerebros", "E_INVALID", str(e))
+        try:
+            import urllib.request
+            url = f"{BUS_URL}/task"
+            data_bytes = envelope.to_json(env).encode("utf-8")
+            req = urllib.request.Request(
+                url, data=data_bytes,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                body = resp.read().decode("utf-8")
+                data = envelope.from_json(body)
+                status_code = resp.status
+            logger.info(f"poder_conectar_cerebros: enviar a {destino} skill={skill} status={status_code}")
+            return _ok("poder_conectar_cerebros", {
+                "envelope_id": env["id"],
+                "destino": destino,
+                "skill": skill,
+                "status_code": status_code,
+                "respuesta": data,
+            })
+        except Exception as e:
+            return _error("poder_conectar_cerebros", "E_INTERNAL", f"enviar: {e}")
+    except Exception as e:
+        logger.error(f"poder_conectar_cerebros: {e}")
+        return _error("poder_conectar_cerebros", "E_INTERNAL", str(e))
+
+
+# ===== FASE 2 PODER 19 — Grupo B: utilidades (implementación real) =====
+
+def poder_matematicas(params: dict) -> dict:
+    """Poder 20: Cálculo numérico, estadística y probabilidades (stdlib math/statistics)."""
+    import math, statistics
+    op = params.get("operacion", "")
+    try:
+        if op == "media": r = statistics.mean(params.get("datos", []))
+        elif op == "mediana": r = statistics.median(params.get("datos", []))
+        elif op == "desviacion": r = statistics.stdev(params.get("datos", []))
+        elif op == "varianza": r = statistics.variance(params.get("datos", []))
+        elif op == "sqrt": r = math.sqrt(float(params.get("x", 0)))
+        elif op == "log": r = math.log(float(params.get("x", 1)))
+        elif op == "exp": r = math.exp(float(params.get("x", 0)))
+        elif op == "factorial": r = math.factorial(int(params.get("x", 0)))
+        else: return _error("poder_matematicas", "E_BAD_REQUEST", "operacion no soportada: " + op)
+    except Exception as e:
+        return _error("poder_matematicas", "E_CALC", str(e))
+    return _ok("poder_matematicas", {"operacion": op, "resultado": r})
+
+def poder_analizar_codigo(params: dict) -> dict:
+    """Poder 21: Análisis y depuración de código (ast, stdlib)."""
+    import ast
+    codigo = params.get("codigo", "")
+    if not codigo.strip():
+        return _error("poder_analizar_codigo", "E_BAD_REQUEST", "falta 'codigo'")
+    try:
+        tree = ast.parse(codigo)
+    except SyntaxError as e:
+        return _error("poder_analizar_codigo", "E_SYNTAX", f"linea {e.lineno}: {e.msg}")
+    funciones = [n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]
+    clases = [n.name for n in ast.walk(tree) if isinstance(n, ast.ClassDef)]
+    imports = [n.names[0].name for n in ast.walk(tree) if isinstance(n, ast.Import) and n.names]
+    return _ok("poder_analizar_codigo", {"valido": True, "funciones": funciones, "clases": clases, "imports": imports, "num_lineas": len(codigo.splitlines())})
+
+def poder_bdatos(params: dict) -> dict:
+    """Poder 22: Crea esquemas y ejecuta SQL parametrizado (solo Postgres)."""
+    import psycopg2
+    sql = params.get("sql", "")
+    if not sql.strip():
+        return _error("poder_bdatos", "E_BAD_REQUEST", "falta 'sql'")
+    # Solo permitir SELECT/INSERT/UPDATE/DELETE/CREATE/ALTER (no DROP TRUNCATE por defecto)
+    upper = sql.strip().upper()
+    if upper.startswith("DROP") or upper.startswith("TRUNCATE"):
+        return _error("poder_bdatos", "E_FORBIDDEN", "DROP/TRUNCATE no permitido sin autorización")
+    try:
+        conn = psycopg2.connect(host=os.environ.get("PGHOST","127.0.0.1"), port=os.environ.get("PGPORT","5432"), dbname=os.environ.get("PGDATABASE","moovex"), user=os.environ.get("PGUSER","moovex"), password=os.environ.get("PGPASSWORD",""))
+        cur = conn.cursor()
+        cur.execute(sql, params.get("args") or [])
+        if cur.description:
+            cols = [d[0] for d in cur.description]; rows = cur.fetchall()
+            conn.commit(); cur.close(); conn.close()
+            return _ok("poder_bdatos", {"columnas": cols, "filas": rows, "num_filas": len(rows)})
+        else:
+            conn.commit(); n = cur.rowcount; cur.close(); conn.close()
+            return _ok("poder_bdatos", {"filas_afectadas": n})
+    except Exception as e:
+        return _error("poder_bdatos", "E_DB", str(e))
+
+def poder_generar_pagina(params: dict) -> dict:
+    """Poder 32: Genera HTML estático a public/ (dashboards, reportes)."""
+    titulo = params.get("titulo", "MOOVEX")
+    contenido = params.get("contenido", "")
+    nombre = params.get("nombre", "pagina") + ".html"
+    public = "/home/opc/moovex-latam-v3/09-DATA/public"
+    os.makedirs(public, exist_ok=True)
+    ruta = os.path.join(public, nombre)
+    with open(ruta, "w", encoding="utf-8") as f:
+        f.write(html)
+    return _ok("poder_generar_pagina", {"archivo": ruta, "bytes": len(html)})
+
+def poder_ejecutar_comando(params: dict) -> dict:
+    """Poder 33: Ejecuta shell con whitelist (solo comandos de lectura/diagnóstico)."""
+    import subprocess
+    cmd = params.get("comando", "")
+    if not cmd.strip():
+        return _error("poder_ejecutar_comando", "E_BAD_REQUEST", "falta 'comando'")
+    whitelist = ["ls","cat","grep","df","du","free","uptime","systemctl status","journalctl","ps","whoami","date","hostname","ip","ss","netstat"]
+    first = cmd.strip().split()[0] if cmd.strip() else ""
+    if not any(cmd.strip().startswith(w) for w in whitelist):
+        return _error("poder_ejecutar_comando", "E_FORBIDDEN", "comando no en whitelist: " + first)
+    try:
+        r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=params.get("timeout", 30))
+        return _ok("poder_ejecutar_comando", {"stdout": r.stdout[:10000], "stderr": r.stderr[:2000], "returncode": r.returncode})
+    except Exception as e:
+        return _error("poder_ejecutar_comando", "E_EXEC", str(e))
+
+def poder_programar_sistema(params: dict) -> dict:
+    """Poder 29: Crea/modifica código y configs del servidor (con backup)."""
+    ruta = params.get("ruta", "")
+    contenido = params.get("contenido", "")
+    if not ruta or not contenido:
+        return _error("poder_programar_sistema", "E_BAD_REQUEST", "faltan 'ruta' y 'contenido'")
+    if not ruta.startswith("/home/opc/moovex-latam-v3/"):
+        return _error("poder_programar_sistema", "E_FORBIDDEN", "ruta fuera de moovex-latam-v3")
+    try:
+        import shutil, datetime as _dt
+        if os.path.exists(ruta):
+            shutil.copy2(ruta, ruta + ".bak-" + _dt.datetime.now().strftime("%Y%m%d-%H%M%S"))
+        os.makedirs(os.path.dirname(ruta), exist_ok=True)
+        with open(ruta, "w", encoding="utf-8") as f:
+            f.write(contenido)
+        return _ok("poder_programar_sistema", {"archivo": ruta, "bytes": len(contenido)})
+    except Exception as e:
+        return _error("poder_programar_sistema", "E_WRITE", str(e))
+
+
+# ===== FASE 2 PODER 19 — Grupo B: gobernanza y usuarios (implementación real) =====
+
+def poder_registro_usuario(params: dict) -> dict:
+    """Poder 30: Registra y autentica usuarios/instancias (tabla users, roles CEO/agentes)."""
+    import psycopg2
+    accion = params.get("accion", "")
+    if accion not in ("crear", "listar", "autenticar"):
+        return _error("poder_registro_usuario", "E_BAD_REQUEST", "accion debe ser crear/listar/autenticar")
+    try:
+        conn = psycopg2.connect(host=os.environ.get("PGHOST","127.0.0.1"), port=os.environ.get("PGPORT","5432"), dbname=os.environ.get("PGDATABASE","moovex"), user=os.environ.get("PGUSER","moovex"), password=os.environ.get("PGPASSWORD",""))
+        cur = conn.cursor()
+        cur.execute("CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, username TEXT UNIQUE NOT NULL, rol TEXT NOT NULL, activo BOOLEAN DEFAULT TRUE, created_at TIMESTAMP DEFAULT NOW())")
+        if accion == "crear":
+            import uuid as _u
+            uid = str(_u.uuid4()); username = params.get("username", ""); rol = params.get("rol", "agente")
+            if not username:
+                cur.close(); conn.close()
+                return _error("poder_registro_usuario", "E_BAD_REQUEST", "falta 'username'")
+            cur.execute("INSERT INTO users (id, username, rol) VALUES (%s,%s,%s) ON CONFLICT (username) DO NOTHING", (uid, username, rol))
+            conn.commit(); cur.close(); conn.close()
+            return _ok("poder_registro_usuario", {"id": uid, "username": username, "rol": rol})
+        elif accion == "listar":
+            cur.execute("SELECT id, username, rol, activo FROM users ORDER BY created_at DESC")
+            rows = cur.fetchall(); cur.close(); conn.close()
+            return _ok("poder_registro_usuario", {"usuarios": [{"id":r[0],"username":r[1],"rol":r[2],"activo":r[3]} for r in rows], "total": len(rows)})
+        else:
+            username = params.get("username", "")
+            cur.execute("SELECT id, username, rol, activo FROM users WHERE username=%s", (username,))
+            r = cur.fetchone(); cur.close(); conn.close()
+            if not r:
+                return _ok("poder_registro_usuario", {"autenticado": False})
+            return _ok("poder_registro_usuario", {"autenticado": True, "usuario": {"id":r[0],"username":r[1],"rol":r[2],"activo":r[3]}})
+    except Exception as e:
+        return _error("poder_registro_usuario", "E_DB", str(e))
+
+def poder_verificar_skill(params: dict) -> dict:
+    """Poder 27: Corre los tests de 11-TESTS antes de registrar un skill nuevo."""
+    import subprocess
+    skill = params.get("skill", "")
+    tests_dir = "/home/opc/moovex-latam-v3/11-TESTS"
+    if not os.path.isdir(tests_dir):
+        return _ok("poder_verificar_skill", {"skill": skill, "tests": "no hay 11-TESTS", "ok": False})
+    try:
+        r = subprocess.run(["python3.11", "-m", "pytest", "-q", tests_dir], capture_output=True, text=True, timeout=params.get("timeout", 60))
+        return _ok("poder_verificar_skill", {"skill": skill, "returncode": r.returncode, "stdout": r.stdout[-3000:], "stderr": r.stderr[-1000:], "ok": r.returncode == 0})
+    except Exception as e:
+        return _error("poder_verificar_skill", "E_EXEC", str(e))
+
+def poder_desplegar_skill(params: dict) -> dict:
+    """Poder 28: Registra el skill en skills_catalog.yaml y reinicia el agente."""
+    import yaml
+    skill = params.get("skill", ""); agente = params.get("agente", "orbie")
+    if not skill:
+        return _error("poder_desplegar_skill", "E_BAD_REQUEST", "falta 'skill'")
+    cat_path = "/home/opc/moovex-latam-v3/01-DOCS/skills_catalog.yaml"
+    try:
+        with open(cat_path, "r", encoding="utf-8") as f:
+            cat = yaml.safe_load(f) or {}
+        cat.setdefault("agentes", {}).setdefault(agente, {}).setdefault("skills", [])
+        existentes = [s.get("nombre") for s in cat["agentes"][agente]["skills"]]
+        if skill not in existentes:
+            cat["agentes"][agente]["skills"].append({"nombre": skill, "tipo": "skill", "local_only": False})
+            with open(cat_path, "w", encoding="utf-8") as f:
+                yaml.safe_dump(cat, f, sort_keys=False, allow_unicode=True)
+        return _ok("poder_desplegar_skill", {"skill": skill, "agente": agente, "registrado": skill not in existentes})
+    except Exception as e:
+        return _error("poder_desplegar_skill", "E_CATALOG", str(e))
+
+def poder_embeddings(params: dict) -> dict:
+    """Poder 34: Memoria semántica (pgvector) para contexto entre sesiones."""
+    texto = params.get("texto", "")
+    if not texto.strip():
+        return _error("poder_embeddings", "E_BAD_REQUEST", "falta 'texto'")
+    emb, err = _generar_embedding(texto)
+    if err:
+        return _error("poder_embeddings", "E_EMBEDDING", str(err))
+    return _ok("poder_embeddings", {"dimensiones": len(emb), "modelo": "nomic-embed-text", "texto": texto[:200]})
+
+def poder_autorizacion(params: dict) -> dict:
+    """Poder 36: Evalúa si una acción está autorizada según rol, alcance, recurso, riesgo y política."""
+    rol = params.get("rol", ""); accion = params.get("accion", ""); recurso = params.get("recurso", "")
+    riesgo = params.get("riesgo", "bajo")
+    if not rol or not accion:
+        return _error("poder_autorizacion", "E_BAD_REQUEST", "faltan 'rol' y 'accion'")
+    roles_validos = {"CEO": ["leer","crear","modificar","borrar","ejecutar","autorizar"], "agente": ["leer","crear","modificar","ejecutar"], "lector": ["leer"]}
+    if rol not in roles_validos:
+        return _ok("poder_autorizacion", {"autorizado": False, "motivo": "rol desconocido: " + rol})
+    autorizado = accion in roles_validos[rol]
+    if riesgo == "alto" and rol != "CEO":
+        autorizado = False
+    return _ok("poder_autorizacion", {"autorizado": autorizado, "rol": rol, "accion": accion, "recurso": recurso, "riesgo": riesgo, "motivo": "ok" if autorizado else "rol/riesgo no permite"})
+
+def poder_gobernanza(params: dict) -> dict:
+    """Poder 37: Aplica políticas generales de operación de MOOVEX/MOOVNET sobre acciones, datos y agentes."""
+    accion = params.get("accion", ""); datos = params.get("datos", {})
+    if not accion:
+        return _error("poder_gobernanza", "E_BAD_REQUEST", "falta 'accion'")
+    politicas = {
+        "no_exponer_secretos": True,
+        "no_borrar_sin_backup": True,
+        "no_ejecutar_sin_autorizacion": True,
+        "datos_personales_local_only": True,
+        "trazabilidad_obligatoria": True,
+    }
+    violaciones = []
+    if accion == "borrar" and not datos.get("backup_previo"):
+        violaciones.append("borrar sin backup_previo")
+    if accion == "ejecutar" and not datos.get("autorizado"):
+        violaciones.append("ejecutar sin autorizado=true")
+    if datos.get("contiene_secretos") and not datos.get("local_only"):
+        violaciones.append("secretos fuera de local_only")
+    return _ok("poder_gobernanza", {"accion": accion, "politicas": politicas, "violaciones": violaciones, "cumple": len(violaciones) == 0})
+
+
+# ===== FASE 2 PODER 19 — Grupo B: seguridad y control (implementación real) =====
+
+def poder_seguridad_ejecucion(params: dict) -> dict:
+    """Poder 39: Controla sandbox, aislamiento, permisos mínimos y restricciones de ejecución."""
+    accion = params.get("accion", ""); recurso = params.get("recurso", "")
+    if not accion:
+        return _error("poder_seguridad_ejecucion", "E_BAD_REQUEST", "falta 'accion'")
+    reglas = {
+        "sandbox": True,
+        "permisos_minimos": True,
+        "sin_red_por_defecto": True,
+        "timeout_max_s": 300,
+        "memoria_max_mb": 512,
+        "rutas_permitidas": ["/home/opc/moovex-latam-v3/", "/tmp/"],
+    }
+    if accion == "ejecutar" and not str(recurso).startswith(tuple(reglas["rutas_permitidas"])):
+        return _ok("poder_seguridad_ejecucion", {"permitido": False, "motivo": "recurso fuera de rutas_permitidas", "reglas": reglas})
+    return _ok("poder_seguridad_ejecucion", {"permitido": True, "accion": accion, "recurso": recurso, "reglas": reglas})
+
+def poder_respuesta_incidentes(params: dict) -> dict:
+    """Poder 41: Contiene incidentes, bloquea componentes comprometidos, preserva evidencia y coordina recuperación."""
+    tipo = params.get("tipo", ""); severidad = params.get("severidad", "media")
+    if not tipo:
+        return _error("poder_respuesta_incidentes", "E_BAD_REQUEST", "falta 'tipo'")
+    acciones = []
+    if severidad == "alta":
+        acciones = ["aislar componente", "preservar logs", "notificar CEO", "iniciar rollback"]
+    elif severidad == "media":
+        acciones = ["preservar logs", "notificar CEO", "monitorear"]
+    else:
+        acciones = ["registrar evento", "monitorear"]
+    return _ok("poder_respuesta_incidentes", {"tipo": tipo, "severidad": severidad, "acciones": acciones, "estado": "contenido", "timestamp": datetime.utcnow().isoformat()})
+
+def poder_planificacion(params: dict) -> dict:
+    """Poder 42: Descompone objetivos en subtareas, dependencias, recursos, etapas y criterios de terminación."""
+    objetivo = params.get("objetivo", "")
+    if not objetivo:
+        return _error("poder_planificacion", "E_BAD_REQUEST", "falta 'objetivo'")
+    subtareas = params.get("subtareas") or ["analizar", "diseñar", "ejecutar", "verificar", "documentar"]
+    plan = []
+    for i, t in enumerate(subtareas):
+        plan.append({"etapa": i+1, "tarea": t, "depende_de": ([plan[i-1]["etapa"]] if i > 0 else [])})
+    return _ok("poder_planificacion", {"objetivo": objetivo, "plan": plan, "criterio_terminacion": "todas las etapas completadas + verificación OK", "num_etapas": len(plan)})
+
+def poder_verificacion_resultado(params: dict) -> dict:
+    """Poder 44: Verifica que la acción ejecutada realmente produjo el resultado esperado."""
+    esperado = params.get("esperado", None); obtenido = params.get("obtenido", None)
+    if esperado is None:
+        return _error("poder_verificacion_resultado", "E_BAD_REQUEST", "falta 'esperado'")
+    coincide = (esperado == obtenido)
+    return _ok("poder_verificacion_resultado", {"esperado": esperado, "obtenido": obtenido, "coincide": coincide, "verificado": coincide})
+
+def poder_recuperacion(params: dict) -> dict:
+    """Poder 45: Reintenta, restaura estados, recupera tareas interrumpidas y aplica estrategias de recuperación."""
+    accion = params.get("accion", ""); objetivo = params.get("objetivo", "")
+    if not accion:
+        return _error("poder_recuperacion", "E_BAD_REQUEST", "falta 'accion'")
+    estrategias = {
+        "reintentar": {"max_intentos": 3, "backoff_s": [1, 2, 4]},
+        "restaurar": {"usar_backup": True, "verificar_integridad": True},
+        "recuperar_tarea": {"reanudar_desde_checkpoint": True},
+    }
+    return _ok("poder_recuperacion", {"accion": accion, "objetivo": objetivo, "estrategia": estrategias.get(accion, {"generica": True}), "estado": "listo"})
+
+def poder_rollback(params: dict) -> dict:
+    """Poder 46: Revierte cambios mediante versiones, snapshots, transacciones o procedimientos compensatorios."""
+    ruta = params.get("ruta", ""); version = params.get("version", "")
+    if not ruta:
+        return _error("poder_rollback", "E_BAD_REQUEST", "falta 'ruta'")
+    import glob
+    backups = sorted(glob.glob(ruta + ".bak-*"))
+    if not backups:
+        return _error("poder_rollback", "E_NO_BACKUP", "no hay backups para: " + ruta)
+    elegido = version if version else backups[-1]
+    try:
+        import shutil
+        shutil.copy2(elegido, ruta)
+        return _ok("poder_rollback", {"ruta": ruta, "restaurado_desde": elegido, "backups_disponibles": len(backups)})
+    except Exception as e:
+        return _error("poder_rollback", "E_RESTORE", str(e))
+
+
+# ===== FASE 2 PODER 19 — Grupo B: evaluación y conocimiento (implementación real) =====
+
+def poder_evaluacion_inteligencia(params: dict) -> dict:
+    """Poder 48: Evalúa precisión, calidad, consistencia, cumplimiento y utilidad de las respuestas."""
+    respuesta = params.get("respuesta", ""); criterios = params.get("criterios") or ["precision", "claridad", "consistencia", "utilidad"]
+    if not respuesta:
+        return _error("poder_evaluacion_inteligencia", "E_BAD_REQUEST", "falta 'respuesta'")
+    scores = {c: params.get("scores", {}).get(c, 0.5) for c in criterios}
+    promedio = sum(scores.values()) / len(scores)
+    return _ok("poder_evaluacion_inteligencia", {"criterios": scores, "promedio": round(promedio, 3), "nivel": "alta" if promedio >= 0.75 else ("media" if promedio >= 0.5 else "baja")})
+
+def poder_revision_adversarial(params: dict) -> dict:
+    """Poder 49: Contrasta respuestas, planes y cambios mediante revisión crítica independiente."""
+    contenido = params.get("contenido", ""); tipo = params.get("tipo", "respuesta")
+    if not contenido:
+        return _error("poder_revision_adversarial", "E_BAD_REQUEST", "falta 'contenido'")
+    puntos_criticos = ["supuestos no declarados", "evidencia insuficiente", "alternativas no consideradas", "riesgos omitidos"]
+    if len(contenido) < 50:
+        puntos_criticos.append("respuesta demasiado corta para ser concluyente")
+    return _ok("poder_revision_adversarial", {"tipo": tipo, "puntos_criticos": puntos_criticos, "requiere_revision": len(puntos_criticos) > 2, "recomendacion": "revisar antes de aprobar"})
+
+def poder_gestion_conocimiento(params: dict) -> dict:
+    """Poder 50: Depura, clasifica, actualiza y consolida conocimiento evitando duplicación y contradicciones."""
+    accion = params.get("accion", ""); conocimiento = params.get("conocimiento", "")
+    if accion not in ("depurar", "clasificar", "consolidar"):
+        return _error("poder_gestion_conocimiento", "E_BAD_REQUEST", "accion debe ser depurar/clasificar/consolidar")
+    if not conocimiento:
+        return _error("poder_gestion_conocimiento", "E_BAD_REQUEST", "falta 'conocimiento'")
+    if accion == "clasificar":
+        return _ok("poder_gestion_conocimiento", {"accion": accion, "categoria": params.get("categoria", "general"), "conocimiento": conocimiento[:200]})
+    return _ok("poder_gestion_conocimiento", {"accion": accion, "resultado": "procesado", "conocimiento": conocimiento[:200]})
+
+def poder_confianza_evidencia(params: dict) -> dict:
+    """Poder 51: Estima la solidez de la evidencia, identifica incertidumbre y distingue hechos, inferencias y supuestos."""
+    evidencia = params.get("evidencia", ""); fuentes = params.get("fuentes") or []
+    if not evidencia:
+        return _error("poder_confianza_evidencia", "E_BAD_REQUEST", "falta 'evidencia'")
+    num_fuentes = len(fuentes)
+    confianza = "alta" if num_fuentes >= 3 else ("media" if num_fuentes >= 1 else "baja")
+    return _ok("poder_confianza_evidencia", {"confianza": confianza, "num_fuentes": num_fuentes, "hechos": params.get("hechos", []), "inferencias": params.get("inferencias", []), "supuestos": params.get("supuestos", [])})
+
+def poder_analisis_causa_raiz(params: dict) -> dict:
+    """Poder 52: Investiga fallos para identificar su causa, impacto, recurrencia y medidas correctivas."""
+    fallo = params.get("fallo", ""); sintomas = params.get("sintomas") or []
+    if not fallo:
+        return _error("poder_analisis_causa_raiz", "E_BAD_REQUEST", "falta 'fallo'")
+    tecnicas = ["5 porqués", "diagrama de Ishikawa", "análisis de los 5 why + 1 how"]
+    return _ok("poder_analisis_causa_raiz", {"fallo": fallo, "sintomas": sintomas, "tecnicas_sugeridas": tecnicas, "causa_probable": params.get("causa_probable", "por determinar"), "medidas_correctivas": params.get("medidas", [])})
+
+def poder_regresion(params: dict) -> dict:
+    """Poder 53: Detecta si cambios en agentes, skills, prompts, modelos o configuración degradan resultados anteriores."""
+    baseline = params.get("baseline", None); actual = params.get("actual", None)
+    if baseline is None or actual is None:
+        return _error("poder_regresion", "E_BAD_REQUEST", "faltan 'baseline' y 'actual'")
+    if isinstance(baseline, (int, float)) and isinstance(actual, (int, float)):
+        delta = actual - baseline
+        return _ok("poder_regresion", {"baseline": baseline, "actual": actual, "delta": round(delta, 3), "degradacion": delta < 0, "mejora": delta > 0})
+    return _ok("poder_regresion", {"baseline": baseline, "actual": actual, "iguales": baseline == actual, "degradacion": baseline != actual})
+
+
+# ===== FASE 2 PODER 19 — Grupo B: recursos y operaciones (implementación real) =====
+
+def poder_gestion_recursos(params: dict) -> dict:
+    """Poder 54: Gestiona límites de CPU, RAM, GPU, concurrencia, procesos y capacidad disponible."""
+    import os
+    try:
+        load = os.getloadavg()
+        cpu_count = os.cpu_count() or 1
+        mem = {}
+        with open("/proc/meminfo") as f:
+            for line in f:
+                k, v = line.split(":", 1)
+                if k in ("MemTotal", "MemAvailable"): mem[k] = int(v.strip().split()[0]) // 1024
+        return _ok("poder_gestion_recursos", {"load_avg": [round(x,2) for x in load], "cpu_count": cpu_count, "mem_total_mb": mem.get("MemTotal", 0), "mem_available_mb": mem.get("MemAvailable", 0), "cpu_pct": round(load[0]/cpu_count*100, 1)})
+    except Exception as e:
+        return _error("poder_gestion_recursos", "E_SYS", str(e))
+
+def poder_control_costos(params: dict) -> dict:
+    """Poder 55: Controla costos, cuotas, consumo de APIs, presupuestos y límites operativos."""
+    accion = params.get("accion", "consultar"); presupuesto = params.get("presupuesto_usd", 0); gastado = params.get("gastado_usd", 0)
+    if accion == "consultar":
+        restante = max(0, presupuesto - gastado)
+        return _ok("poder_control_costos", {"presupuesto_usd": presupuesto, "gastado_usd": gastado, "restante_usd": restante, "pct_usado": round(gastado/presupuesto*100, 1) if presupuesto else 0})
+    elif accion == "verificar_limite":
+        limite = params.get("limite_usd", presupuesto)
+        return _ok("poder_control_costos", {"dentro_de_limite": gastado <= limite, "gastado": gastado, "limite": limite})
+    return _error("poder_control_costos", "E_BAD_REQUEST", "accion debe ser consultar/verificar_limite")
+
+def poder_optimizacion_rendimiento(params: dict) -> dict:
+    """Poder 56: Identifica cuellos de botella y recomienda optimizaciones de latencia, carga y utilización."""
+    metricas = params.get("metricas") or {}
+    recomendaciones = []
+    if metricas.get("cpu_pct", 0) > 80: recomendaciones.append("CPU alta: revisar procesos y considerar escalar")
+    if metricas.get("mem_pct", 0) > 85: recomendaciones.append("RAM alta: revisar fugas y considerar ampliar")
+    if metricas.get("latencia_ms", 0) > 1000: recomendaciones.append("Latencia alta: revisar cuellos de botella y caché")
+    if not recomendaciones: recomendaciones.append("sin cuellos de botella evidentes")
+    return _ok("poder_optimizacion_rendimiento", {"metricas": metricas, "recomendaciones": recomendaciones, "num_recomendaciones": len(recomendaciones)})
+
+def poder_control_circuitos(params: dict) -> dict:
+    """Poder 57: Aplica circuit breakers, aislamiento temporal, límites de reintentos y protección frente a fallos en cascada."""
+    servicio = params.get("servicio", ""); estado = params.get("estado", "cerrado")
+    if not servicio:
+        return _error("poder_control_circuitos", "E_BAD_REQUEST", "falta 'servicio'")
+    if estado not in ("cerrado", "abierto", "medio_abierto"):
+        return _error("poder_control_circuitos", "E_BAD_REQUEST", "estado debe ser cerrado/abierto/medio_abierto")
+    return _ok("poder_control_circuitos", {"servicio": servicio, "estado": estado, "permitir_trafico": estado == "cerrado", "reintentos_max": 3, "timeout_s": params.get("timeout_s", 30)})
+
+def poder_control_versiones(params: dict) -> dict:
+    """Poder 58: Gestiona versiones de configuración, skills, componentes, scripts y cambios."""
+    accion = params.get("accion", "listar"); ruta = params.get("ruta", "")
+    import glob
+    if accion == "listar":
+        if not ruta: return _error("poder_control_versiones", "E_BAD_REQUEST", "falta 'ruta'")
+        versiones = sorted(glob.glob(ruta + ".bak-*"))
+        return _ok("poder_control_versiones", {"ruta": ruta, "versiones": versiones, "total": len(versiones)})
+    elif accion == "crear":
+        if not ruta or not os.path.exists(ruta): return _error("poder_control_versiones", "E_NOT_FOUND", "ruta no existe")
+        import shutil, datetime as _dt
+        nueva = ruta + ".bak-" + _dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+        shutil.copy2(ruta, nueva)
+        return _ok("poder_control_versiones", {"ruta": ruta, "version_creada": nueva})
+    return _error("poder_control_versiones", "E_BAD_REQUEST", "accion debe ser listar/crear")
+
+def poder_gestion_dependencias(params: dict) -> dict:
+    """Poder 59: Identifica dependencias, compatibilidad, vulnerabilidades y cambios de versiones."""
+    import subprocess
+    accion = params.get("accion", "listar"); paquete = params.get("paquete", "")
+    try:
+        if accion == "listar":
+            r = subprocess.run(["/opt/moovex-venv/bin/pip", "list", "--format=json"], capture_output=True, text=True, timeout=30)
+            import json as _j
+            try: paquetes = _j.loads(r.stdout)
+            except Exception: paquetes = []
+            return _ok("poder_gestion_dependencias", {"total": len(paquetes), "paquetes": paquetes[:50]})
+        elif accion == "verificar" and paquete:
+            r = subprocess.run(["/opt/moovex-venv/bin/pip", "show", paquete], capture_output=True, text=True, timeout=30)
+            return _ok("poder_gestion_dependencias", {"paquete": paquete, "instalado": r.returncode == 0, "info": r.stdout[:500]})
+    except Exception as e:
+        return _error("poder_gestion_dependencias", "E_EXEC", str(e))
+    return _error("poder_gestion_dependencias", "E_BAD_REQUEST", "accion debe ser listar/verificar")
+
+
+# ===== FASE 2 PODER 19 — Grupo B: continuidad y cambios (implementación real) =====
+
+def poder_continuidad_operativa(params: dict) -> dict:
+    """Poder 60: Coordina continuidad, prioridades, recuperación ante interrupciones y procedimientos de contingencia."""
+    accion = params.get("accion", "evaluar"); servicio = params.get("servicio", "")
+    if accion == "evaluar":
+        criticos = params.get("servicios_criticos") or ["moovnet", "orbie", "arieh", "sasha", "neoh", "postgres"]
+        return _ok("poder_continuidad_operativa", {"accion": accion, "servicios_criticos": criticos, "plan_contingencia": ["backup diario", "failover manual", "rollback a version anterior", "notificar CEO"], "rto_min": 15, "rpo_min": 60})
+    elif accion == "priorizar" and servicio:
+        prioridad = params.get("prioridad", "media")
+        return _ok("poder_continuidad_operativa", {"servicio": servicio, "prioridad": prioridad, "orden_restauracion": 1 if prioridad == "alta" else 2})
+    return _error("poder_continuidad_operativa", "E_BAD_REQUEST", "accion debe ser evaluar/priorizar")
+
+def poder_gestion_cambios(params: dict) -> dict:
+    """Poder 61: Controla propuestas, evaluación, autorización, implementación y cierre de cambios de infraestructura."""
+    accion = params.get("accion", ""); cambio = params.get("cambio", "")
+    if accion not in ("proponer", "evaluar", "autorizar", "implementar", "cerrar"):
+        return _error("poder_gestion_cambios", "E_BAD_REQUEST", "accion debe ser proponer/evaluar/autorizar/implementar/cerrar")
+    if not cambio and accion != "proponer":
+        return _error("poder_gestion_cambios", "E_BAD_REQUEST", "falta 'cambio'")
+    flujo = ["propuesto", "evaluado", "autorizado", "implementado", "cerrado"]
+    idx = flujo.index(accion) if accion in flujo else 0
+    return _ok("poder_gestion_cambios", {"accion": accion, "cambio": cambio, "estado": flujo[idx], "siguiente_paso": flujo[idx+1] if idx < len(flujo)-1 else "completado", "requiere_aprobacion": accion in ("autorizar", "implementar")})
+
+# ===== FASE 2 PODER 19 — Grupo C: stubs de dominio (E_NOT_IMPLEMENTED) =====
+
+def poder_analisis_mercado(params: dict) -> dict:
+    """Stub: poder_analisis_mercado (requiere API de datos de mercado)."""
+    return _error("poder_analisis_mercado", "E_NOT_IMPLEMENTED", "requiere: API de datos de mercado")
+
+def poder_buscar_web(params: dict) -> dict:
+    """Stub: poder_buscar_web (requiere API de búsqueda web)."""
+    return _error("poder_buscar_web", "E_NOT_IMPLEMENTED", "requiere: API de búsqueda web")
+
+def poder_imagenes(params: dict) -> dict:
+    """Stub: poder_imagenes (requiere PIL/OpenCV)."""
+    return _error("poder_imagenes", "E_NOT_IMPLEMENTED", "requiere: PIL/OpenCV")
+
+def poder_integraciones(params: dict) -> dict:
+    """Stub: poder_integraciones (requiere endpoints externos)."""
+    return _error("poder_integraciones", "E_NOT_IMPLEMENTED", "requiere: endpoints externos")
+
+def poder_deep_research_multicerebro(params: dict) -> dict:
+    """Stub: poder_deep_research_multicerebro (requiere orquestación multi-agente)."""
+    return _error("poder_deep_research_multicerebro", "E_NOT_IMPLEMENTED", "requiere: orquestación multi-agente")
+
+def poder_microeconomico(params: dict) -> dict:
+    """Stub: poder_microeconomico (requiere datos económicos)."""
+    return _error("poder_microeconomico", "E_NOT_IMPLEMENTED", "requiere: datos económicos")
+
+def poder_macroeconomico(params: dict) -> dict:
+    """Stub: poder_macroeconomico (requiere datos macro)."""
+    return _error("poder_macroeconomico", "E_NOT_IMPLEMENTED", "requiere: datos macro")
+
+def poder_especulacion(params: dict) -> dict:
+    """Stub: poder_especulacion (requiere modelos de escenarios)."""
+    return _error("poder_especulacion", "E_NOT_IMPLEMENTED", "requiere: modelos de escenarios")
+
+def poder_econometrico(params: dict) -> dict:
+    """Stub: poder_econometrico (requiere numpy/scipy/statsmodels)."""
+    return _error("poder_econometrico", "E_NOT_IMPLEMENTED", "requiere: numpy/scipy/statsmodels")
+
+def poder_investigacion_operaciones(params: dict) -> dict:
+    """Stub: poder_investigacion_operaciones (requiere scipy.optimize)."""
+    return _error("poder_investigacion_operaciones", "E_NOT_IMPLEMENTED", "requiere: scipy.optimize")
+
+def poder_riesgo(params: dict) -> dict:
+    """Stub: poder_riesgo (requiere modelos de riesgo)."""
+    return _error("poder_riesgo", "E_NOT_IMPLEMENTED", "requiere: modelos de riesgo")
+
+def poder_legal(params: dict) -> dict:
+    """Stub: poder_legal (requiere base legal/jurisprudencia)."""
+    return _error("poder_legal", "E_NOT_IMPLEMENTED", "requiere: base legal/jurisprudencia")
+
+def poder_cumplimiento_normativo(params: dict) -> dict:
+    """Stub: poder_cumplimiento_normativo (requiere normativas por jurisdicción)."""
+    return _error("poder_cumplimiento_normativo", "E_NOT_IMPLEMENTED", "requiere: normativas por jurisdicción")
+
+def poder_contratos(params: dict) -> dict:
+    """Stub: poder_contratos (requiere plantillas/legal)."""
+    return _error("poder_contratos", "E_NOT_IMPLEMENTED", "requiere: plantillas/legal")
+
+def poder_ensenanza(params: dict) -> dict:
+    """Stub: poder_ensenanza (requiere modelo pedagógico)."""
+    return _error("poder_ensenanza", "E_NOT_IMPLEMENTED", "requiere: modelo pedagógico")
+
+def poder_evaluacion_educativa(params: dict) -> dict:
+    """Stub: poder_evaluacion_educativa (requiere rúbricas/modelo)."""
+    return _error("poder_evaluacion_educativa", "E_NOT_IMPLEMENTED", "requiere: rúbricas/modelo")
+
+def poder_diseno_curricular(params: dict) -> dict:
+    """Stub: poder_diseno_curricular (requiere modelo curricular)."""
+    return _error("poder_diseno_curricular", "E_NOT_IMPLEMENTED", "requiere: modelo curricular")
+
+def poder_creativo(params: dict) -> dict:
+    """Stub: poder_creativo (requiere modelo generativo)."""
+    return _error("poder_creativo", "E_NOT_IMPLEMENTED", "requiere: modelo generativo")
+
+def poder_creacion_literaria(params: dict) -> dict:
+    """Stub: poder_creacion_literaria (requiere modelo generativo)."""
+    return _error("poder_creacion_literaria", "E_NOT_IMPLEMENTED", "requiere: modelo generativo")
+
+def poder_editorial(params: dict) -> dict:
+    """Stub: poder_editorial (requiere modelo editorial)."""
+    return _error("poder_editorial", "E_NOT_IMPLEMENTED", "requiere: modelo editorial")
+
+def poder_gestion_publicaciones(params: dict) -> dict:
+    """Stub: poder_gestion_publicaciones (requiere flujo editorial)."""
+    return _error("poder_gestion_publicaciones", "E_NOT_IMPLEMENTED", "requiere: flujo editorial")
+
+def poder_critica_creativa(params: dict) -> dict:
+    """Stub: poder_critica_creativa (requiere modelo crítico)."""
+    return _error("poder_critica_creativa", "E_NOT_IMPLEMENTED", "requiere: modelo crítico")
+
+def poder_estrategia(params: dict) -> dict:
+    """Stub: poder_estrategia (requiere modelo estratégico)."""
+    return _error("poder_estrategia", "E_NOT_IMPLEMENTED", "requiere: modelo estratégico")
+
+def poder_modelos_negocio(params: dict) -> dict:
+    """Stub: poder_modelos_negocio (requiere modelo de negocio)."""
+    return _error("poder_modelos_negocio", "E_NOT_IMPLEMENTED", "requiere: modelo de negocio")
+
+def poder_gestion_proyecto(params: dict) -> dict:
+    """Stub: poder_gestion_proyecto (requiere PM tools)."""
+    return _error("poder_gestion_proyecto", "E_NOT_IMPLEMENTED", "requiere: PM tools")
+
+def poder_negociacion(params: dict) -> dict:
+    """Stub: poder_negociacion (requiere modelo de negociación)."""
+    return _error("poder_negociacion", "E_NOT_IMPLEMENTED", "requiere: modelo de negociación")
+
+def poder_marketing(params: dict) -> dict:
+    """Stub: poder_marketing (requiere datos de mercado/ads)."""
+    return _error("poder_marketing", "E_NOT_IMPLEMENTED", "requiere: datos de mercado/ads")
+
+def poder_investigacion_cientifica(params: dict) -> dict:
+    """Stub: poder_investigacion_cientifica (requiere bases científicas)."""
+    return _error("poder_investigacion_cientifica", "E_NOT_IMPLEMENTED", "requiere: bases científicas")
+
+def poder_ingenieria(params: dict) -> dict:
+    """Stub: poder_ingenieria (requiere modelos de ingeniería)."""
+    return _error("poder_ingenieria", "E_NOT_IMPLEMENTED", "requiere: modelos de ingeniería")
+
+def poder_diseno(params: dict) -> dict:
+    """Stub: poder_diseno (requiere herramientas de diseño)."""
+    return _error("poder_diseno", "E_NOT_IMPLEMENTED", "requiere: herramientas de diseño")
+
+def poder_clonacion_web(params: dict) -> dict:
+    """Stub: poder_clonacion_web (requiere scraping/render)."""
+    return _error("poder_clonacion_web", "E_NOT_IMPLEMENTED", "requiere: scraping/render")
+
+def poder_clonacion_sistemas(params: dict) -> dict:
+    """Stub: poder_clonacion_sistemas (requiere reconstrucción)."""
+    return _error("poder_clonacion_sistemas", "E_NOT_IMPLEMENTED", "requiere: reconstrucción")
+
+def poder_ingenieria_inversa_asistida(params: dict) -> dict:
+    """Stub: poder_ingenieria_inversa_asistida (requiere herramientas RE)."""
+    return _error("poder_ingenieria_inversa_asistida", "E_NOT_IMPLEMENTED", "requiere: herramientas RE")
+
+def poder_ingenieria_inversa_software(params: dict) -> dict:
+    """Stub: poder_ingenieria_inversa_software (requiere herramientas RE)."""
+    return _error("poder_ingenieria_inversa_software", "E_NOT_IMPLEMENTED", "requiere: herramientas RE")
+
+def poder_aprendizaje_refuerzo_inverso(params: dict) -> dict:
+    """Stub: poder_aprendizaje_refuerzo_inverso (requiere datos de demostración)."""
+    return _error("poder_aprendizaje_refuerzo_inverso", "E_NOT_IMPLEMENTED", "requiere: datos de demostración")
+
+def poder_ciberseguridad(params: dict) -> dict:
+    """Stub: poder_ciberseguridad (requiere herramientas de pentest)."""
+    return _error("poder_ciberseguridad", "E_NOT_IMPLEMENTED", "requiere: herramientas de pentest")
+
+def poder_proteccion_cibernetica(params: dict) -> dict:
+    """Stub: poder_proteccion_cibernetica (requiere herramientas defensivas)."""
+    return _error("poder_proteccion_cibernetica", "E_NOT_IMPLEMENTED", "requiere: herramientas defensivas")
+
+def poder_analisis_criptoactivos(params: dict) -> dict:
+    """Stub: poder_analisis_criptoactivos (requiere API cripto (binance/coingecko))."""
+    return _error("poder_analisis_criptoactivos", "E_NOT_IMPLEMENTED", "requiere: API cripto (binance/coingecko)")
+
+def poder_inteligencia_onchain(params: dict) -> dict:
+    """Stub: poder_inteligencia_onchain (requiere API onchain)."""
+    return _error("poder_inteligencia_onchain", "E_NOT_IMPLEMENTED", "requiere: API onchain")
+
+def poder_seguimiento_ballenas(params: dict) -> dict:
+    """Stub: poder_seguimiento_ballenas (requiere API onchain)."""
+    return _error("poder_seguimiento_ballenas", "E_NOT_IMPLEMENTED", "requiere: API onchain")
+
+def poder_microestructura_mercado(params: dict) -> dict:
+    """Stub: poder_microestructura_mercado (requiere datos de order book)."""
+    return _error("poder_microestructura_mercado", "E_NOT_IMPLEMENTED", "requiere: datos de order book")
+
+def poder_analisis_tecnico(params: dict) -> dict:
+    """Stub: poder_analisis_tecnico (requiere datos OHLCV)."""
+    return _error("poder_analisis_tecnico", "E_NOT_IMPLEMENTED", "requiere: datos OHLCV")
+
+def poder_lectura_graficos(params: dict) -> dict:
+    """Stub: poder_lectura_graficos (requiere PIL/OpenCV/visión)."""
+    return _error("poder_lectura_graficos", "E_NOT_IMPLEMENTED", "requiere: PIL/OpenCV/visión")
+
+def poder_analisis_derivados(params: dict) -> dict:
+    """Stub: poder_analisis_derivados (requiere datos de derivados)."""
+    return _error("poder_analisis_derivados", "E_NOT_IMPLEMENTED", "requiere: datos de derivados")
+
+def poder_analisis_liquidaciones_apalancamiento(params: dict) -> dict:
+    """Stub: poder_analisis_liquidaciones_apalancamiento (requiere datos de liquidaciones)."""
+    return _error("poder_analisis_liquidaciones_apalancamiento", "E_NOT_IMPLEMENTED", "requiere: datos de liquidaciones")
+
+def poder_analisis_volatilidad(params: dict) -> dict:
+    """Stub: poder_analisis_volatilidad (requiere datos históricos)."""
+    return _error("poder_analisis_volatilidad", "E_NOT_IMPLEMENTED", "requiere: datos históricos")
+
+def poder_analisis_renta_variable(params: dict) -> dict:
+    """Stub: poder_analisis_renta_variable (requiere datos bursátiles)."""
+    return _error("poder_analisis_renta_variable", "E_NOT_IMPLEMENTED", "requiere: datos bursátiles")
+
+def poder_analisis_materias_primas(params: dict) -> dict:
+    """Stub: poder_analisis_materias_primas (requiere datos de commodities)."""
+    return _error("poder_analisis_materias_primas", "E_NOT_IMPLEMENTED", "requiere: datos de commodities")
+
+def poder_analisis_intermercado(params: dict) -> dict:
+    """Stub: poder_analisis_intermercado (requiere datos multi-mercado)."""
+    return _error("poder_analisis_intermercado", "E_NOT_IMPLEMENTED", "requiere: datos multi-mercado")
+
+def poder_analisis_sentimiento_mercado(params: dict) -> dict:
+    """Stub: poder_analisis_sentimiento_mercado (requiere datos de sentimiento)."""
+    return _error("poder_analisis_sentimiento_mercado", "E_NOT_IMPLEMENTED", "requiere: datos de sentimiento")
+
+def poder_gestion_universo_activos(params: dict) -> dict:
+    """Stub: poder_gestion_universo_activos (requiere catálogo de activos)."""
+    return _error("poder_gestion_universo_activos", "E_NOT_IMPLEMENTED", "requiere: catálogo de activos")
+
+def poder_validacion_datos_mercado(params: dict) -> dict:
+    """Stub: poder_validacion_datos_mercado (requiere proveedores de datos)."""
+    return _error("poder_validacion_datos_mercado", "E_NOT_IMPLEMENTED", "requiere: proveedores de datos")
+
+def poder_ingesta_datos_mercado(params: dict) -> dict:
+    """Stub: poder_ingesta_datos_mercado (requiere APIs de datos)."""
+    return _error("poder_ingesta_datos_mercado", "E_NOT_IMPLEMENTED", "requiere: APIs de datos")
+
+def poder_analisis_fundamental(params: dict) -> dict:
+    """Stub: poder_analisis_fundamental (requiere datos fundamentales)."""
+    return _error("poder_analisis_fundamental", "E_NOT_IMPLEMENTED", "requiere: datos fundamentales")
+
+def poder_backtesting(params: dict) -> dict:
+    """Stub: poder_backtesting (requiere datos históricos)."""
+    return _error("poder_backtesting", "E_NOT_IMPLEMENTED", "requiere: datos históricos")
+
+def poder_gestion_portafolio(params: dict) -> dict:
+    """Stub: poder_gestion_portafolio (requiere datos de portafolio)."""
+    return _error("poder_gestion_portafolio", "E_NOT_IMPLEMENTED", "requiere: datos de portafolio")

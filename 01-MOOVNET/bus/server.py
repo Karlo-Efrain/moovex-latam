@@ -10,6 +10,8 @@ Fase 1.5:
 import json
 import os
 import sys
+sys.path.insert(0, "/home/opc/moovex-latam-v3/01-MOOVNET")
+sys.path.insert(0, "/home/opc/moovex-latam-v3/01-MOOVNET/bus")
 import time
 import uuid
 import hashlib
@@ -26,6 +28,8 @@ import logutil
 import yamlutil
 import jobqueue as q
 import psycopg2
+import urllib.request
+import urllib.error
 
 LOG = logutil.get_logger("moovnet")
 AUDIT = logutil.get_logger("audit")
@@ -35,6 +39,23 @@ PORT = int(os.environ.get("MOOVNET_PORT", "5100"))
 BIND = os.environ.get("BIND_HOST", "127.0.0.1")
 
 ROUTES = yamlutil.load(f"{ROOT}/05-CONFIG/routes.yaml").get("routes", {})
+# --- Validación de routes.yaml (Fase 2) ---
+_VALID_AGENTS = {"orbie", "arieh", "sasha", "neoh", "nexus"}
+_VALID_PORTS = {5101, 5102, 5103, 5104, 5105}
+if not isinstance(ROUTES, dict) or not ROUTES:
+    sys.exit("routes.yaml invalido: 'routes' vacio o no es dict")
+for _name, _r in ROUTES.items():
+    if not isinstance(_r, dict):
+        sys.exit(f"routes.yaml invalido: ruta {_name} no es dict")
+    for _k in ("agent", "port", "timeout_s"):
+        if _k not in _r:
+            sys.exit(f"routes.yaml invalido: ruta {_name} sin {_k}")
+    if _r["agent"] not in _VALID_AGENTS:
+        sys.exit(f"routes.yaml invalido: ruta {_name} agent desconocido")
+    if _r["port"] not in _VALID_PORTS:
+        sys.exit(f"routes.yaml invalido: ruta {_name} port fuera de rango")
+# --- fin validacion ---
+
 
 # PostgreSQL
 PG = {
@@ -73,6 +94,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?")[0]
+        if path == "/api/clientes":
+            self._handle_clientes_get()
+            return
+        if path == "/ui" or path == "/":
+            self._handle_ui()
+            return
 
         if path == "/health":
             self._send(200, {
@@ -111,7 +138,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?")[0]
-        if path == "/upload":
+        if path == "/api/clientes":
+            self._handle_clientes_post()
+        elif path == "/upload":
             self._handle_upload()
         elif path == "/task":
             self._handle_task()
@@ -165,7 +194,50 @@ class Handler(BaseHTTPRequestHandler):
             "stored_at": target,
         })
 
+    def _handle_clientes_post(self):
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            body = json.loads(self.rfile.read(length).decode("utf-8"))
+            tenant_id = "00000000-0000-0000-0000-000000000001"
+            from business_api import crear_cliente
+            res = crear_cliente(tenant_id, body)
+            if res.get("status") == "ok":
+                self._send(201, res)
+            else:
+                self._send(400, res)
+        except Exception as e:
+            self._send(500, {"status": "error", "detail": str(e)})
+
+    def _handle_clientes_get(self):
+        try:
+            tenant_id = "00000000-0000-0000-0000-000000000001"
+            from business_api import listar_clientes
+            res = listar_clientes(tenant_id)
+            self._send(200, res)
+        except Exception as e:
+            self._send(500, {"status": "error", "detail": str(e)})
+
+    def _handle_ui(self):
+        try:
+            with open("/home/opc/moovex-latam-v3/00NACION-Z/ui-clientes.html", "rb") as f:
+                content = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(content)))
+            self.end_headers()
+            self.wfile.write(content)
+        except Exception as e:
+            self._send(500, {"error": "ui_no_encontrada", "detail": str(e)})
+
     def _handle_task(self):
+        # --- Verificacion X-Bus-Token (Fase 2.4) ---
+        _bus_token = os.environ.get("BUS_TOKEN", "").strip()
+        if _bus_token:
+            _client_token = self.headers.get("X-Bus-Token", "").strip()
+            if _client_token != _bus_token:
+                self._send(403, {"ok": False, "error": "X-Bus-Token invalido o ausente"})
+                return
+        # --- fin verificacion ---
         length = int(self.headers.get("Content-Length", "0"))
         raw = self.rfile.read(length) if length else b"{}"
         try:
@@ -186,15 +258,82 @@ class Handler(BaseHTTPRequestHandler):
             self._send(202, {"job_id": job_id, "status": "queued", "skill": skill})
             return
 
-        # sync: no hay agentes aún -> E_AGENT_DOWN
-        AUDIT.info("task.request id=%s from=%s skill=%s", req["id"], req["from"], skill)
-        err = envelope.make(
-            "moovnet", req["from"], "task.error",
-            {"task_id": req["id"], "code": "E_AGENT_DOWN",
-             "message": f"Agente {route.get('agent', '?')} no construido aún"},
-        )
-        AUDIT.info("task.error id=%s code=E_AGENT_DOWN", req["id"])
-        self._send(200, err)
+        # sync: forward real al cerebro (Fase 3 - H3)
+        _agent = route.get("agent")
+        _port = route.get("port")
+        _timeout = float(route.get("timeout_s", 30))
+        _corr_id = str(uuid.uuid4())
+        AUDIT.info("task.sync id=%s corr=%s from=%s agent=%s skill=%s",
+                   req["id"], _corr_id, req["from"], _agent, skill)
+
+        if not _agent or not _port:
+            _err = envelope.make(
+                "moovnet", req["from"], "task.error",
+                {"task_id": req["id"], "code": "E_NO_ROUTE",
+                 "message": f"Sin ruta para skill '{skill}'"},
+            )
+            AUDIT.warning("task.error id=%s code=E_NO_ROUTE skill=%s", req["id"], skill)
+            self._send(200, _err)
+            return
+
+        # Construir el forward: mismo payload, from reescrito a moovnet
+        _fwd = {
+            "id": req["id"],
+            "ts": req.get("ts"),
+            "from": "moovnet",
+            "to": _agent,
+            "type": req.get("type", "task.request"),
+            "payload": req.get("payload") or {},
+        }
+        # Preservar from original para trazabilidad
+        _orig_from = req.get("from")
+        if _orig_from and _orig_from != "moovnet":
+            _fwd["payload"] = dict(_fwd["payload"])
+            _fwd["payload"]["original_from"] = _orig_from
+        _fwd["correlation_id"] = _corr_id
+
+        _url = f"http://127.0.0.1:{_port}/task"
+        try:
+            _body = json.dumps(_fwd).encode("utf-8")
+            _r = urllib.request.Request(
+                _url, data=_body,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(_r, timeout=_timeout) as _resp:
+                _raw = _resp.read()
+            _res = json.loads(_raw) if _raw else {}
+            AUDIT.info("task.sync.ok id=%s corr=%s agent=%s http=200",
+                       req["id"], _corr_id, _agent)
+            self._send(200, _res)
+        except urllib.error.HTTPError as _he:
+            _detail = _he.read().decode("utf-8", "replace")[:500]
+            _err = envelope.make(
+                "moovnet", req["from"], "task.error",
+                {"task_id": req["id"], "code": "E_AGENT_HTTP",
+                 "message": f"HTTP {_he.code} de {_agent}: {_detail}"},
+            )
+            AUDIT.warning("task.error id=%s corr=%s code=E_AGENT_HTTP agent=%s http=%s",
+                          req["id"], _corr_id, _agent, _he.code)
+            self._send(200, _err)
+        except (urllib.error.URLError, TimeoutError, OSError) as _ce:
+            _err = envelope.make(
+                "moovnet", req["from"], "task.error",
+                {"task_id": req["id"], "code": "E_AGENT_DOWN",
+                 "message": f"Agente {_agent} no responde: {_ce}"},
+            )
+            AUDIT.warning("task.error id=%s corr=%s code=E_AGENT_DOWN agent=%s detail=%s",
+                          req["id"], _corr_id, _agent, _ce)
+            self._send(200, _err)
+        except Exception as _e:
+            _err = envelope.make(
+                "moovnet", req["from"], "task.error",
+                {"task_id": req["id"], "code": "E_INTERNAL",
+                 "message": f"Error en forward: {_e}"},
+            )
+            AUDIT.warning("task.error id=%s corr=%s code=E_INTERNAL detail=%s",
+                          req["id"], _corr_id, _e)
+            self._send(200, _err)
 
 
 def main():

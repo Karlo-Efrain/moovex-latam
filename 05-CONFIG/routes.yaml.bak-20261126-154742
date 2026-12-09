@@ -1,0 +1,66 @@
+# MOOVEX LATAM v3 — Tabla de rutas skill → agente
+# Fase 1: los agentes aún no existen. Las rutas están declaradas
+# pero los puertos están muertos. El router devuelve E_AGENT_DOWN.
+
+routes:
+  # Tareas cortas (sync): < 30s, respuesta inmediata
+  translate:
+    type: sync
+    agent: sasha
+    port: 5103
+    model: claude-haiku-5.5
+    timeout_s: 30
+
+  code_snippet:
+    type: sync
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    timeout_s: 30
+
+  design_svg:
+    type: sync
+    agent: arieh
+    port: 5102
+    model: gemini-3.8-flash
+    timeout_s: 30
+
+  research_query:
+    type: sync
+    agent: neoh
+    port: 5104
+    model: gemini-3.5-flash-lite
+    timeout_s: 30
+
+  validate:
+    type: sync
+    agent: nexus
+    port: 5105
+    model: deepseek-flash
+    timeout_s: 30
+
+  # Tareas largas (async): libros, datasets, videos
+  verify_book:
+    type: async
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    chunk_size_pages: 50
+    max_parallel_chunks: 4
+    timeout_s: 3600
+    subtasks:
+      - extract_text
+      - chunk
+      - analyze_chunks
+      - consolidate
+      - quality_gate
+      - report
+
+  analyze_dataset:
+    type: async
+    agent: neoh
+    port: 5104
+    model: gemini-3.5-flash-lite
+    chunk_size_rows: 10000
+    max_parallel_chunks: 4
+    timeout_s: 3600

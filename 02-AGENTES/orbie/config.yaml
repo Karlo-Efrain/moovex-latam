@@ -35,8 +35,24 @@ agent:
     - poder_spec_validate
     - poder_guardrail_check
     - poder_spec_taxonomy
-
+    - poder_matematicas
+    - poder_analizar_codigo
+    - poder_seguridad_ejecucion
+    - poder_arquitectura_web
+    - poder_diseno_creacion_sitios_web
+    - poder_desarrollo_frontend
+    - poder_desarrollo_backend
+    - poder_gestion_bases_datos_web
+    - poder_integracion_apis_servicios
+    - poder_ciberseguridad_web
+    - poder_pruebas_calidad_web
+    - poder_seo_optimizacion_web 
+    - poder_mantenimiento_evolucion_web
+    - poder_despliegue_devops_web
     - poder_sdd_pipeline
+
+    - poder_analisis_requerimientos_web
+
 models:
   deepseek:
     provider: deepseek
@@ -71,4 +87,4 @@ limits:
   request_timeout_s: 60
 
 logging:
-  level: INFO
+  level: DEBUG

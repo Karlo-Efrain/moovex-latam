@@ -1,0 +1,70 @@
+# S.A.S.H.A. — Agente Operativo General (MOOVEX LATAM v3)
+
+**Puerto:** 5103 · **Modelo:** Gemini con fallback · **Privacidad:** proxy de anonimización
+
+## Arquitectura
+
+Cliente -> Sasha (:5103) -> general_assistant.py
+  - _needs_web(prompt) -> NO -> Gemini directo
+  - _needs_web(prompt) -> SI -> poder_busqueda_web (DuckDuckGo + trafilatura)
+                              -> contexto con fuentes -> Gemini
+  -> HTTPS_PROXY :8080 (claude-anonymizer) -> redacta PII
+  -> generativelanguage.googleapis.com
+  -> respuesta -> proxy desanonimiza -> Sasha -> cliente
+
+## Componentes
+
+- sasha.py — servidor HTTP (5103)
+- skills/general_assistant.py — skill con LLM + búsqueda + fecha
+- poderes/poder_busqueda_web.py — DuckDuckGo + trafilatura
+- config.yaml — modelo, timeout, límites
+- /etc/moovex-secrets/sasha.env — GEMINI_API_KEY, PG*
+- /etc/systemd/system/moovex-anonymizer-proxy.service — proxy (8080)
+- /home/opc/.compliance-proxy/config.yaml — config del proxy
+
+## Modelos (fallback en orden)
+
+1. gemini-3.5-flash-lite (~0.7s)
+2. gemini-3.6-flash (~1.5s)
+3. gemini-3.5-flash
+
+## Tests de humo
+
+Rapido (<2s):
+curl -s -X POST http://localhost:5103/task -H "Content-Type: application/json" -d '{"id":"t1","ts":"2026-12-04T08:00:00-06:00","from":"orbie","to":"sasha","type":"task.request","payload":{"skill":"general_assistant","prompt":"Explica qué es Python"}}'
+
+Fecha (debe decir "Viernes, 4 de diciembre de 2026 (2026-12-04)"):
+curl -s -X POST http://localhost:5103/task -H "Content-Type: application/json" -d '{"id":"t2","ts":"2026-12-04T08:00:00-06:00","from":"orbie","to":"sasha","type":"task.request","payload":{"skill":"general_assistant","prompt":"¿Qué día es hoy?"}}'
+
+Busqueda web (15-40s):
+curl -s -X POST http://localhost:5103/task -H "Content-Type: application/json" -d '{"id":"t3","ts":"2026-12-04T08:00:00-06:00","from":"orbie","to":"sasha","type":"task.request","payload":{"skill":"general_assistant","prompt":"¿Qué novedad hay en el planeta Tierra hoy?"}}'
+
+## Backups (en skills/)
+
+- .bak-antes-websearch — Original (sin web, sin fecha)
+- .bak-v2 — Antes de v2
+- .bak-v3-fallback — Antes de fallback
+- .bak-v4-needs — Antes de needs ampliado
+- .bak-v5-fecha — Antes de día de semana
+
+Revertir: cp general_assistant.py.bak-v5-fecha general_assistant.py && sudo systemctl restart moovex-sasha
+
+## Verificar proxy
+
+curl -s http://127.0.0.1:8081/healthz
+sudo journalctl -u moovex-anonymizer-proxy -f | grep -E "anonymized|deanonymized"
+
+## Limitaciones
+
+- Clima/precio cripto no extraen valor exacto (Sasha dice "no dispongo")
+- trafilatura falla en páginas JS pesadas
+- DuckDuckGo puede rate-limitar (reintentar 30s)
+- audit.jsonl no se crea (cosmético)
+
+## Estado verificado (2026-12-04)
+
+- Latencia <2s sin web, 15-40s con web
+- Fecha: día + fecha en español calculados por Python
+- Fallback: 3 modelos
+- Búsqueda web con fuentes citadas
+- Proxy redacta PII y tickers, fail_mode: strict

@@ -212,6 +212,7 @@ def process_job(job):
 def worker_loop(poll_interval=5):
     LOG.info("orchestrator worker arrancando (real)")
     while True:
+        open("/tmp/moovex-orchestrator-alive", "w").write(str(time.time()))
         job = q.claim_next_job()
         if not job:
             time.sleep(poll_interval)

@@ -66,7 +66,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(400, {"error": "bad_request", "detail": str(e)})
                 return
 
-            skill = data.get("skill", "")
+            skill = (data.get("payload") or {}).get("skill") or data.get("skill", "")
             texto = data.get("texto", "")
 
             if skill == "verify_book":
@@ -79,11 +79,11 @@ class Handler(BaseHTTPRequestHandler):
                 # Fallback: buscar en poderes (funciones poder_X(params))
                 try:
                     import powers
-                    poder_fn = getattr(powers, skill, None)
+                    poder_fn = getattr(powers, skill if skill.startswith("poder_") else "poder_" + skill, None)
                     if poder_fn is None:
                         self._send(404, {"status": "error", "detail": "skill no encontrado: " + skill})
                     else:
-                        params = data.get("params") or data
+                        params = (data.get("payload") or {}).get("params") or data.get("params") or data
                         result = poder_fn(params)
                         if result.get("status") != "ok":
                             err = result.get("error", {})

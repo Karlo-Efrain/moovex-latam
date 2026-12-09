@@ -9,8 +9,69 @@ agent:
     - poder_buscar
     - poder_leer_archivo
     - poder_crear_archivo
-
     - poder_sdd_pipeline
+    - poder_matematicas
+    - poder_arquitectura_web
+    - poder_diseno_creacion_sitios_web
+    - poder_desarrollo_frontend
+    - poder_desarrollo_backend
+    - poder_integracion_apis_servicios
+    - poder_pruebas_calidad_web
+    - poder_analisis_requerimientos_web
+    - poder_despliegue_devops_web
+    - poder_mantenimiento_evolucion_web
+    - poder_diseno_grafico_profesional
+    - poder_direccion_arte_visual
+    - poder_diseno_publicitario 
+    - poder_diseno_editorial
+    - poder_ilustracion_digital
+
+    - poder_infografia_visualizacion
+
+
+    - poder_diseno_material_impreso
+
+    - poder_edicion_fotografica
+
+    - poder_retoque_imagenes_profesional
+
+    - poder_manipulacion_composicion_imagenes
+
+    - poder_eliminacion_objetos_fondos
+
+    - poder_mejora_restauracion_imagenes
+
+    - poder_vectorizacion_imagenes
+
+    - poder_conversion_formatos_imagenes
+
+    - poder_generacion_imagenes_ia
+
+    - poder_analisis_visual_imagenes
+
+    - poder_operacion_software_diseno
+
+    - poder_optimizacion_portafolios
+
+    - poder_asignacion_activos
+
+    - poder_analisis_divisas
+
+    - poder_identificacion_clasificacion_activos
+
+    - poder_inteligencia_financiera
+
+    - poder_analisis_ciclos_economicos
+
+    - poder_estrategias_cuantitativas
+
+    - poder_inteligencia_onchain
+
+    - poder_analisis_flujos_correlaciones_crypto
+
+    - poder_ciberseguridad_web
+    - poder_seo_optimizacion_web
+
 models:
   gemini:
     provider: gemini
@@ -24,7 +85,7 @@ skills:
   general_assistant:
     enabled: true
     max_tokens: 2000
-    timeout_s: 90
+    timeout_s: 240
 
 limits:
   max_input_chars: 20000

@@ -1,32 +1,74 @@
 routes:
-  translate:
-    type: sync
-    agent: sasha
-    port: 5103
-    model: claude-haiku-5.5
-    timeout_s: 30
-  code_snippet:
+  memoria:
     type: sync
     agent: orbie
     port: 5101
     model: deepseek-flash
     timeout_s: 30
-  design_svg:
+  buscar:
     type: sync
-    agent: arieh
-    port: 5102
-    model: gemini-3.8-flash
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
     timeout_s: 30
-  research_query:
+  leer_archivo:
     type: sync
-    agent: neoh
-    port: 5104
-    model: gemini-3.5-flash-lite
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
     timeout_s: 30
-  validate:
+  crear_archivo:
     type: sync
-    agent: nexus
-    port: 5105
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    timeout_s: 30
+  traducir_texto:
+    type: sync
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    timeout_s: 30
+  analizar_codigo:
+    type: sync
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    timeout_s: 30
+  salud_cerebros:
+    type: sync
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    timeout_s: 30
+  diagnostico_servicio:
+    type: sync
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    timeout_s: 30
+  inspeccionar:
+    type: sync
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    timeout_s: 30
+  backup:
+    type: sync
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    timeout_s: 30
+  notificar:
+    type: sync
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    timeout_s: 30
+  sdd_pipeline:
+    type: sync
+    agent: orbie
+    port: 5101
     model: deepseek-flash
     timeout_s: 30
   verify_book:
@@ -52,27 +94,39 @@ routes:
     chunk_size_rows: 10000
     max_parallel_chunks: 4
     timeout_s: 3600
-  poder_memoria:
-    type: async
+  os:
+    type: sync
     agent: orbie
     port: 5101
     model: deepseek-flash
-    timeout_s: 60
-  poder_salud_cerebros:
-    type: async
-    agent: orbie
-    port: 5101
+    timeout_s: 30
+  machine_learning_predictive:
+    type: sync
+    agent: arieh
+    port: 5102
     model: deepseek-flash
-    timeout_s: 60
-  poder_trazabilidad:
-    type: async
-    agent: orbie
-    port: 5101
+    timeout_s: 300
+  game_theory_strategy:
+    type: sync
+    agent: arieh
+    port: 5102
     model: deepseek-flash
-    timeout_s: 60
-  poder_estado_sistema:
-    type: async
-    agent: orbie
-    port: 5101
+    timeout_s: 300
+  domain_specific_knowledge:
+    type: sync
+    agent: arieh
+    port: 5102
     model: deepseek-flash
-    timeout_s: 60
+    timeout_s: 300
+  multimodal_vision_intelligence:
+    type: sync
+    agent: arieh
+    port: 5102
+    model: deepseek-flash
+    timeout_s: 300
+  visual_design_intelligence:
+    type: sync
+    agent: arieh
+    port: 5102
+    model: deepseek-flash
+    timeout_s: 300

@@ -38,6 +38,8 @@ paths:
   /task:
     post:
       summary: Envía una tarea (sync o async según skill)
+      security:
+        - X-Bus-Token: []
       requestBody:
         content:
           application/json:
@@ -88,6 +90,11 @@ paths:
                 items: {$ref: '#/components/schemas/AuditEvent'}
 
 components:
+  securitySchemes:
+    X-Bus-Token:
+      type: apiKey
+      in: header
+      name: X-Bus-Token
   schemas:
     Envelope:
       type: object

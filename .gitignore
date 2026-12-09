@@ -1,19 +1,61 @@
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+*.so
+.Python
 venv/
 .venv/
-*.bak-*
+env/
+ENV/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
 
-# Datos de usuario (nunca en git)
-09-DATA/
-13-SECRETS/
+# Secrets
+*.env
+*.key
+*.age
+*.pem
+*.secret
 14-SEGURIDAD/claves/
+14-SEGURIDAD/certs/
 
-# Backups y temporales
-*.tar.gz
-01-DOCS/specs/_test_*/
-01-DOCS/specs/_e2e_test/
-/tmp/
+# Databases
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+09-DATA/
+
+# Backups
+07-BACKUPS/
+backups_hourly/
+*.bak
+*.bak.*
+*.save.*
+*.corrupto-*
+99-ARCHIVO/
 
 # Logs
+*.log
+logs/
 06-LOGS/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/
+
+# Temporal
+/tmp/
+*.tmp

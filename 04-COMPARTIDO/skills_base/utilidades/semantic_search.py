@@ -1,6 +1,6 @@
 import os
 
-def buscar_en_documentos(palabra, carpeta_base="/home/opc/moovex-latam"):
+def buscar_en_documentos(palabra, carpeta_base="/home/opc/moovex-latam-v3"):
     """
     Busca una palabra o frase en todos los archivos .md y .txt dentro de la carpeta base.
     Devuelve una lista de fragmentos donde aparece.
@@ -9,6 +9,7 @@ def buscar_en_documentos(palabra, carpeta_base="/home/opc/moovex-latam"):
     palabra = palabra.lower()
     
     for raiz, dirs, archivos in os.walk(carpeta_base):
+        dirs[:] = [d for d in dirs if d != "_private"]
         for archivo in archivos:
             if archivo.endswith(('.md', '.txt')):
                 ruta = os.path.join(raiz, archivo)
@@ -26,6 +27,7 @@ def buscar_en_documentos(palabra, carpeta_base="/home/opc/moovex-latam"):
                                     "linea": i + 1,
                                     "fragmento": fragmento.strip()
                                 })
+                                break  # 1 resultado por archivo
                 except Exception as e:
                     print(f"Error leyendo {ruta}: {e}")
     

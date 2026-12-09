@@ -13,7 +13,7 @@ sys.path.insert(0, f"{AGENT_DIR}/poderes")
 import envelope
 import logutil
 import yamlutil
-from skills import quantitative_intelligence, investment_intelligence
+from skills import quantitative_intelligence, investment_intelligence, design_svg, investigar, aprender, escuchar, matematicas, estadisticas, cuantitativo, mercados, investigacion_financiera, analisis_tecnico, salud_pockets, ciclos_mercado, sec_institucional, conocimiento_mercado, teorias_trading, estrategias, financial_intelligence, analista_llm
 
 CONFIG = yamlutil.load(f"{AGENT_DIR}/config.yaml")
 AGENT = CONFIG.get("agent", {})
@@ -29,7 +29,32 @@ BIND = os.environ.get("BIND_HOST", AGENT.get("bind", "127.0.0.1"))
 SKILLS = {
     "quantitative_intelligence": quantitative_intelligence,
     "investment_intelligence": investment_intelligence,
+    "design_svg": design_svg,
+    "investigar": investigar,
+    "aprender": aprender,
+    "escuchar": escuchar,
+    "matematicas": matematicas,
+    "estadisticas": estadisticas,
+    "cuantitativo": cuantitativo,
+    "mercados": mercados,
+    "investigacion_financiera": investigacion_financiera,
+    "analisis_tecnico": analisis_tecnico,
+    "salud_pockets": salud_pockets,
+    "ciclos_mercado": ciclos_mercado,
+    "sec_institucional": sec_institucional,
+    "conocimiento_mercado": conocimiento_mercado,
+    "teorias_trading": teorias_trading,
+    "estrategias": estrategias,
+    "financial_intelligence": financial_intelligence,
+    "analista_llm": analista_llm,
 }
+
+
+
+
+
+
+
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -78,6 +103,8 @@ class Handler(BaseHTTPRequestHandler):
 
         payload = req.get("payload") or {}
         skill_name = payload.get("skill")
+        if not skill_name:
+            return self._send(400, {"ok": False, "error": "payload.skill requerido"})
         LOG.info("task id=%s skill=%s from=%s", req["id"], skill_name, req["from"])
 
         # 1) Buscar en SKILLS (skills de negocio, con .analizar())
@@ -96,11 +123,11 @@ class Handler(BaseHTTPRequestHandler):
                     {"task_id": req["id"], "code": "E_INTERNAL", "message": str(e)},
                 ))
                 return
-            if not result.get("ok"):
+            if not result.get("ok") and result.get("status") != "ok":
                 self._send(200, envelope.make(
                     "arieh", req["from"], "task.error",
                     {"task_id": req["id"], "code": result.get("code", "E_INTERNAL"),
-                     "message": result.get("error", "unknown")},
+                     "message": result.get("detail", "unknown")},
                 ))
                 return
             self._send(200, envelope.make(

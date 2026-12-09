@@ -1,0 +1,121 @@
+# HANDOFF v6 — MOOVEX LATAM
+Fecha: 2026-12-04 16:00 CST
+Estado: Sasha + Arieh con memoria semántica completa. Fenix/Router/Harness inactivos con código real (NO borrar).
+
+## 1. CONEXIÓN (Windows -> Servidor)
+SSH:
+ssh -i "C:\Users\Karlo_Velasquez.OADOMAIN\moovex.key" opc@157.137.188.108
+
+SSH con túneles (Grafana + Prometheus + MoovNet):
+ssh -i "C:\Users\Karlo_Velasquez.OADOMAIN\moovex.key" -L 3000:127.0.0.1:3000 -L 9090:127.0.0.1:9090 -L 5100:127.0.0.1:5100 opc@157.137.188.108
+
+Verificar al entrar:
+systemctl is-active moovex-orbie moovx-moovnet moovex-arieh moovex-sasha moovex-neoh moovex-anonymizer-proxy
+systemctl list-timers --all | grep -E "news-digest|backup|scheduler"
+sudo -u postgres psql -d moovex_memory -c "SELECT 'sasha' AS agente, COUNT(*) FROM mem_sasha.memories UNION ALL SELECT 'arieh', COUNT(*) FROM mem_arieh.memories;"
+
+## 2. ESTADO DEL SISTEMA
+| Cerebro | Servicio | Puerto | Estado | Memoria |
+|---|---|---|---|---|
+| Sasha | moovex-sasha | :5103 | active | mem_sasha.memories (6 filas) |
+| Arieh | moovex-arieh | :5102 | active | mem_arieh.memories (2 filas) |
+| Orbie | moovex-orbie | :5101 | active | poder_memoria legacy (documents) |
+| Neoh | moovex-neoh | :5104 | active | poder_memoria legacy (documents) |
+| MoovNet | moovex-moovnet | :5100 | active | bus, no agente |
+| Proxy | moovex-anonymizer-proxy | :8080/:8081 | active | — |
+
+Timers:
+- moovex-news-digest.timer: NEXT Mon 2026-12-07 07:04 CST
+- moovex-backup.timer: cada día 16:00
+- moovex-backup-v6.timer: cada día 00:00
+- moovex-scheduler.timer: cada 5 min
+
+DB moovex_memory:
+- 6 schemas: mem_orbie, mem_arieh, mem_sasha, mem_neoh, mem_moovnet, mem_shared
+- mem_sasha: 6 filas (3 digest, 1 economia, 2 explicito)
+- mem_arieh: 2 filas (analisis NVDA)
+- Resto: vacíos
+
+## 3. MEMORIA SEMÁNTICA
+Sasha (sasha/memoria/):
+- remember(): explicito ("recuerda que X") + auto (keyword "recuerda" sin "?")
+- recall(): threshold 0.3, limit 5, inyecta en sys_prompt
+- digest: guarda automáticamente (timer + wrapper run_digest.sh)
+
+Arieh (arieh/memoria/):
+- remember(): después de cada análisis exitoso (guarda veredicto + reporte)
+- recall(): threshold 0.3, limit 3, inyecta en prompt antes de OpenRouter
+- Requiere pgvector + psycopg2-binary en su venv
+
+Modelo embedding: openai/text-embedding-3-small (1536d) vía OpenRouter.
+
+## 4. ARCHIVOS NUEVOS
+- 02-AGENTES/sasha/memoria/ (3 archivos)
+- 02-AGENTES/arieh/memoria/ (3 archivos)
+- 02-AGENTES/sasha/scripts/run_digest.sh (wrapper con sudo)
+- /etc/systemd/system/moovex-sasha.service.d/memory.conf
+- /etc/systemd/system/moovex-arieh.service.d/memory.conf
+- /etc/systemd/system/moovex-news-digest.service.d/memory.conf
+- /tmp/moovex_memory_final_*.sql (3 backups)
+- /tmp/backups-moovex-2026-12-04/ (16 backups movidos)
+
+## 5. SERVICIOS INACTIVOS CON CÓDIGO REAL (NO borrar)
+| Servicio | Ubicación | Tamaño | Función | Referencias |
+|---|---|---|---|---|
+| Fenix | /home/opc/moovex-fenix/ | 66 MB | O.R.B.I.S. v2 (FastAPI + Jinja2, puerto 8083) | Orbie/Neoh powers.py esperan :8083 |
+| Router | /home/opc/moovex-start-router.sh | 240 B | Model Router (premium_router) | orbie/poderes/powers_legacy.py:206 |
+| Harness | /home/opc/moovex-start-harness.sh | 88 B | DeepSeek Web UI (DEEPSEEK_BASE_URL=http://127.0.0.1:8000) | — |
+
+Decisión: NO borrar. Evaluar activar o mover a basurero/ en próxima sesión.
+
+## 6. LECCIONES (11 reglas)
+1. Paste corruption: nunca pegar Python en bash. Scripts .py con heredoc 'PYEOF' + python script.py.
+2. systemd %: en Environment=, %2F -> %%2F. Verificar con systemctl show.
+3. Drop-ins: heredoc 'SYSEOF' (comillas simples), verificar con wc -l + cat.
+4. Env vars en scripts manuales: inline o wrapper con sudo.
+5. Scope Python: assign antes del primer if.
+6. Threshold pgvector: 0.3 razonable, 0.5 alto.
+7. Backups + py_compile en temp + restore.
+8. chmod como opc falla si el archivo es de sudo.
+9. systemctl show es la fuente de verdad.
+10. print(flush=True) + journalctl para debug.
+11. pgvector + psycopg2-binary en el venv de CADA agente.
+
+## 7. PENDIENTES
+| Pendiente | Prioridad | Tiempo |
+|---|---|---|
+| Regenerar HANDOFF v6 (este archivo, si se perdió) | Alta | 2 min |
+| Limpiar /tmp/backups-moovex-2026-12-04/ en 7 días | Baja | 1 min |
+| Evaluar activar Fenix/Router/Harness o mover a basurero/ | Baja | 10 min |
+| Migrar Orbie/Neoh a mem_orbie/mem_neoh (opcional) | Baja | 40 min |
+| Rotación de credenciales | NO se hará (decisión del usuario) | — |
+
+## 8. PRÓXIMOS DISPAROS
+- Vie 2026-12-04 16:00: backup diario
+- Sáb 2026-12-05 00:00: backup v6
+- Lun 2026-12-07 07:04: digest L/X/J/V -> guarda en mem_sasha.memories
+
+## 9. COMANDOS ÚTILES
+Estado servicios:
+systemctl is-active moovex-sasha moovex-arieh moovex-orbie moovex-neoh moovx-moovnet moovex-anonymizer-proxy
+
+Ver memoria Sasha:
+sudo -u postgres psql -d moovex_memory -c "SELECT id, LEFT(content,60), metadata->>'tipo' FROM mem_sasha.memories ORDER BY id DESC LIMIT 10;"
+
+Ver memoria Arieh:
+sudo -u postgres psql -d moovex_memory -c "SELECT id, LEFT(content,60), metadata->>'tipo', metadata->>'asset' FROM mem_arieh.memories ORDER BY id DESC LIMIT 10;"
+
+Probar Sasha:
+curl -s -X POST http://localhost:5103/task -H "Content-Type: application/json" -d '{"id":"t","ts":"2026-12-04T17:00:00-06:00","from":"orbie","to":"sasha","type":"task.request","payload":{"skill":"general_assistant","prompt":"¿Qué recuerdas del dólar?"}}'
+
+Probar Arieh:
+curl -s -X POST http://localhost:5102/task -H "Content-Type: application/json" -d '{"id":"t","ts":"2026-12-04T17:00:00-06:00","from":"orbie","to":"arieh","type":"task.request","payload":{"skill":"analista_llm","params":{"asset":"NVDA","timeframe":"1d","capital":50000}}}'
+
+Backup DB:
+sudo -u postgres pg_dump moovex_memory > /tmp/moovex_memory_$(date +%Y%m%d_%H%M).sql
+
+## 10. CIERRE
+Sistema operativo. Sasha + Arieh con memoria semántica completa. Fenix/Router/Harness inactivos con código real (NO borrar). Nada bloqueante.
+
+FIN DEL HANDOFF v6.
+Sesión: 2026-12-04. Última actualización: 16:00 CST.

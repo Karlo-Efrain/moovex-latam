@@ -125,18 +125,36 @@ def ask(prompt, system="Eres un asistente experto. Responde en JSON valido.",
     else:
         return {"ok": False, "error": "proveedor desconocido: " + str(provider)}
 
+
+
+def _clean_json(raw):
+    """Limpia el raw antes de json.loads: strip, corta en el ultimo } o ]."""
+    if not isinstance(raw, str):
+        return raw
+    s = raw.strip()
+    # Quitar markdown fences si las hay
+    if s.startswith("```"):
+        lines = s.splitlines()
+        if lines and lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        s = "\n".join(lines).strip()
+    # Cortar en el ultimo } o ] (elimina basura despues del JSON)
+    last_curly = s.rfind("}")
+    last_bracket = s.rfind("]")
+    last = max(last_curly, last_bracket)
+    if last != -1:
+        s = s[:last+1]
+    return s
+
 def ask_json(prompt, system="Responde SOLO con JSON valido, sin markdown.",
              max_tokens=2000, timeout=60, provider="deepseek", model=None):
     result = ask(prompt, system=system, max_tokens=max_tokens, timeout=timeout, provider=provider, model=model)
     if not result["ok"]:
         return result
-    text = result["text"].strip()
-    if text.startswith("```"):
-        text = text.split("```")[1]
-        if text.startswith("json"):
-            text = text[4:]
-        text = text.strip()
+    cleaned = _clean_json(result["text"])
     try:
-        return {"ok": True, "data": json.loads(text), "model": result["model"]}
+        return {"ok": True, "data": json.loads(cleaned), "model": result["model"]}
     except json.JSONDecodeError as e:
         return {"ok": False, "error": "JSON invalido: " + str(e), "raw": result["text"]}

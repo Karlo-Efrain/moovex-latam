@@ -1,0 +1,108 @@
+# MOOVEX LATAM v3 — Tabla de rutas skill -> agente
+# Fase 3 (2026-11-27): alineado con los poderes reales de cada cerebro.
+# El bus enruta por 'skill', no por 'to'. Una skill = un agente.
+# Rutas sync: poderes reales en orbie (:5101).
+# Rutas async: van por orchestrator (lógica propia).
+routes:
+  memoria:
+    type: sync
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    timeout_s: 30
+  buscar:
+    type: sync
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    timeout_s: 30
+  leer_archivo:
+    type: sync
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    timeout_s: 30
+  crear_archivo:
+    type: sync
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    timeout_s: 30
+  traducir_texto:
+    type: sync
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    timeout_s: 30
+  analizar_codigo:
+    type: sync
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    timeout_s: 30
+  salud_cerebros:
+    type: sync
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    timeout_s: 30
+  diagnostico_servicio:
+    type: sync
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    timeout_s: 30
+  inspeccionar:
+    type: sync
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    timeout_s: 30
+  backup:
+    type: sync
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    timeout_s: 30
+  notificar:
+    type: sync
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    timeout_s: 30
+  sdd_pipeline:
+    type: sync
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    timeout_s: 30
+  verify_book:
+    type: async
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    chunk_size_pages: 50
+    max_parallel_chunks: 4
+    timeout_s: 3600
+    subtasks:
+    - extract_text
+    - chunk
+    - analyze_chunks
+    - consolidate
+    - quality_gate
+    - report
+  analyze_dataset:
+    type: async
+    agent: neoh
+    port: 5104
+    model: gemini-3.5-flash-lite
+    chunk_size_rows: 10000
+    max_parallel_chunks: 4
+    timeout_s: 3600
+
+  os:
+    type: sync
+    agent: orbie
+    port: 5101
+    model: deepseek-flash
+    timeout_s: 30
