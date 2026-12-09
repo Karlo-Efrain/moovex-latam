@@ -3,7 +3,13 @@ import json, os, psycopg2
 from http.server import BaseHTTPRequestHandler
 
 def get_db():
-    return psycopg2.connect(host=os.environ.get("PGHOST","127.0.0.1"), port=os.environ.get("PGPORT","5432"), dbname=os.environ.get("PGDATABASE","moovex"), user=os.environ.get("PGUSER","moovex"), password=os.environ.get("PG_PASSWORD", os.environ.get("PGPASSWORD", "")))
+    return psycopg2.connect(
+        host=os.environ.get("PG_HOST", os.environ.get("PGHOST", "127.0.0.1")),
+        port=os.environ.get("PG_PORT", os.environ.get("PGPORT", "5432")),
+        dbname=os.environ.get("PG_DATABASE", os.environ.get("PGDATABASE", "moovex")),
+        user=os.environ.get("PG_USER", os.environ.get("PGUSER", "moovex")),
+        password=os.environ.get("PG_PASSWORD", os.environ.get("PGPASSWORD", "")),
+    )
 
 def crear_cliente(tenant_id, data):
     try:
