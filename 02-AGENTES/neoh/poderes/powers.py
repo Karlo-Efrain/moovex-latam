@@ -1,4 +1,4 @@
-from taxonomia_activos import clasificar_determinista, CATEGORIAS, COLISIONES_CONOCIDAS
+from .taxonomia_activos import clasificar_determinista, CATEGORIAS, COLISIONES_CONOCIDAS
 """Poderes de N.E.O.H. — MOOVEX LATAM v3."""
 
 import json
