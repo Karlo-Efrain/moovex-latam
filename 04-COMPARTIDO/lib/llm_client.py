@@ -6,6 +6,7 @@ import os
 import sys
 sys.path.insert(0, "/home/opc/moovex-latam-v3/04-COMPARTIDO/lib")
 import httputil
+import metrics_llm
 
 PROVIDERS = {
     "deepseek": {
@@ -163,6 +164,20 @@ def ask(prompt, system="Eres un asistente experto. Responde en JSON valido.",
         ok=result.get("ok", False),
         error=result.get("error"),
     )
+    try:
+        _tokens = (result.get("usage") or {}) if isinstance(result, dict) else {}
+        metrics_llm.record_llm_call(
+            agente=agente,
+            provider=provider,
+            poder=poder,
+            ok=bool(result.get("ok")),
+            latencia_ms=latencia_ms,
+            error_code=(result.get("error") or "")[:40] if not result.get("ok") else None,
+            tokens_prompt=int(_tokens.get("prompt_tokens") or _tokens.get("promptTokenCount") or 0),
+            tokens_completion=int(_tokens.get("completion_tokens") or _tokens.get("candidatesTokenCount") or 0),
+        )
+    except Exception:
+        pass
     return result
 
 

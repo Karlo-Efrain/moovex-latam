@@ -10,6 +10,7 @@ from pathlib import Path
 import yaml
 
 BASE = Path(__file__).resolve().parent
+sys.path.insert(0, "/home/opc/moovex-latam-v3/04-COMPARTIDO/lib")
 sys.path.insert(0, str(BASE))
 sys.path.insert(0, str(BASE / "poderes"))  # para import powers
 
@@ -66,6 +67,15 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, {"status": "ok", "agent": AGENT["name"], "version": AGENT.get("version"), "skills": skills, "poderes": AGENT.get("poderes", [])})
         if self.path == "/config":
             return self._send(200, CONFIG)
+        if self.path == "/metrics":
+            import metrics_llm
+            body, ct = metrics_llm.get_metrics_text()
+            self.send_response(200)
+            self.send_header("Content-Type", ct)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         return self._send(404, {"error": "not found"})
 
     def do_POST(self):

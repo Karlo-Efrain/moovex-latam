@@ -50,13 +50,6 @@ SKILLS = {
 }
 
 
-
-
-
-
-
-
-
 class Handler(BaseHTTPRequestHandler):
     server_version = f"ARIEH/{VERSION}"
 
@@ -85,6 +78,14 @@ class Handler(BaseHTTPRequestHandler):
             })
         elif self.path == "/config":
             self._send(200, CONFIG)
+        elif self.path == "/metrics":
+            import metrics_llm
+            body, ct = metrics_llm.get_metrics_text()
+            self.send_response(200)
+            self.send_header("Content-Type", ct)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
         else:
             self._send(404, {"error": "not_found"})
 
