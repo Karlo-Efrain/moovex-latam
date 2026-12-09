@@ -18,8 +18,8 @@ sys.path.insert(0, f"{ROOT}/01-MOOVNET/bus")
 import envelope
 import logutil
 import yamlutil
+import jobqueue as q
 import psycopg2
-import queue_manager as q
 
 LOG = logutil.get_logger("moovnet")
 AUDIT = logutil.get_logger("audit")
