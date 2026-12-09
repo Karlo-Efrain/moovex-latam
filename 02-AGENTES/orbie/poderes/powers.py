@@ -10,6 +10,7 @@ sys.path.insert(0, "/home/opc/moovex-latam-v3/04-COMPARTIDO/lib")
 import httputil
 import logutil
 import llm_client
+from poderes.poder_endpoint import poder_endpoint
 
 PODERES_ASIGNADOS = [
     "poder_salud_cerebros", "poder_trazabilidad", "poder_memoria",

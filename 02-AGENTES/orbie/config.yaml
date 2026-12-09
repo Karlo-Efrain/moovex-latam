@@ -50,7 +50,7 @@ agent:
     - poder_mantenimiento_evolucion_web
     - poder_despliegue_devops_web
     - poder_sdd_pipeline
-
+    - poder_endpoint
     - poder_analisis_requerimientos_web
 
 models:
