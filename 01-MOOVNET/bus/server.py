@@ -13,6 +13,8 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = "/home/opc/moovex-latam-v3"
+sys.path.insert(0, f"{ROOT}/01-MOOVNET/queue")
+sys.path.insert(0, f"{ROOT}/01-MOOVNET/router")
 sys.path.insert(0, f"{ROOT}/04-COMPARTIDO/lib")
 sys.path.insert(0, f"{ROOT}/01-MOOVNET/bus")
 import envelope
