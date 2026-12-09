@@ -1,5 +1,7 @@
+from pathlib import Path
 """Cliente LLM — soporta DeepSeek, Ollama (Qwen), Gemini y Groq."""
 import json
+import time
 import os
 import sys
 sys.path.insert(0, "/home/opc/moovex-latam-v3/04-COMPARTIDO/lib")
@@ -27,6 +29,30 @@ PROVIDERS = {
         "default_model": "qwen2.5:3b",
     },
 }
+
+
+_LLM_LOG = Path("/home/opc/moovex-latam-v3/06-LOGS/llm_calls.jsonl")
+
+
+def _log_llm_call(agente, provider, model, poder, latencia_ms, ok, error=None):
+    """Registra una llamada LLM en el log estructurado. Nunca lanza excepcion."""
+    try:
+        _LLM_LOG.parent.mkdir(parents=True, exist_ok=True)
+        record = {
+            "ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+            "agente": agente or "desconocido",
+            "provider": provider or "desconocido",
+            "model": model or "desconocido",
+            "poder": poder or "desconocido",
+            "latencia_ms": latencia_ms,
+            "ok": ok,
+            "error": error,
+        }
+        with open(_LLM_LOG, "a", encoding="utf-8") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
 
 def _call_deepseek(prompt, system, max_tokens, timeout, model):
     cfg = PROVIDERS["deepseek"]
@@ -113,17 +139,31 @@ def _call_ollama(prompt, system, max_tokens, timeout, model):
         return {"ok": False, "error": "respuesta inesperada: " + str(e), "raw": resp}
 
 def ask(prompt, system="Eres un asistente experto. Responde en JSON valido.",
-        max_tokens=2000, timeout=60, provider="deepseek", model=None):
+        max_tokens=2000, timeout=60, provider="deepseek", model=None,
+        poder=None, agente=None):
+    """Llama al provider, mide latencia y registra en llm_calls.jsonl."""
+    t0 = time.time()
     if provider == "deepseek":
-        return _call_deepseek(prompt, system, max_tokens, timeout, model)
+        result = _call_deepseek(prompt, system, max_tokens, timeout, model)
     elif provider == "groq":
-        return _call_groq(prompt, system, max_tokens, timeout, model)
+        result = _call_groq(prompt, system, max_tokens, timeout, model)
     elif provider == "gemini":
-        return _call_gemini(prompt, system, max_tokens, timeout, model)
+        result = _call_gemini(prompt, system, max_tokens, timeout, model)
     elif provider == "qwen":
-        return _call_ollama(prompt, system, max_tokens, timeout, model)
+        result = _call_ollama(prompt, system, max_tokens, timeout, model)
     else:
-        return {"ok": False, "error": "proveedor desconocido: " + str(provider)}
+        result = {"ok": False, "error": "proveedor desconocido: " + str(provider)}
+    latencia_ms = round((time.time() - t0) * 1000, 2)
+    _log_llm_call(
+        agente=agente,
+        provider=provider,
+        model=result.get("model") or model,
+        poder=poder,
+        latencia_ms=latencia_ms,
+        ok=result.get("ok", False),
+        error=result.get("error"),
+    )
+    return result
 
 
 
@@ -149,8 +189,10 @@ def _clean_json(raw):
     return s
 
 def ask_json(prompt, system="Responde SOLO con JSON valido, sin markdown.",
-             max_tokens=2000, timeout=60, provider="deepseek", model=None):
-    result = ask(prompt, system=system, max_tokens=max_tokens, timeout=timeout, provider=provider, model=model)
+             max_tokens=2000, timeout=60, provider="deepseek", model=None,
+             poder=None, agente=None):
+    result = ask(prompt, system=system, max_tokens=max_tokens, timeout=timeout,
+                 provider=provider, model=model, poder=poder, agente=agente)
     if not result["ok"]:
         return result
     cleaned = _clean_json(result["text"])
