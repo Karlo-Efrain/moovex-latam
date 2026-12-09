@@ -1,35 +1,25 @@
-"""MOOVNET Bus — servidor HTTP (:5100) con endpoints async.
-
-Fase 1.5:
-  - POST /upload         -> recibe archivo, guarda en 09-DATA/uploads, inserta en PostgreSQL
-  - POST /task           -> async (encola) o sync (llama agente)
-  - GET  /task/<job_id>  -> estado del job
-  - GET  /audit          -> eventos del audit log
-  - GET  /health, /metrics
-"""
+#!/usr/bin/env python3.11
+"""MOOVNET Bus — servidor HTTP del bus de mensajes (:5100)."""
+import cgi
+import hashlib
+import io
 import json
 import os
 import sys
-sys.path.insert(0, "/home/opc/moovex-latam-v3/01-MOOVNET")
-sys.path.insert(0, "/home/opc/moovex-latam-v3/01-MOOVNET/bus")
 import time
 import uuid
-import hashlib
-import cgi
-import io
+import urllib.error
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = "/home/opc/moovex-latam-v3"
 sys.path.insert(0, f"{ROOT}/04-COMPARTIDO/lib")
-sys.path.insert(0, f"{ROOT}/01-MOOVNET/queue")
-sys.path.insert(0, f"{ROOT}/01-MOOVNET/router")
+sys.path.insert(0, f"{ROOT}/01-MOOVNET/bus")
 import envelope
 import logutil
 import yamlutil
-import jobqueue as q
 import psycopg2
-import urllib.request
-import urllib.error
+import queue_manager as q
 
 LOG = logutil.get_logger("moovnet")
 AUDIT = logutil.get_logger("audit")
@@ -68,9 +58,34 @@ PG = {
 
 UPLOAD_DIR = f"{ROOT}/09-DATA/uploads"
 
+# FIX OWASP A04: limite de tamano de upload
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
+
+# FIX OWASP A05: lista blanca de MIME types
+ALLOWED_MIME = {
+    "image/png", "image/jpeg", "image/gif", "image/webp",
+    "application/pdf",
+    "text/plain", "text/csv",
+    "application/json",
+    "application/zip",
+}
+
 
 def pg_conn():
     return psycopg2.connect(**PG)
+
+
+def _check_bus_token(handler):
+    """FIX OWASP A01: valida X-Bus-Token si BUS_TOKEN esta configurado.
+    Devuelve True si el request esta autorizado, False si no (y ya respondio 403)."""
+    _bt = os.environ.get("BUS_TOKEN", "").strip()
+    if not _bt:
+        return True
+    _ct = handler.headers.get("X-Bus-Token", "").strip()
+    if _ct != _bt:
+        handler._send(403, {"ok": False, "error": "X-Bus-Token invalido o ausente"})
+        return False
+    return True
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -87,6 +102,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
+        # FIX OWASP A05: security headers
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
         self.end_headers()
         self.wfile.write(body)
 
@@ -95,6 +114,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = self.path.split("?")[0]
         if path == "/api/clientes":
+            if not _check_bus_token(self):
+                return
             self._handle_clientes_get()
             return
         if path == "/ui" or path == "/":
@@ -123,6 +144,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, job)
 
         elif path == "/audit":
+            if not _check_bus_token(self):
+                return
             from urllib.parse import parse_qs, urlparse
             params = parse_qs(urlparse(self.path).query)
             job_id = params.get("job_id", [None])[0]
@@ -139,8 +162,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         path = self.path.split("?")[0]
         if path == "/api/clientes":
+            if not _check_bus_token(self):
+                return
             self._handle_clientes_post()
         elif path == "/upload":
+            if not _check_bus_token(self):
+                return
             self._handle_upload()
         elif path == "/task":
             self._handle_task()
@@ -153,6 +180,10 @@ class Handler(BaseHTTPRequestHandler):
             self._send(400, {"error": "E_BAD_REQUEST", "detail": "se espera multipart/form-data"})
             return
         length = int(self.headers.get("Content-Length", "0"))
+        # FIX OWASP A04: limite de tamano de upload
+        if length > MAX_UPLOAD_BYTES:
+            self._send(413, {"error": "E_PAYLOAD_TOO_LARGE", "detail": f"max {MAX_UPLOAD_BYTES} bytes"})
+            return
         body = self.rfile.read(length)
         fs = cgi.FieldStorage(
             fp=io.BytesIO(body),
@@ -165,6 +196,15 @@ class Handler(BaseHTTPRequestHandler):
         item = fs["file"]
         data = item.file.read()
         filename = item.filename or "upload.bin"
+        # FIX OWASP A01: path traversal (basename + rechazo de .. y /)
+        filename = os.path.basename(filename)
+        if not filename or filename in (".", "..") or "/" in filename or "\\" in filename:
+            self._send(400, {"error": "E_BAD_REQUEST", "detail": "filename invalido"})
+            return
+        # FIX OWASP A05: validacion de MIME type (lista blanca)
+        if item.type and item.type not in ALLOWED_MIME:
+            self._send(415, {"error": "E_UNSUPPORTED_MEDIA_TYPE", "detail": f"mime no permitido: {item.type}"})
+            return
         file_id = str(uuid.uuid4())
         sha256 = hashlib.sha256(data).hexdigest()
 
