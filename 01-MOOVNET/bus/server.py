@@ -13,6 +13,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = "/home/opc/moovex-latam-v3"
+sys.path.insert(0, f"{ROOT}/01-MOOVNET")
 sys.path.insert(0, f"{ROOT}/01-MOOVNET/queue")
 sys.path.insert(0, f"{ROOT}/01-MOOVNET/router")
 sys.path.insert(0, f"{ROOT}/04-COMPARTIDO/lib")
@@ -21,6 +22,7 @@ import envelope
 import logutil
 import yamlutil
 import jobqueue as q
+import business_api
 import psycopg2
 
 LOG = logutil.get_logger("moovnet")
@@ -197,10 +199,13 @@ class Handler(BaseHTTPRequestHandler):
             return
         item = fs["file"]
         data = item.file.read()
-        filename = item.filename or "upload.bin"
-        # FIX OWASP A01: path traversal (basename + rechazo de .. y /)
-        filename = os.path.basename(filename)
-        if not filename or filename in (".", "..") or "/" in filename or "\\" in filename:
+        raw_filename = item.filename or "upload.bin"
+        # FIX OWASP A01: path traversal (rechaza .. y / en el original, luego sanitiza)
+        if ".." in raw_filename or "/" in raw_filename or "\\" in raw_filename:
+            self._send(400, {"error": "E_BAD_REQUEST", "detail": "filename invalido"})
+            return
+        filename = os.path.basename(raw_filename)
+        if not filename or filename in (".", ".."):
             self._send(400, {"error": "E_BAD_REQUEST", "detail": "filename invalido"})
             return
         # FIX OWASP A05: validacion de MIME type (lista blanca)
@@ -241,8 +246,7 @@ class Handler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", "0"))
             body = json.loads(self.rfile.read(length).decode("utf-8"))
             tenant_id = "00000000-0000-0000-0000-000000000001"
-            from business_api import crear_cliente
-            res = crear_cliente(tenant_id, body)
+            res = business_api.crear_cliente(tenant_id, body)
             if res.get("status") == "ok":
                 self._send(201, res)
             else:
@@ -253,8 +257,7 @@ class Handler(BaseHTTPRequestHandler):
     def _handle_clientes_get(self):
         try:
             tenant_id = "00000000-0000-0000-0000-000000000001"
-            from business_api import listar_clientes
-            res = listar_clientes(tenant_id)
+            res = business_api.listar_clientes(tenant_id)
             self._send(200, res)
         except Exception as e:
             self._send(500, {"status": "error", "detail": str(e)})
