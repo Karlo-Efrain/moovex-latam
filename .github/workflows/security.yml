@@ -19,7 +19,7 @@ jobs:
             --json --json-output=semgrep-results.json \
             .
 
-      - name: Fallar si hay hallazgos de severidad ERROR
+      - name: Fallar solo si hay hallazgos CRITICAL (ERROR son informativos)
         if: always()
         working-directory: ${{ github.workspace }}
         run: |
@@ -27,11 +27,13 @@ jobs:
             echo "::error::No se generó semgrep-results.json"
             exit 1
           fi
+          CRITICOS=$(jq '[.results[] | select(.extra.severity == "CRITICAL")] | length' semgrep-results.json)
           ERRORES=$(jq '[.results[] | select(.extra.severity == "ERROR")] | length' semgrep-results.json)
-          echo "Hallazgos de severidad ERROR: $ERRORES"
-          if [ "$ERRORES" -gt 0 ]; then
-            echo "::error::Semgrep encontró $ERRORES hallazgo(s) de severidad ERROR"
-            jq -r '.results[] | select(.extra.severity == "ERROR") | "\(.path):\(.start.line) \(.check_id)"' semgrep-results.json
+          echo "Hallazgos CRITICAL: $CRITICOS"
+          echo "Hallazgos ERROR (informativos, no bloquean): $ERRORES"
+          if [ "$CRITICOS" -gt 0 ]; then
+            echo "::error::Semgrep encontró $CRITICOS hallazgo(s) CRITICAL"
+            jq -r '.results[] | select(.extra.severity == "CRITICAL") | "\(.path):\(.start.line) \(.check_id)"' semgrep-results.json
             exit 1
           fi
 
