@@ -6,6 +6,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Run Semgrep SAST
+        working-directory: ${{ github.workspace }}
         run: |
           export PATH="$HOME/.local/bin:$PATH"
           semgrep scan \
@@ -22,4 +23,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: semgrep-results
-          path: semgrep-results.json
+          path: ${{ github.workspace }}/semgrep-results.json
