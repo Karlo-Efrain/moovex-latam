@@ -1,61 +1,43 @@
+# Secretos
+.env
+*.env
+!.env.example
+
 # Python
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
+*.pyc
+*.pyo
 venv/
 .venv/
-env/
-ENV/
-.pytest_cache/
-.coverage
-htmlcov/
 *.egg-info/
+.pytest_cache/
 
-# Secrets
-*.env
-*.key
-*.age
-*.pem
-*.secret
-14-SEGURIDAD/claves/
-14-SEGURIDAD/certs/
-
-# Databases
-*.db
-*.db-journal
-*.sqlite
-*.sqlite3
-09-DATA/
-
-# Backups
-07-BACKUPS/
-backups_hourly/
-*.bak
-*.bak.*
-*.save.*
-*.corrupto-*
-99-ARCHIVO/
+# Node
+node_modules/
+npm-debug.log*
 
 # Logs
 *.log
-logs/
-06-LOGS/
+
+# Backups
+*.bak
+*.bak-*
+*.tar.gz
 
 # IDE
 .vscode/
 .idea/
-*.swp
-*.swo
 
 # OS
 .DS_Store
 Thumbs.db
 
-# Node
-node_modules/
+# Backups (no van a Git)
+07-BACKUPS/
+09-DATA/
+06-LOGS/
 
-# Temporal
-/tmp/
-*.tmp
+# Backups y datos (no van a Git)
+07-BACKUPS/
+09-DATA/
+06-LOGS/

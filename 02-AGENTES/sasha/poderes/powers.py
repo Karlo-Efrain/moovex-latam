@@ -1,4 +1,4 @@
-from .taxonomia_activos import clasificar_determinista, CATEGORIAS, COLISIONES_CONOCIDAS
+from taxonomia_activos import clasificar_determinista, CATEGORIAS, COLISIONES_CONOCIDAS
 """Poderes de S.A.S.H.A. — MOOVEX LATAM v3."""
 
 import json
@@ -53,7 +53,7 @@ def poder_memoria(params: dict) -> dict:
             port=os.environ.get("PGPORT", "5432"),
             dbname=os.environ.get("PGDATABASE", "moovex"),
             user=os.environ.get("PGUSER", "moovex"),
-            password=os.environ.get("PGPASSWORD", ""),
+            password=os.environ.get("PG_PASSWORD", os.environ.get("PGPASSWORD", "")),
         )
         cur = conn.cursor()
         if accion == "guardar":
@@ -1241,3 +1241,113 @@ def poder_seo_optimizacion_web(params: dict) -> dict:
         return _error("poder_seo_optimizacion_web", "E_INTERNAL", str(e))
 
 
+
+# ============================================================================
+# PODER: analisis_materias_primas
+# ============================================================================
+
+COMMODITIES_DEFAULT = {
+    "oro": {"nombre": "Oro", "unidad": "USD/oz", "query": "precio oro hoy USD oz"},
+    "plata": {"nombre": "Plata", "unidad": "USD/oz", "query": "precio plata hoy USD oz"},
+    "petroleo": {"nombre": "Petróleo WTI", "unidad": "USD/barril", "query": "precio petroleo WTI hoy USD barril"},
+    "gas_natural": {"nombre": "Gas Natural", "unidad": "USD/MMBtu", "query": "precio gas natural hoy USD MMBtu"},
+    "cobre": {"nombre": "Cobre", "unidad": "USD/lb", "query": "precio cobre hoy USD libra"},
+    "trigo": {"nombre": "Trigo", "unidad": "USD/bushel", "query": "precio trigo hoy USD bushel"},
+}
+
+
+def poder_analisis_materias_primas(params: dict) -> dict:
+    """Analiza commodities usando búsqueda web."""
+    import json
+    import re
+    from datetime import datetime
+
+    commodities = params.get("commodities", list(COMMODITIES_DEFAULT.keys()))
+    if isinstance(commodities, str):
+        commodities = [c.strip().lower() for c in commodities.split(",")]
+    incluir_analisis = params.get("incluir_analisis", True)
+
+    commodities_validos = [c for c in commodities if c in COMMODITIES_DEFAULT]
+    if not commodities_validos:
+        return _error(
+            "poder_analisis_materias_primas",
+            "E_BAD_REQUEST",
+            f"commodities inválidos. Válidos: {list(COMMODITIES_DEFAULT.keys())}"
+        )
+
+    resultados = {}
+    for comm in commodities_validos:
+        info = COMMODITIES_DEFAULT[comm]
+        try:
+            busqueda = poder_buscar({"query": info["query"], "max_resultados": 3})
+
+            if busqueda.get("status") != "ok":
+                resultados[comm] = {
+                    "nombre": info["nombre"],
+                    "error": "búsqueda falló",
+                    "detalle": busqueda.get("error", "desconocido")
+                }
+                continue
+
+            texto = json.dumps(busqueda, ensure_ascii=False)
+            precios = re.findall(r'(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,2})?)', texto)
+
+            precio = None
+            for p in precios:
+                try:
+                    p_norm = p.replace(",", "")
+                    if "," in p and "." not in p:
+                        p_norm = p.replace(",", ".")
+                    val = float(p_norm)
+                    if 0.01 <= val <= 100000:
+                        precio = val
+                        break
+                except ValueError:
+                    continue
+
+            texto_lower = texto.lower()
+            if any(w in texto_lower for w in ["sube", "alza", "alcista", "aumenta", "gana"]):
+                tendencia = "alcista"
+            elif any(w in texto_lower for w in ["baja", "caída", "bajista", "disminuye", "pierde"]):
+                tendencia = "bajista"
+            else:
+                tendencia = "neutral"
+
+            factores = []
+            if incluir_analisis:
+                for factor in ["dólar", "tasas", "inflación", "oferta", "demanda",
+                               "inventarios", "geopolítica", "china", "opep", "fed"]:
+                    if factor in texto_lower:
+                        factores.append(factor)
+
+            resultados[comm] = {
+                "nombre": info["nombre"],
+                "precio": precio,
+                "unidad": info["unidad"],
+                "tendencia": tendencia,
+                "factores": factores[:5] if factores else ["sin datos suficientes"],
+                "perspectiva": "neutral" if tendencia == "neutral" else ("positiva" if tendencia == "alcista" else "negativa"),
+                "fuente": "búsqueda web"
+            }
+        except Exception as e:
+            resultados[comm] = {
+                "nombre": info["nombre"],
+                "error": "excepción",
+                "detalle": str(e)
+            }
+
+    resumen_partes = []
+    for comm, data in resultados.items():
+        if "error" in data:
+            resumen_partes.append(f"{data['nombre']}: error")
+        else:
+            precio_str = f"${data['precio']:.2f}" if data['precio'] else "s/d"
+            resumen_partes.append(f"{data['nombre']}: {precio_str} ({data['tendencia']})")
+    resumen = " | ".join(resumen_partes)
+
+    return _ok("poder_analisis_materias_primas", {
+        "fecha": datetime.now().strftime("%Y-%m-%d"),
+        "commodities": resultados,
+        "resumen": resumen,
+        "fuente": "búsqueda web + LLM"
+    })

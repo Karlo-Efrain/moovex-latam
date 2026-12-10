@@ -71,6 +71,7 @@ agent:
 
     - poder_ciberseguridad_web
     - poder_seo_optimizacion_web
+    - poder_analisis_materias_primas
 
 models:
   gemini:

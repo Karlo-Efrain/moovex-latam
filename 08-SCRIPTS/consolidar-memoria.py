@@ -3,7 +3,7 @@ import os, sys, psycopg2
 sys.path.insert(0, "/home/opc/moovex-latam-v3/04-COMPARTIDO/lib")
 import httputil
 
-PG = dict(host=os.environ.get("PGHOST","127.0.0.1"), port=os.environ.get("PGPORT","5432"), dbname=os.environ.get("PGDATABASE","moovex"), user=os.environ.get("PGUSER","moovex"), password=os.environ.get("PGPASSWORD",""))
+PG = dict(host=os.environ.get("PGHOST","127.0.0.1"), port=os.environ.get("PGPORT","5432"), dbname=os.environ.get("PGDATABASE","moovex"), user=os.environ.get("PGUSER","moovex"), password=os.environ.get("PG_PASSWORD", os.environ.get("PGPASSWORD","")))
 OLLAMA = "http://127.0.0.1:11434/api/generate"
 MODEL = "qwen2.5:3b"
 

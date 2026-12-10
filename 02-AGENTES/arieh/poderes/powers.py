@@ -1,4 +1,4 @@
-from .taxonomia_activos import clasificar_determinista, CATEGORIAS, COLISIONES_CONOCIDAS
+from taxonomia_activos import clasificar_determinista, CATEGORIAS, COLISIONES_CONOCIDAS
 """Poderes de A.R.I.E.H. — MOOVEX LATAM v3."""
 
 import json
@@ -54,7 +54,7 @@ def poder_memoria(params: dict) -> dict:
             port=os.environ.get("PGPORT", "5432"),
             dbname=os.environ.get("PGDATABASE", "moovex"),
             user=os.environ.get("PGUSER", "moovex"),
-            password=os.environ.get("PGPASSWORD", ""),
+            password=os.environ.get("PG_PASSWORD", os.environ.get("PGPASSWORD", "")),
         )
         cur = conn.cursor()
         if accion == "guardar":

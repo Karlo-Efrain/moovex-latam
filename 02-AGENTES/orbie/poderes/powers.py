@@ -111,7 +111,7 @@ def poder_trazabilidad(params: dict) -> dict:
     if faltantes:
         return _error("poder_trazabilidad", "E_BAD_REQUEST", "faltan campos: " + ", ".join(faltantes))
     try:
-        conn = psycopg2.connect(host=os.environ.get("PGHOST", "127.0.0.1"), port=os.environ.get("PGPORT", "5432"), dbname=os.environ.get("PGDATABASE", "moovex"), user=os.environ.get("PGUSER", "moovex"), password=os.environ.get("PGPASSWORD", ""))
+        conn = psycopg2.connect(host=os.environ.get("PGHOST", "127.0.0.1"), port=os.environ.get("PGPORT", "5432"), dbname=os.environ.get("PGDATABASE", "moovex"), user=os.environ.get("PGUSER", "moovex"), password=os.environ.get("PG_PASSWORD", os.environ.get("PGPASSWORD", "")))
         cur = conn.cursor()
         cur.execute("INSERT INTO requests (agente, skill, envelope_id, status, detalle, ts) VALUES (%s, %s, %s, %s, %s, NOW()) RETURNING id", (params["agente"], params["skill"], params["envelope_id"], params["status"], params.get("detalle", "")))
         row_id = cur.fetchone()[0]

@@ -5,7 +5,7 @@ import json
 import uuid
 from datetime import datetime, timezone
 
-VALID_ACTORS = {"moovnet", "orbie", "arieh", "sasha", "neoh", "nexus"}
+VALID_ACTORS = {"moovnet", "orbie", "arieh", "sasha", "neoh"}
 VALID_TYPES = {
     "task.request", "task.result", "task.error",
     "health.ping", "health.pong",

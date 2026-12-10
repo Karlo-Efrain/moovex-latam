@@ -15,9 +15,6 @@ policies:
       sasha:
         - neoh
       neoh: []
-      nexus:
-        - orbie
-
   E_TIMEOUT:
     retry: 1
     wait_s: 5

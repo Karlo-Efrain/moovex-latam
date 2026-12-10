@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>MOOVEX - Gestion de Clientes</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #1e1e2f; color: #fff; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: #2a2a40; padding: 20px; border-radius: 8px; }
+        input, button { padding: 10px; margin: 5px 0; width: 100%; border-radius: 4px; border: none; }
+        button { background: #3b82f6; color: white; cursor: pointer; font-weight: bold; }
+        button:hover { background: #2563eb; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #444; }
+        th { background: #333; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>MOOVEX LATAM - Clientes</h1>
+        <div style="display: flex; gap: 10px;">
+            <input type="text" id="nombre" placeholder="Nombre del cliente">
+            <input type="email" id="email" placeholder="Email">
+            <button onclick="crearCliente()">Crear Cliente</button>
+        </div>
+        <table id="tabla-clientes">
+            <thead><tr><th>Nombre</th><th>Email</th><th>Estado</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+    <script>
+        async function cargarClientes() {
+            const res = await fetch('/api/clientes', { headers: { 'X-Bus-Token': 'a6a22b7773888e5829c3423b69c79a8fd61479e9171e3a7367d4d45dac565612' } });
+            const data = await res.json();
+            const tbody = document.querySelector('#tabla-clientes tbody');
+            tbody.innerHTML = '';
+            if (data.clientes) {
+                data.clientes.forEach(function(c) {
+                    var fila = '<tr><td>' + c.nombre + '</td><td>' + (c.email || '-') + '</td><td>' + c.estado + '</td></tr>';
+                    tbody.innerHTML += fila;
+                });
+            }
+        }
+        async function crearCliente() {
+            const nombre = document.getElementById('nombre').value;
+            const email = document.getElementById('email').value;
+            await fetch('/api/clientes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Bus-Token': 'a6a22b7773888e5829c3423b69c79a8fd61479e9171e3a7367d4d45dac565612' },
+                body: JSON.stringify({ nombre: nombre, email: email })
+            });
+            cargarClientes();
+        }
+        cargarClientes();
+    </script>
+</body>
+</html>

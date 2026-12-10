@@ -19,7 +19,7 @@ AGENT = CONFIG["agent"]
 PORT = int(AGENT.get("port", 5104))
 BIND = AGENT.get("bind", "127.0.0.1")
 
-VALID_ACTORS = {"moovnet", "orbie", "arieh", "sasha", "neoh", "nexus"}
+VALID_ACTORS = {"moovnet", "orbie", "arieh", "sasha", "neoh"}
 REQUIRED_ENVELOPE = ("id", "from", "to", "ts", "type")
 
 

@@ -34,7 +34,7 @@ BIND = os.environ.get("BIND_HOST", "127.0.0.1")
 
 ROUTES = yamlutil.load(f"{ROOT}/05-CONFIG/routes.yaml").get("routes", {})
 # --- Validación de routes.yaml (Fase 2) ---
-_VALID_AGENTS = {"orbie", "arieh", "sasha", "neoh", "nexus"}
+_VALID_AGENTS = {"orbie", "arieh", "sasha", "neoh"}
 _VALID_PORTS = {5101, 5102, 5103, 5104, 5105}
 if not isinstance(ROUTES, dict) or not ROUTES:
     sys.exit("routes.yaml invalido: 'routes' vacio o no es dict")

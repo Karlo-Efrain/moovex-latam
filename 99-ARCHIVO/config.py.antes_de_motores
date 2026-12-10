@@ -1,0 +1,932 @@
+"""MOOVEX LATAM - Configuracion unica del proyecto (CAPA 0, esqueleto).
+
+Fuente unica de verdad de rutas, versiones y capas. Regla de hierro #8.
+
+Uso desde cualquier modulo dentro de src/:
+
+    import os
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from config import DB, MODEL_VERSION, PIPELINE_VERSION
+
+DEUDA TECNICA DECLARADA: 6 motores historicos de analytics/ y signals/ y 14
+scripts de scripts/ todavia repiten la ruta de la base en su cabecera. Estan
+listados en docs/ARQUITECTURA.md. No se migraron de golpe a proposito: la
+Regla de hierro #1 prohibe refactors masivos sin auditoria previa.
+"""
+import os
+from datetime import datetime, timezone
+
+# ---------------------------------------------------------------- rutas
+RAIZ = '/home/opc/moovex-latam'
+RUTA_SRC = RAIZ + '/src'
+RUTA_DATA = RAIZ + '/data'
+RUTA_DB = RUTA_DATA + '/moovex_db.sqlite'
+RUTA_MIGRACIONES = RAIZ + '/migrations'
+RUTA_DOCS = RAIZ + '/docs'
+RUTA_LOGS = RAIZ + '/logs'
+RUTA_SYSTEMD = RAIZ + '/systemd'
+RUTA_PLUGINS = RAIZ + '/plugins'
+RUTA_VENV_PYTHON = RAIZ + '/venv/bin/python'
+RUTA_ENV = RAIZ + '/.env'
+
+DB = RUTA_DB
+
+# ------------------------------------------------------------ versiones
+# AGENTS.md seccion 8: cada senal registra motor_version. Las senales ya
+# emitidas conservan la suya y nunca se reescriben.
+MODEL_VERSION = 'v1.0'
+PIPELINE_VERSION = 'p1.0'
+MOTOR_ANTICIPACION_VERSION = 'v2.0'   # decision DD-3, motor de flujo aun no construido
+
+# ---------------------------------------------------------------- capas
+# Esqueleto, cuerpo, cerebro y musculo, con sus rutas y sus tablas reales.
+CAPAS = {
+    '0_esqueleto': {
+        'descripcion': 'Contratos, configuracion, orquestador y DDL versionado',
+        'rutas': ['src/config.py', 'src/cli.py', 'migrations/', 'systemd/'],
+        'tablas': [],
+    },
+    '1_cuerpo_maestro': {
+        'descripcion': 'Dimensiones: activos, mercados, fuentes, capacidades',
+        'rutas': ['src/master/'],
+        'tablas': ['mst_assets', 'mst_markets', 'mst_sources', 'mst_asset_sources',
+                   'mst_capabilities', 'mst_asset_capabilities', 'mst_tables'],
+        'estado': 'tablas listas, codigo de la carpeta PENDIENTE',
+    },
+    '2_cuerpo_ingesta': {
+        'descripcion': 'Capa RAW: hechos crudos, append-only, con cuarentena',
+        'rutas': ['src/ingestion/'],
+        'tablas': ['raw_ohlcv', 'raw_prices', 'raw_market_caps',
+                   'raw_onchain_transfers', 'raw_ingestion_batches', 'raw_quarantine'],
+        'estado': '5 adaptadores en disco, 4 fuentes activas. Whale Alert desenlistada por regla de costo (DD-11)',
+    },
+    '3_cuerpo_calidad': {
+        'descripcion': 'Validacion de RAW antes de calcular',
+        'rutas': ['src/quality/validador.py'],
+        'tablas': ['qa_reglas', 'qa_validaciones', 'qa_exclusiones', 'qa_observacion'],
+        'estado': 'CONSTRUIDA: 9 reglas de validacion, resultados append-only',
+    },
+    '4_cerebro_calculo': {
+        'descripcion': 'CALC: indicadores, regimen, score, metricas',
+        'rutas': ['src/analytics/'],
+        'tablas': ['calc_technicals', 'calc_indicators', 'calc_market_regime',
+                   'calc_moovex_scores', 'calc_market_metrics', 'calc_runs'],
+        'estado': '4 motores operativos, falta order_flow_anticipation (DD-4)',
+    },
+    '5_cerebro_senales': {
+        'descripcion': 'SIGNAL: senales explicables y niveles EDGE',
+        'rutas': ['src/signals/'],
+        'tablas': ['sig_trading_signals', 'edge_signals'],
+        'estado': '2 motores operativos',
+    },
+    '6_musculo_ejecucion': {
+        'descripcion': 'Scheduler, Skills y salida',
+        'rutas': ['src/scheduler/', 'src/skills/', 'src/telegram/'],
+        'tablas': ['tareas_programadas'],
+        'estado': 'scheduler y 3 Skills operativos. Salida Telegram DIFERIDA por decision',
+    },
+    '7_musculo_trazabilidad': {
+        'descripcion': 'Audit Log append-only',
+        'rutas': ['src/audit/'],
+        'tablas': ['audit_log'],
+        'estado': 'operativo',
+    },
+}
+
+# Tablas de HECHOS: inmutables, no admiten UPDATE ni DELETE.
+TABLAS_INMUTABLES = ['raw_ohlcv', 'raw_prices', 'raw_market_caps',
+                     'raw_onchain_transfers', 'qa_validaciones',
+                     'raw_macro_observations']
+
+# Tablas de BITACORA: sus banderas de estado si se actualizan, pero un
+# registro no deberia poder borrarse nunca.
+TABLAS_SIN_BORRADO = ['raw_ingestion_batches', 'raw_quarantine',
+                       'qa_exclusiones', 'qa_observacion']
+
+# Fuentes RAW registradas. Coinbase es la unica que no necesita clave.
+FUENTES_RAW = ['src_binance', 'src_coingecko', 'src_yahoo',
+               'src_coinbase', 'src_whale_alert']
+FUENTES_SIN_CLAVE = ['src_binance', 'src_coingecko', 'src_yahoo', 'src_coinbase']
+
+
+# ---------------------------------------------------------------------------
+# MODULO M1 MACRO - catalogo de series de FRED
+# ---------------------------------------------------------------------------
+# Las 10 series que define el diseno original del proyecto (FORGE NEXUS
+# PROTOCOL, hoja MODULE DATA REQUIREMENTS), con 10 anios de historia minima.
+#
+# FRED es la unica fuente macro con permiso comercial VERIFICADO y es gratuita.
+# Se lee SIN CLAVE por el endpoint CSV.
+#
+# OJO: FRED bloquea cualquier User-Agent que se identifique como navegador.
+# Este adaptador es el unico del proyecto que NO manda UA de navegador.
+#
+# El campo 'direccion' define hacia donde aporta la serie al puntaje M1:
+#   +1 = un valor mas alto es mejor para el apetito de riesgo
+#   -1 = un valor mas alto es peor
+#
+# ATENCION: estas direcciones son HIPOTESIS economicas, no resultados.
+# Se validan en la Fase 5 (calibracion de pesos). Y hay una discrepancia
+# conocida con el diseno original: su version beta daba a FEDFUNDS direccion
+# +1 (tasas altas = mejor puntaje), mientras que aca se usa -1 porque tasas
+# altas implican politica contractiva, que es adversa para activos de riesgo.
+# La calibracion con datos es la que va a decidir cual de las dos es correcta.
+# El campo 'transformacion' resuelve un problema metodologico encontrado el
+# 2026-09-29 al mirar la salida del primer calculo: las series que SOLO CRECEN
+# (indice de precios, PCE, PIB y M2) daban un valor normalizado de +1.000
+# siempre, porque su nivel esta permanentemente en el maximo historico. Una
+# serie que siempre da lo mismo no aporta informacion.
+# Para esas cuatro la normalizacion se aplica sobre la VARIACION ANUAL, no
+# sobre el nivel. Las series que ya oscilan (tasas, desempleo, spread, dolar,
+# condiciones financieras) se normalizan por nivel, que es lo correcto.
+SERIES_MACRO = {
+    'FEDFUNDS': {
+        'nombre': 'Federal Funds Rate', 'categoria': 'TASAS',
+        'frecuencia': 'mensual', 'unidad': '%', 'direccion': -1,
+        'requisito_diseno': 'Federal Funds Rate',
+    },
+    'DGS10': {
+        'nombre': 'Treasury 10 anios', 'categoria': 'TASAS',
+        'frecuencia': 'diaria', 'unidad': '%', 'direccion': -1,
+        'requisito_diseno': 'U.S. Treasury Yield Curve',
+    },
+    'CPIAUCSL': {
+        'nombre': 'Indice de precios al consumidor', 'categoria': 'INFLACION',
+        'frecuencia': 'mensual', 'unidad': 'indice', 'direccion': -1,
+        'transformacion': 'variacion_anual',
+        'requisito_diseno': 'U.S. CPI',
+    },
+    'UNRATE': {
+        'nombre': 'Tasa de desempleo', 'categoria': 'EMPLEO',
+        'frecuencia': 'mensual', 'unidad': '%', 'direccion': 1,
+        'requisito_diseno': 'U.S. Unemployment Rate',
+    },
+    'DTWEXBGS': {
+        'nombre': 'Indice del dolar amplio', 'categoria': 'DOLAR',
+        'frecuencia': 'diaria', 'unidad': 'indice', 'direccion': -1,
+        'requisito_diseno': 'U.S. Dollar Index',
+    },
+    'GDPC1': {
+        'nombre': 'PIB real', 'categoria': 'ACTIVIDAD',
+        'frecuencia': 'trimestral', 'unidad': 'miles de millones USD', 'direccion': 1,
+        'transformacion': 'variacion_anual',
+        'requisito_diseno': 'U.S. GDP Growth',
+    },
+    'PCEPI': {
+        'nombre': 'Indice de precios PCE', 'categoria': 'INFLACION',
+        'frecuencia': 'mensual', 'unidad': 'indice', 'direccion': -1,
+        'transformacion': 'variacion_anual',
+        'requisito_diseno': 'U.S. PCE Inflation',
+    },
+    'T10Y2Y': {
+        'nombre': 'Spread 10Y-2Y', 'categoria': 'CURVA',
+        'frecuencia': 'diaria', 'unidad': '%', 'direccion': 1,
+        'requisito_diseno': 'U.S. 10Y-2Y Treasury Spread',
+    },
+    'NFCI': {
+        'nombre': 'Indice de condiciones financieras', 'categoria': 'CONDICIONES',
+        'frecuencia': 'semanal', 'unidad': 'indice', 'direccion': -1,
+        'requisito_diseno': 'U.S. Financial Conditions Index',
+    },
+    'M2SL': {
+        'nombre': 'Oferta monetaria M2', 'categoria': 'LIQUIDEZ',
+        'frecuencia': 'mensual', 'unidad': 'miles de millones USD', 'direccion': 1,
+        'transformacion': 'variacion_anual',
+        'requisito_diseno': 'U.S. M2 Money Stock',
+    },
+}
+
+# ---------------------------------------------------------------------------
+# SERIES DE ENERGIA - precios de commodities desde FRED
+# ---------------------------------------------------------------------------
+# Los cuatro activos de energia que Karlo pidio integrar: barril de petroleo
+# (WTI), gas natural, gasolina y diesel. FRED, que es la unica fuente con
+# permiso comercial VERIFICADO, cubre tres de los cuatro:
+#
+#   WTI        DCOILWTICO   diaria   1986-01  -> el barril de petroleo
+#   Gas natura DHHNGSP      diaria   1997-01  -> el gas
+#   Gasolina   GASREGW      semanal  1990-08  -> minorista, NO es el futuro RBOB
+#   Diesel     (no existe serie limpia en FRED)  -> pendiente de decidir fuente
+#
+# OJO CON DOS COSAS, ambas declaradas, no escondidas:
+#   1. FRED da SOLO un precio diario de cierre (spot), no OHLC. Para el motor,
+#      eso alcanza para M7 (fuerza relativa) y para M1 (macro), pero NO para
+#      M3 (estructura), que pide ATR, Donchian y ADX, calculados sobre OHLC.
+#   2. La gasolina de FRED es el precio MINORISTA semanal, no el futuro RBOB
+#      que el nombre del activo sugiere. Son dos cosas distintas.
+SERIES_ENERGIA = {
+    'DCOILWTICO': {
+        'asset_id': 'asset_wti',
+        'nombre': 'WTI Crude Oil Spot',
+        'frecuencia': 'diaria',
+        'unidad': 'USD por barril',
+        'direccion': 1,
+    },
+    'DHHNGSP': {
+        'asset_id': 'asset_gas',
+        'nombre': 'Henry Hub Natural Gas Spot',
+        'frecuencia': 'diaria',
+        'unidad': 'USD por MMBtu',
+        'direccion': 1,
+    },
+    'DCOILBRENTEU': {
+        'asset_id': None,
+        'nombre': 'Brent Crude Spot',
+        'frecuencia': 'diaria',
+        'unidad': 'USD por barril',
+        'direccion': 1,
+    },
+    'GASREGW': {
+        'asset_id': 'asset_gasoline',
+        'nombre': 'Precio minorista de gasolina EEUU',
+        'frecuencia': 'semanal',
+        'unidad': 'USD por galon',
+        'direccion': 1,
+    },
+}
+
+
+# ---------------------------------------------------------------------------
+# LOS 13 MOTORES DE IA - el cerebro del super-agente
+# ---------------------------------------------------------------------------
+# Fuente unica de verdad. Cada motor declara:
+#   nombre     -> para mostrar
+#   categoria  -> que hace bien
+#   costo      -> gratis o pago (regla #15: solo gratis para el cerebro)
+#   claves     -> lista de nombres de variable ACEPTADOS. Asi un mismo motor
+#                 funciona con GROQ_API_KEY o con MOOVEX_GROQ_KEY. Esto
+#                 resuelve el desfase de nombres que dejaba motores en
+#                 'sin_clave' aun teniendo la clave.
+#   url        -> base del endpoint (todos OpenAI-compatibles)
+#   modelo     -> modelo por defecto del plan gratuito
+#
+# DeepSeek esta marcado 'pago' porque el plan de la API cobra por token.
+# El super-agente lo usa SOLO como ultimo recurso o en validacion critica,
+# no como proveedor principal. El objetivo es no depender de el.
+MOTORES_IA = {
+    'groq': {
+        'nombre': 'Groq', 'categoria': 'velocidad / chat simple', 'costo': 'gratis',
+        'claves': ['MOOVEX_GROQ_KEY', 'GROQ_API_KEY'],
+        'url': 'https://api.groq.com/openai/v1', 'modelo': 'qwen/qwen3.8-27b',
+    },
+    'deepseek': {
+        'nombre': 'DeepSeek', 'categoria': 'razonamiento / codigo', 'costo': 'pago',
+        'claves': ['MOOVEX_DEEPSEEK_KEY', 'DEEPSEEK_API_KEY'],
+        'url': 'https://api.deepseek.com/v1', 'modelo': 'deepseek-chat',
+    },
+    'qwen': {
+        'nombre': 'Qwen', 'categoria': 'multimodal', 'costo': 'gratis',
+        'claves': ['MOOVEX_QWEN_KEY', 'QWEN_API_KEY', 'DASHSCOPE_API_KEY'],
+        'url': 'https://dashscope.aliyuncs.com/compatible-mode/v1', 'modelo': 'qwen-plus',
+    },
+    'nvidia': {
+        'nombre': 'NVIDIA', 'categoria': 'analisis general', 'costo': 'gratis',
+        'claves': ['MOOVEX_NVIDIA_KEY', 'NVIDIA_API_KEY'],
+        'url': 'https://integrate.api.nvidia.com/v1', 'modelo': 'meta/llama-3.2-90b-vision-instruct',
+    },
+    'nvidia_super': {
+        'nombre': 'NVIDIA Super', 'categoria': 'analisis financiero', 'costo': 'gratis',
+        'claves': ['MOOVEX_NVIDIA_SUPER_KEY'],
+        'url': 'https://integrate.api.nvidia.com/v1', 'modelo': 'deepseek-ai/deepseek-v4.1-flash',
+    },
+    'openrouter': {
+        'nombre': 'OpenRouter', 'categoria': 'variedad', 'costo': 'gratis',
+        'claves': ['MOOVEX_OPENROUTER_KEY', 'OPENROUTER_API_KEY'],
+        'url': 'https://openrouter.ai/api/v1', 'modelo': 'qwen/qwen3.8-27b:free',
+    },
+    'github': {
+        'nombre': 'GitHub Models', 'categoria': 'codigo', 'costo': 'retirado',
+        'claves': ['MOOVEX_GITHUB_KEY', 'GITHUB_API_KEY', 'GITHUB_TOKEN'],
+        'url': 'https://models.github.ai/inference', 'modelo': 'gpt-4o-mini',
+    },
+    'gemini': {
+        'nombre': 'Gemini', 'categoria': 'multimodal / contexto largo', 'costo': 'gratis',
+        'claves': ['MOOVEX_GEMINI_KEY', 'GEMINI_API_KEY', 'GOOGLE_API_KEY'],
+        'url': 'https://generativelanguage.googleapis.com/v1beta/openai', 'modelo': 'gemini-3-flash-preview',
+    },
+    'cerebras': {
+        'nombre': 'Cerebras', 'categoria': 'velocidad extrema', 'costo': 'pago',
+        'claves': ['MOOVEX_CEREBRAS_KEY', 'CEREBRAS_API_KEY'],
+        'url': 'https://api.cerebras.ai/v1', 'modelo': 'llama3.3-70b',
+    },
+    'cloudflare': {
+        'nombre': 'Cloudflare', 'categoria': 'respaldo variado', 'costo': 'gratis',
+        'claves': ['MOOVEX_CLOUDFLARE_KEY', 'CLOUDFLARE_API_KEY'],
+        'url': 'https://api.cloudflare.com/client/v4/accounts/{cuenta}/ai/v1', 'modelo': '@cf/meta/llama-3.3-70b-instruct',
+    },
+    'ovh': {
+        'nombre': 'OVHcloud', 'categoria': 'validacion', 'costo': 'gratis',
+        'claves': ['MOOVEX_OVH_KEY', 'OVH_API_KEY'],
+        'url': 'https://endpoints.ai.cloud.ovh.net/openai/v1', 'modelo': 'Meta-Llama_3.3_70B_Instruct',
+    },
+    'huggingface': {
+        'nombre': 'HuggingFace', 'categoria': 'especializado', 'costo': 'gratis',
+        'claves': ['MOOVEX_HF_KEY', 'HF_TOKEN', 'HUGGINGFACE_TOKEN'],
+        'url': 'https://api-inference.huggingface.co/v1', 'modelo': 'meta-llama/Llama-3.3-70B-Instruct',
+    },
+    'sambanova': {
+        'nombre': 'SambaNova', 'categoria': 'razonamiento gratis', 'costo': 'gratis',
+        'claves': ['MOOVEX_SAMBANOVA_KEY', 'SAMBANOVA_API_KEY'],
+        'url': 'https://api.sambanova.ai/v1', 'modelo': 'Meta-Llama-3.3-70B-Instruct',
+    },
+    'ollama_local': {
+        'nombre': 'Ollama Local', 'categoria': 'caja fuerte / autohospedado', 'costo': 'gratis',
+        'claves': [],
+        'url': 'http://127.0.0.1:11434/v1', 'modelo': 'qwen2.5:3b',
+    },
+    'mistral': {
+        'nombre': 'Mistral', 'categoria': 'general / europeo', 'costo': 'gratis',
+        'claves': ['MOOVEX_MISTRAL_KEY', 'MISTRAL_API_KEY'],
+        'url': 'https://api.mistral.ai/v1', 'modelo': 'mistral-small-latest',
+    },
+    'llm7': {
+        'nombre': 'LLM7', 'categoria': 'variedad', 'costo': 'gratis',
+        'claves': ['MOOVEX_LLM7_KEY', 'LLM7_API_KEY'],
+        'url': 'https://api.llm7.io/v1', 'modelo': 'DeepSeek-V4.1-Flash',
+    },
+    'cohere': {
+        'nombre': 'Cohere', 'categoria': 'general / multilingue', 'costo': 'gratis',
+        'claves': ['MOOVEX_COHERE_KEY', 'COHERE_API_KEY'],
+        'url': 'https://api.cohere.com/v1', 'modelo': 'c4ai-aya-expanse-32b',
+        'formato': 'cohere',
+    },
+    'vercel': {
+        'nombre': 'Vercel', 'categoria': 'gateway', 'costo': 'pago',
+        'claves': ['MOOVEX_VERCEL_KEY', 'VERCEL_API_KEY'],
+        'url': 'https://ai-gateway.vercel.sh/v1', 'modelo': 'alibaba/qwen-3-14b',
+    },
+}
+
+# La tabla de decision del enrutador, por tipo de tarea. Cada lista es el
+# orden de preferencia: motor 1o, luego 2o, luego 3o. Si el 1o no tiene
+# clave o falla, se pasa al siguiente. La tarea 'critico' hace validacion
+# cruzada entre dos motores en vez de confiar en uno solo.
+TABLA_ENRUTAMIENTO = {
+    'razonamiento':  ['llm7', 'nvidia', 'cohere', 'groq'],
+    'financiero':    ['nvidia_super', 'deepseek', 'nvidia'],
+    'codigo':        ['groq', 'nvidia', 'openrouter'],
+    'multimodal':    ['qwen', 'gemini', 'nvidia_super'],
+    'contexto_largo': ['gemini', 'deepseek', 'nvidia_super'],
+    'chat_simple':   ['groq', 'cerebras', 'nvidia', 'openrouter'],
+    'general':       ['nvidia', 'groq', 'openrouter', 'cohere', 'llm7', 'cloudflare', 'mistral'],
+    'critico':       ['nvidia', 'groq', 'cohere'],
+}
+
+# El VERIFICADOR (prioridad 3): el orden de motores que AUDITAN las
+# respuestas antes de entregarlas. DeepSeek primero (cuando tenga clave),
+# luego LLM7 (que sirve DeepSeek gratis) y NVIDIA. El verificador no
+# responde, juzga: VERIFICADO, CORREGIDO o RECHAZADO.
+VERIFICADOR = ['deepseek', 'llm7', 'nvidia', 'cohere', 'groq']
+
+
+# ---------------------------------------------------------------------------
+# POLITICA DE DATOS DE CADA MOTOR - el candado de privacidad
+# ---------------------------------------------------------------------------
+# Cada motor declara que hace con tus prompts. Es la llave del candado:
+#   autohospedado -> corre en TU VM, nada sale        (la caja fuerte)
+#   no_entrena    -> el proveedor no entrena con tus datos (verificado)
+#   entrena       -> el tier gratis entrena con tus datos (Gemini, Mistral)
+#   sin_verificar -> aun no leimos sus terminos: se trata como NO seguro
+#
+# VERIFICADO el 2026-09-29 (por busqueda de los terminos oficiales):
+#   Gemini (Google AI Studio) tier gratis: registra y usa tus prompts.
+#   Mistral tier gratis: entrena con tus prompts POR DEFECTO.
+# El resto queda 'sin_verificar' a proposito: no se afirma nada sin leer.
+POLITICA_DATOS = {
+    'groq': 'sin_verificar',
+    'deepseek': 'sin_verificar',
+    'qwen': 'sin_verificar',
+    'nvidia': 'sin_verificar',
+    'nvidia_super': 'sin_verificar',
+    'openrouter': 'sin_verificar',
+    'github': 'sin_verificar',
+    'cerebras': 'sin_verificar',
+    'cloudflare': 'sin_verificar',
+    'ovh': 'sin_verificar',
+    'huggingface': 'sin_verificar',
+    'sambanova': 'sin_verificar',
+    'gemini': 'entrena',
+    'ollama_local': 'autohospedado',
+    'mistral': 'entrena',
+    'llm7': 'sin_verificar',
+    'cohere': 'sin_verificar',
+    'vercel': 'sin_verificar',
+}
+
+# Niveles de sensibilidad y que politicas admite cada uno.
+# FALLO CERRADO: si el nivel exige una politica que ningun motor disponible
+# cumple, la tarea NO se envia. Es mejor no responder que filtrar.
+NIVELES_SENSIBILIDAD = {
+    'publica':      {'entrena', 'no_entrena', 'sin_verificar', 'autohospedado'},
+    'interna':      {'no_entrena', 'autohospedado'},
+    'confidencial': {'autohospedado'},
+}
+
+# Version del modulo M1. Cambia cuando cambia el metodo de calculo.
+MOTOR_M1_VERSION = 'M1-v1.0'
+
+# Meses de historia minima que pide el diseno para las series macro.
+M1_HISTORIA_MINIMA_ANIOS = 10
+
+
+# Claves de entorno que el proyecto espera. Vacio significa que no se necesita.
+CLAVES_ENTORNO = {
+    'COINMARKETCAP_API_KEY': 'market caps',
+    'MOOVEX_WHALE_ALERT_KEY': 'flujo on-chain (Whale Alert)',
+    'MOOVEX_TELEGRAM_TOKEN': 'salida Telegram (DIFERIDA)',
+    'MOOVEX_TELEGRAM_CHAT_ID': 'salida Telegram (DIFERIDA)',
+    'MOOVEX_GROQ_KEY': 'motor de IA 1',
+    'MOOVEX_DEEPSEEK_KEY': 'motor de IA 2',
+    'MOOVEX_QWEN_KEY': 'motor de IA 3',
+    'MOOVEX_NVIDIA_KEY': 'motor de IA 4',
+    'MOOVEX_NVIDIA_SUPER_KEY': 'motor de IA 5',
+    'MOOVEX_OPENROUTER_KEY': 'motor de IA 6',
+    'MOOVEX_GITHUB_KEY': 'motor de IA 7',
+}
+
+# ------------------------------------------------- catalogo de fuentes
+# DOS PUERTAS OBLIGATORIAS (regla primordial del proyecto):
+#   1. 'gratuito'       -> no puede exigir pago. Regla #15, cero gasto sin ingreso.
+#   2. 'apta_comercial' -> su licencia debe permitir uso comercial.
+# Una fuente se adopta SOLO si pasa las dos. Si falla una, queda fuera.
+#
+# 'adoptada' marca lo que ya esta en uso o aprobado para usar.
+# 'motivo_rechazo' explica por que NO se usa, cuando aplica.
+CATALOGO_FUENTES = {
+    'src_binance': {
+        'proveedor': 'Binance', 'gratuito': True, 'apta_comercial': False,
+        'uso_interno': True, 'requiere_clave': False, 'adoptada': True,
+        'plan_gratuito': 'API publica de mercado, sin clave. Limite de 2400 de peso por minuto por IP',
+        'costo_si_paga': 'exige autorizacion expresa por escrito, no hay licencia de datos publicada',
+        'url_docs': 'https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/3c287bd60863eccef6a16b8580190c96d4c9414931928d7fafdb227bf967cd63.pdf',
+        'motivo_rechazo': 'Su Prohibited Use Policy oficial dice "The use of Binance Services for resale or commercial purposes, including conducting transactions on behalf of other persons or entities, is prohibited unless expressly authorized by Binance in writing". Su politica tambien prohibe usar bots, spiders o scripts para "access, obtain, copy, monitor, replicate" los Servicios, y la Terms of Use FZE prohibe "create derivative works"',
+        'aviso': 'ATENCION: es la unica ambiguedad real. Si MOOVEX no tiene cuenta ni clave de Binance, la ToU no lo ata del mismo modo, y Binance declaro en su foro que "no hay politica especifica sobre datos publicos de mercado". Pero no publica ninguna autorizacion y aclara que la redistribucion "seria un caso de uso diferente". La evidencia apunta a prohibido y por eso el contrato de costo lo marca como FALLA',
+    },
+    'src_coingecko': {
+        'proveedor': 'CoinGecko', 'gratuito': True, 'apta_comercial': None,
+        'requiere_clave': False, 'adoptada': True,
+        'plan_gratuito': 'Keyless Public API: 10 a 30 llamadas por minuto por IP. Existe ademas una Demo key gratuita con mas cupo',
+        'costo_si_paga': 'plan Pro de pago',
+        'url_docs': 'https://docs.coingecko.com/docs/keyless-public-api',
+        'aviso': 'La documentacion oficial dice que la API keyless NO es apta para polling programado ni alta frecuencia. NO usarla desde el scheduler',
+    },
+    'src_coinmarketcap': {
+        'proveedor': 'CoinMarketCap', 'gratuito': True, 'apta_comercial': False,
+        'uso_interno': True, 'requiere_clave': True, 'adoptada': True,
+        'plan_gratuito': 'tier gratis con 10k creditos/mes, requiere clave. Usado como respaldo y verificacion cruzada de CoinGecko',
+        'costo_si_paga': 'planes Pro de pago',
+        'url_docs': 'https://coinmarketcap.com/api/',
+        'aviso': 'licencia comercial SIN VERIFICAR. Uso personal interno. El tier gratis puede no devolver market_cap directo (se calcula precio x oferta circulante)',
+    },
+    'src_yahoo': {
+        'proveedor': 'Yahoo Finance', 'gratuito': True, 'apta_comercial': None,
+        'requiere_clave': False, 'adoptada': True,
+        'plan_gratuito': 'endpoint publico no oficial, sin clave',
+        'costo_si_paga': 'no aplica',
+        'aviso': 'No es una API soportada: puede cambiar sin aviso',
+    },
+    'src_coinbase': {
+        'proveedor': 'Coinbase', 'gratuito': True, 'apta_comercial': None,
+        'requiere_clave': False, 'adoptada': True,
+        'plan_gratuito': 'API publica verificada en vivo: spot y velas de los 7 timeframes, sin clave',
+        'costo_si_paga': 'no aplica',
+        'url_docs': 'https://docs.cdp.coinbase.com',
+    },
+    'src_whale_alert': {
+        'proveedor': 'Whale Alert', 'gratuito': False, 'apta_comercial': True,
+        'requiere_clave': True, 'adoptada': False,
+        'plan_gratuito': 'NO VERIFICADO: su pagina oficial de precios devuelve 404 y su documentacion redirige',
+        'costo_si_paga': 'un analisis de terceros lo situa entre USD 29 y USD 699 al mes',
+        'url_docs': 'https://developer.whale-alert.io',
+        'motivo_rechazo': 'No se pudo verificar como gratuito. Bajo la regla de costo cero se suspendio y despues se DESENLISTO del registro de fuentes. Volver a registrarla es un INSERT en mst_sources',
+    },
+    'src_cryptoquant': {
+        'proveedor': 'CryptoQuant', 'gratuito': True, 'apta_comercial': None,
+        'requiere_clave': True, 'adoptada': False,
+        'plan_gratuito': 'Plan Basic gratis: 10.000 creditos al mes, se renuevan. Cada llamada descuenta segun volumen de datos. Las fallidas no se cobran. Ademas tiene servidor MCP',
+        'costo_si_paga': 'Advanced 300.000 creditos, Professional 500.000, Premium ilimitado. Basic no puede comprar extras',
+        'url_docs': 'https://docs.cryptoquant.com/guides/api-credits',
+        'aviso': 'El costo en creditos por llamada no esta publicado. Verificar los terminos de uso comercial',
+    },
+    'src_santiment': {
+        'proveedor': 'Santiment', 'gratuito': True, 'apta_comercial': None,
+        'requiere_clave': True, 'adoptada': False,
+        'plan_gratuito': 'SanAPI gratis: 1.000 llamadas al mes, 10 por minuto, 90 dias de historia y el ultimo dia cortado',
+        'costo_si_paga': 'Basic 10.000 llamadas al mes, Pro 150.000',
+        'url_docs': 'https://santiment.github.io/articles/access-plans/',
+        'aviso': 'En el plan gratis, MVRV y realized recortan 30 dias y dejan 1 ano de historia. Verificar terminos comerciales',
+    },
+    'src_nansen': {
+        'proveedor': 'Nansen', 'gratuito': True, 'apta_comercial': None,
+        'requiere_clave': True, 'adoptada': False,
+        'plan_gratuito': 'Plan gratis: 100 creditos de regalo y luego recarga diaria hasta 10 creditos. smart-money/netflow cuesta 5 creditos por llamada',
+        'costo_si_paga': 'Pro USD 49 al mes anual o 69 mensual, con 2.000 creditos al mes',
+        'url_docs': 'https://docs.nansen.ai/getting-started/credits.md',
+        'aviso': 'Con 10 creditos al dia alcanza para dos llamadas de smart money. Solo consultas puntuales, nunca ingesta',
+    },
+    'src_glassnode': {
+        'proveedor': 'Glassnode', 'gratuito': True, 'apta_comercial': None,
+        'requiere_clave': True, 'adoptada': False,
+        'plan_gratuito': 'Light API: 50 llamadas al dia, sin endpoints de bulk',
+        'costo_si_paga': 'planes Studio desde USD 99 al mes',
+        'url_docs': 'https://docs.glassnode.com/basic-api/api-credits-1.md',
+        'aviso': 'Sin bulk, recorrer activos uno por uno agota las 50 llamadas enseguida',
+    },
+    'src_coin_metrics': {
+        'proveedor': 'Coin Metrics', 'gratuito': True, 'apta_comercial': False,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': 'Community Data gratis y sin clave, 10 requests cada 6 segundos por IP',
+        'costo_si_paga': 'Network Data Pro y Market Data Pro de pago',
+        'url_docs': 'https://docs.coinmetrics.io/packages/coin-metrics-community-data.md',
+        'motivo_rechazo': 'DD-9: sus datos Community son CC BY-NC 4.0, o sea NO comercial. Incompatible con vender senales',
+    },
+    'src_swiss_whale': {
+        'proveedor': 'Swiss Whale Intelligence', 'gratuito': True, 'apta_comercial': False,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': 'MCP con OAuth 2.1 anonimo: 1.000 llamadas al dia, 10 por minuto, 72 herramientas, 7 dias de historia. Incluye oro tokenizado (XAUT y PAXG), flujos de exchange, SOPR, HODL waves y cohortes de comportamiento',
+        'costo_si_paga': 'Intelligence 49 CHF/mes con licencia personal, Pro 149 CHF/mes con licencia comercial',
+        'url_docs': 'https://swisswhaleintelligence.com/mcp/',
+        'motivo_rechazo': 'Su plan gratuito tiene licencia PERSONAL. Los terminos, seccion 5, prohiben con licencia personal "embed data in a monetised SaaS / commercial product" y "power a public-facing Telegram/Discord bot (>1.000 members)". MOOVEX vende senales, asi que necesitaria el plan Pro de 149 CHF/mes, que incumple la regla de costo cero',
+        'aviso': 'Los datos son excelentes y gratis, pero la licencia los limita a uso personal. Sirve para investigacion propia, no para el producto comercial',
+    },
+    'src_sentora': {
+        'proveedor': 'Sentora (ex IntoTheBlock)', 'gratuito': None, 'apta_comercial': None,
+        'requiere_clave': None, 'adoptada': False,
+        'plan_gratuito': 'NO VERIFICADO: su pagina de precios devuelve 404 y la portada no renderiza sin JavaScript',
+        'costo_si_paga': 'sin verificar',
+        'motivo_rechazo': 'No verificado. Requiere contacto comercial antes de considerarla',
+    },
+    'src_kraken': {
+        'proveedor': 'Kraken', 'gratuito': True, 'apta_comercial': None,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': 'API publica de mercado sin clave. Sus docs dicen que llamar a los endpoints publicos a 1 por segundo o menos se mantiene dentro del limite, por IP',
+        'costo_si_paga': 'no aplica para market data',
+        'url_docs': 'https://docs.kraken.com/exchange/guides/rest/ratelimits.md',
+        'aviso': 'Historial OHLC disponible: SIN VERIFICAR',
+    },
+    'src_bybit': {
+        'proveedor': 'Bybit', 'gratuito': True, 'apta_comercial': False,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': '600 requests por ventana de 5 segundos por IP para todo el trafico. Market data sin clave y con funding y open interest',
+        'costo_si_paga': 'no publica via de licencia de datos',
+        'url_docs': 'https://www.bybit.com/en/legal/service-specific-terms/API-Terms',
+        'motivo_rechazo': 'Su API Agreement 6.7 dice "You or your API Client shall not, under any circumstances, through your API Client or otherwise, repackage or resell the services, or any part thereof, API or Service Data", y 6.9 agrega "shall not commercially exploit the APIs". La definicion de Service Data es amplia: "any data, or information within the dataset and content that is given by using the API". Ademas 10.1(d) obliga a indemnizar por reclamos ligados a "any derived analyses", o sea que trata las senales derivadas como parte de lo protegido',
+    },
+    'src_mexc': {
+        'proveedor': 'MEXC', 'gratuito': True, 'apta_comercial': None,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': 'Endpoints abiertos sin clave, limite independiente de 500 cada 10 segundos por endpoint. Klines hasta 1000 velas, con descarga historica en bloque desde 2023',
+        'costo_si_paga': 'no aplica para market data',
+        'url_docs': 'https://mexcdevelop.github.io/apidocs/spot_v3_en/',
+    },
+    'src_gemini': {
+        'proveedor': 'Gemini', 'gratuito': True, 'apta_comercial': None,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': 'Endpoints publicos a 120 requests por minuto, con recomendacion de no pasar de 1 por segundo',
+        'costo_si_paga': 'no aplica para market data',
+        'url_docs': 'https://developer.gemini.com/rate-limit.md',
+        'aviso': 'Tiene MCP propio: https://developer.gemini.com/tools',
+    },
+    'src_frankfurter': {
+        'proveedor': 'Frankfurter (tipos de cambio)', 'gratuito': True, 'apta_comercial': True,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': 'Sin clave y sin cuotas declaradas: 208 divisas, 104 bancos centrales, series desde 1948. Tiene MCP propio',
+        'costo_si_paga': 'no aplica',
+        'url_docs': 'https://frankfurter.dev/',
+        'aviso': 'Solo tipos de referencia DIARIOS, no sirve para intradia. Es la unica fuente con permiso comercial explicito, pero los datos quedan sujetos a los terminos de cada banco central',
+    },
+    'src_coinpaprika': {
+        'proveedor': 'CoinPaprika', 'gratuito': True, 'apta_comercial': False,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': '20.000 llamadas al mes, 2.000 activos, 1 ano de historia diaria, OHLCV solo en intervalo de 24h',
+        'costo_si_paga': 'planes Starter a Enterprise para uso comercial',
+        'url_docs': 'https://docs.coinpaprika.com/api-plans',
+        'motivo_rechazo': 'Su propia tabla de precios marca Usage: Free = Personal y el texto dice "personal and non-commercial projects". Ademas actualiza hasta cada 10 minutos, asi que no sirve para un motor de 5 minutos',
+    },
+    'src_twelve_data': {
+        'proveedor': 'Twelve Data', 'gratuito': True, 'apta_comercial': False,
+        'requiere_clave': True, 'adoptada': False,
+        'plan_gratuito': 'Plan Basic gratis con 8 creditos por minuto y 800 por dia',
+        'costo_si_paga': 'planes comerciales aparte',
+        'url_docs': 'https://twelvedata.com/pricing',
+        'motivo_rechazo': 'Su navegacion de precios separa "For Individual, Personal and non-commercial" de "For Business, Commercial and professional". 800 creditos al dia no alcanzan para una cartera de 20 activos cada 5 minutos',
+    },
+    'src_eodhd': {
+        'proveedor': 'EODHD', 'gratuito': True, 'apta_comercial': False,
+        'requiere_clave': True, 'adoptada': False,
+        'plan_gratuito': 'Existe Free Package de 0 USD, con cantidad de llamadas diarias SIN VERIFICAR porque su tabla se renderiza por JavaScript',
+        'costo_si_paga': 'planes comerciales aparte',
+        'url_docs': 'https://eodhd.com/pricing',
+        'motivo_rechazo': 'Su plan gratis esta bajo el apartado "Personal Plans - Personal use" y los planes comerciales se contratan por separado',
+    },
+    'src_esplora': {
+        'proveedor': 'Blockstream Esplora (autoalojado)', 'gratuito': True, 'apta_comercial': True,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': 'Software libre para autoalojar en la VM. La API publica de blockstream.info tambien es gratis y sin clave, pero su limite de tasa no esta publicado',
+        'costo_si_paga': 'no aplica',
+        'url_docs': 'https://github.com/Blockstream/esplora/blob/master/API.md',
+        'aviso': 'Bitcoin y Liquid: transacciones, direcciones, UTXO, bloques, mempool, estimacion de comisiones. Licencia MIT verificada: permite uso comercial, modificacion y venta',
+    },
+    'src_mempool': {
+        'proveedor': 'mempool.space (autoalojado)', 'gratuito': True, 'apta_comercial': True,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': 'Software libre para autoalojar. La instancia publica no publica numeros de limite: fair use por IP con 429 y 503',
+        'costo_si_paga': 'no aplica',
+        'url_docs': 'https://mempool.space/docs/api/rest',
+        'aviso': 'Bitcoin: mempool, comisiones, bloques, hashrate, pools, Lightning. Licencia AGPL-3.0: el uso comercial esta permitido, pero si se modifica y se sirve por red hay que ofrecer el fuente',
+    },
+    'src_alchemy': {
+        'proveedor': 'Alchemy', 'gratuito': True, 'apta_comercial': None,
+        'requiere_clave': True, 'adoptada': False,
+        'plan_gratuito': 'Free verificado en su pagina de precios: 30 millones de unidades de computo al mes, 25 requests por segundo, 5 apps y 5 webhooks, todas las redes. Tiene MCP oficial con 168 herramientas',
+        'costo_si_paga': 'pago por uso desde 0,525 USD por millon de unidades',
+        'url_docs': 'https://www.alchemy.com/pricing',
+        'aviso': 'Es la opcion mas potente para RPC e indexado propio. OJO: no se encontro URL valida de sus terminos, /terms-of-service y /legal/terms-of-service dan 404',
+    },
+    'src_infura': {
+        'proveedor': 'Infura', 'gratuito': True, 'apta_comercial': None,
+        'requiere_clave': True, 'adoptada': False,
+        'plan_gratuito': 'Core Free: 3 millones de creditos al dia, 500 creditos por segundo, 1 clave, mas de 40 redes, datos de archivo completos',
+        'costo_si_paga': 'planes de pago por volumen',
+        'url_docs': 'https://www.infura.io/pricing',
+        'aviso': 'Terminos de MetaMask o Consensys: no se encontro clausula no comercial, pero tampoco se pudo confirmar',
+    },
+    'src_chainbase': {
+        'proveedor': 'Chainbase', 'gratuito': True, 'apta_comercial': None,
+        'requiere_clave': True, 'adoptada': False,
+        'plan_gratuito': 'Free: 200.000 creditos al mes que resetean el dia 1, Web3 API a 3 creditos por segundo, y SQL API a 100 creditos por consulta o sea unas 2.000 consultas SQL al mes',
+        'costo_si_paga': 'planes de pago',
+        'url_docs': 'https://docs.chainbase.com/resources/platform/credit/overview',
+        'aviso': 'Su SQL API es lo mas parecido a un Dune gratis. Terminos comerciales SIN VERIFICAR',
+    },
+    'src_etherscan': {
+        'proveedor': 'Etherscan (y su familia)', 'gratuito': True, 'apta_comercial': False,
+        'requiere_clave': True, 'adoptada': False,
+        'plan_gratuito': 'Free: 3 llamadas por segundo y hasta 100.000 al dia, solo cadenas seleccionadas, sin endpoints PRO',
+        'costo_si_paga': 'planes de pago, pero pagar NO resuelve el derecho comercial',
+        'url_docs': 'https://etherscan.io/apiterms',
+        'motivo_rechazo': 'Sus terminos dicen "personal use only but not for commercial use" y en mayusculas "MAY NOT BE USED AS A BASIS FOR ANY FINANCIAL OR COMMERCIAL GAINS WITHOUT OUR EXPRESS PRIOR WRITTEN CONSENT". Ademas las etiquetas de exchange, que son lo que hace falta para flujos, son endpoints PRO',
+    },
+    'src_solscan': {
+        'proveedor': 'Solscan', 'gratuito': True, 'apta_comercial': False,
+        'requiere_clave': True, 'adoptada': False,
+        'plan_gratuito': 'Clave gratis con limite reducido y endpoints basicos. Los numeros exactos: SIN VERIFICAR',
+        'costo_si_paga': 'plan Lite 49 USD al mes',
+        'url_docs': 'https://docs.solscan.io/solscan-api/solscan-api-terms-and-services',
+        'motivo_rechazo': 'Redaccion casi identica a Etherscan: "personal use only and not for commercial use" y la misma clausula de beneficios financieros o comerciales sin consentimiento previo por escrito',
+    },
+    'src_defillama': {
+        'proveedor': 'DefiLlama', 'gratuito': True, 'apta_comercial': False,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': 'API gratis y sin clave en api.llama.fi con 31 endpoints: TVL, precios por contrato, stablecoins, yields, volumen DEX, fees y open interest',
+        'costo_si_paga': 'API Pro a 300 USD al mes',
+        'url_docs': 'https://defillama.com/terms',
+        'motivo_rechazo': 'Sus terminos dan licencia "for personal, non-commercial purposes" y prohiben copiar, raspar o explotar los datos con fines comerciales, revenderlos o republicarlos. La clausula 14 fija danos liquidados de hasta 100.000 USD por violacion',
+    },
+    'src_dune': {
+        'proveedor': 'Dune Analytics', 'gratuito': False, 'apta_comercial': None,
+        'requiere_clave': True, 'adoptada': False,
+        'plan_gratuito': 'El plan gratis es solo de lectura web: su propia documentacion dice "API access: Not available"',
+        'costo_si_paga': 'la API exige plan de pago',
+        'url_docs': 'https://docs.dune.com/api-reference/overview/rate-limits',
+        'motivo_rechazo': 'No hay API en el plan gratuito, asi que no cumple la regla primordial',
+    },
+    'src_bitquery': {
+        'proveedor': 'Bitquery', 'gratuito': False, 'apta_comercial': False,
+        'requiere_clave': True, 'adoptada': False,
+        'plan_gratuito': 'No hay plan gratuito perpetuo: solo una prueba de 7 dias con 1.000 puntos y sin archivo historico',
+        'costo_si_paga': 'el plan de 39 USD al mes es de licencia personal y prohibe uso comercial. El comercial arranca en 79 USD',
+        'url_docs': 'https://bitquery.io/pricing',
+        'motivo_rechazo': 'Sin plan gratuito, y el plan barato prohibe uso comercial',
+    },
+    'src_binance_futures': {
+        'proveedor': 'Binance Futures', 'gratuito': True, 'apta_comercial': None,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': 'Market data sin clave, verificado en vivo. 2400 de peso por minuto por IP. Da funding rate, open interest y mark price',
+        'costo_si_paga': 'no aplica para market data',
+        'url_docs': 'https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data',
+        'aviso': 'Cubre funding y open interest, que hoy NO existen en el proyecto. Salvo allForceOrders, que son las liquidaciones, y esa si exige clave gratis',
+    },
+    'src_okx': {
+        'proveedor': 'OKX', 'gratuito': True, 'apta_comercial': False,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': 'Sin clave, verificado en vivo. Limites por instrumento: funding-rate 10 requests cada 2 segundos, open-interest 20 cada 2 segundos. Los limites publicos se basan en la direccion IP',
+        'costo_si_paga': 'exige un acuerdo aparte de licencia de datos',
+        'url_docs': 'https://www.okx.com/en-us/help/okx-api-agreement',
+        'motivo_rechazo': 'EL CASO MAS EXPLICITO DE TODOS. Su API Agreement 9.3(b) prohibe "offer the API Services as part of a commercial product, SaaS platform, brokerage service, SIGNAL SERVICE, strategy marketplace, or managed trading service". Y 9.4 prohibe "resell, redistribute, publish, display, or otherwise make Market Data available to any third party, whether for commercial gain or otherwise, without OKX prior written consent". Aclara ademas que "the fact that Market Data is publicly accessible does not grant any right to redistribute, resell, or commercially exploit that data" y que la restriccion alcanza a "Non-OKX Users"',
+        'aviso': 'Nombra "signal service" textualmente. La unica via es "a separate data licensing agreement with OKX"',
+    },
+    'src_deribit': {
+        'proveedor': 'Deribit', 'gratuito': True, 'apta_comercial': None,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': 'Sin clave, verificado en vivo. Sistema de creditos: unos 20 requests por segundo sostenidos y rafagas de 100',
+        'costo_si_paga': 'no aplica para market data',
+        'url_docs': 'https://docs.deribit.com/articles/rate-limits',
+        'aviso': 'Es la unica fuente gratuita seria de opciones y volatilidad implicita de BTC y ETH. El limite publico por IP no esta publicado: hay que throttlear con prudencia',
+    },
+    'src_fred': {
+        'proveedor': 'FRED (Reserva Federal de St. Louis)', 'gratuito': True, 'apta_comercial': True,
+        'requiere_clave': True, 'adoptada': False,
+        'plan_gratuito': 'Clave gratis. No publica limite numerico; su politica prohibe usar "an unreasonable amount of bandwidth"',
+        'costo_si_paga': 'no aplica',
+        'url_docs': 'https://fred.stlouisfed.org/docs/api/terms_of_use.html',
+        'aviso': 'TRAMPA A EVITAR: hay que filtrar las series de terceros con copyright, buscando la palabra Copyright en sus notas, y pedir permiso al dueno antes de usarlas. Atribucion obligatoria: "This product uses the FRED API but is not endorsed or certified by the Federal Reserve Bank of St. Louis"',
+    },
+    'src_treasury': {
+        'proveedor': 'US Treasury FiscalData', 'gratuito': True, 'apta_comercial': None,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': 'Sin clave, verificado en vivo. Deuda publica, tasas, tipos de interes y flujos de caja del Tesoro, o sea liquidez del sistema',
+        'costo_si_paga': 'no aplica',
+        'url_docs': 'https://fiscaldata.treasury.gov/api-documentation/',
+    },
+    'src_ecb': {
+        'proveedor': 'BCE (Banco Central Europeo)', 'gratuito': True, 'apta_comercial': True,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': 'Sin clave, verificado en vivo. Agregados monetarios M2 y M3 del euro, tipos, balance, inflacion y tipos de cambio',
+        'costo_si_paga': 'no aplica',
+        'url_docs': 'https://data.ecb.europa.eu/help/api/overview',
+        'aviso': 'Uso comercial permitido con condiciones: hay que citar al BCE como fuente y, si el dato va dentro de un documento que se vende, avisar al comprador de que proviene del BCE',
+    },
+    'src_cftc': {
+        'proveedor': 'CFTC Commitments of Traders', 'gratuito': True, 'apta_comercial': None,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': 'Sin clave ni token, verificado en vivo. Posicionamiento semanal de traders en futuros y opciones por categoria, con historia Legacy desde 1986',
+        'costo_si_paga': 'no aplica',
+        'url_docs': 'https://publicreporting.cftc.gov/',
+        'aviso': 'Es la fuente gratuita de posicionamiento institucional mas profunda. Cadencia semanal: sirve para sesgo direccional, no para timing',
+    },
+    'src_sec_edgar': {
+        'proveedor': 'SEC EDGAR', 'gratuito': True, 'apta_comercial': None,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': 'Sin clave, verificado en vivo con 10 requests por segundo como limite oficial. Fundamentales corporativos y filings XBRL',
+        'costo_si_paga': 'no aplica',
+        'url_docs': 'https://www.sec.gov/developer',
+        'aviso': 'OBLIGATORIO declarar un User-Agent que identifique a la organizacion: sin eso devuelve HTTP 403',
+    },
+    'src_gdelt': {
+        'proveedor': 'GDELT Project', 'gratuito': True, 'apta_comercial': True,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': 'Sin clave. Limite verificado en vivo: 1 request cada 5 segundos. Tonos y volumenes de noticias globales en 65 idiomas, desde 2017, actualizado cada 15 minutos',
+        'costo_si_paga': 'no aplica',
+        'url_docs': 'https://www.gdeltproject.org/about.html',
+        'aviso': 'Es la mejor fuente de sentimiento macro gratis con permiso comercial EXPLICITO por escrito: "unlimited and unrestricted use for any academic, commercial, or governmental use of any kind without fee", pidiendo citar a GDELT',
+    },
+    'src_alternative_me': {
+        'proveedor': 'Alternative.me Fear and Greed', 'gratuito': True, 'apta_comercial': None,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': 'Sin clave, verificado en vivo. Indice de miedo y codicia cripto de 0 a 100 con clasificacion, cadencia diaria',
+        'costo_si_paga': 'no aplica',
+        'url_docs': 'https://alternative.me/crypto/fear-and-greed-index/',
+    },
+    'src_reddit': {
+        'proveedor': 'Reddit Data API', 'gratuito': True, 'apta_comercial': False,
+        'requiere_clave': True, 'adoptada': False,
+        'plan_gratuito': 'OAuth obligatorio. El limite del tier gratuito se cita como 100 consultas por minuto, pero esta SIN VERIFICAR porque su wiki esta tras Cloudflare',
+        'costo_si_paga': 'acuerdo comercial aparte',
+        'url_docs': 'https://redditinc.com/policies/data-api-terms',
+        'motivo_rechazo': 'Sus terminos prohiben "derive revenues from the use or provision of the Data APIs, whether for direct commercial or monetary gain unless there is express written approval from Reddit". MOOVEX vende senales, asi que es un riesgo legal directo',
+    },
+    'src_newsapi': {
+        'proveedor': 'NewsAPI.org', 'gratuito': True, 'apta_comercial': False,
+        'requiere_clave': True, 'adoptada': False,
+        'plan_gratuito': 'Plan Developer gratis: 100 requests al dia, articulos con 24 horas de retraso, busqueda hasta 1 mes atras',
+        'costo_si_paga': 'Business 449 USD al mes',
+        'url_docs': 'https://newsapi.org/pricing',
+        'motivo_rechazo': 'Su FAQ dice textual que el plan Developer "cannot be used in a staging or production environment (including internally)". Inviable para un motor en produccion',
+    },
+    'src_coinglass': {
+        'proveedor': 'CoinGlass', 'gratuito': False, 'apta_comercial': None,
+        'requiere_clave': True, 'adoptada': False,
+        'plan_gratuito': 'NO TIENE plan gratuito de API. El mas barato es Hobbyist a 29 USD al mes',
+        'costo_si_paga': 'desde 29 USD al mes',
+        'url_docs': 'https://www.coinglass.com/pricing',
+        'motivo_rechazo': 'Es el mejor dataset agregado de derivados del mercado y tiene MCP oficial, pero sin tier gratuito viola la regla primordial',
+    },
+    'src_bitget': {
+        'proveedor': 'Bitget', 'gratuito': True, 'apta_comercial': False,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': 'Sin clave, verificado en vivo. Limite publico: 20 veces por segundo por IP en cada endpoint de mercado. Velas hasta 1000 por llamada. Funding y open interest publicos',
+        'costo_si_paga': 'no aplica para market data',
+        'url_docs': 'https://www.bitget.com/support/articles/12560603797947',
+        'motivo_rechazo': 'API Key Terms of Use 3.2(b) prohibe "create derivatives, improvements, modifications, enhancements, or extensions to the API or API-related data in any form without written authorization from Bitget" y 3.2(m) prohibe "repackage or resell the services, or any part thereof, the API or API-related data". Ademas 3.2(f) cierra "otherwise use or exploit API Key or API-related data in any manner for any purpose"',
+        'aviso': 'La clausula se activa "by accessing or using our API", asi que alcanza tambien el uso sin key. Vender senales es crear un derivado y revender dato del API',
+    },
+    'src_kucoin': {
+        'proveedor': 'KuCoin', 'gratuito': True, 'apta_comercial': False,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': 'Sin clave, verificado en vivo. Pool publico de 2000 requests cada 30 segundos por IP, igual en todos los niveles VIP. Funding y open interest publicos',
+        'costo_si_paga': 'no aplica para market data',
+        'url_docs': 'https://www.kucoin.com/legal/terms-of-use',
+        'motivo_rechazo': 'NO existe un ToS de API propio, asi que aplica el general. Articulo 91: los usuarios "are not allowed to resell or make commercial use of the Platform or any content thereof" y no pueden "make any derivatives of the Platform or content thereof" ni "systematically obtain the content of the Platform to directly or indirectly create or edit collections, compilations, databases". Articulo 92: ninguna parte del sitio puede ser "copied, photocopied, duplicated, sold, resold, accessed or otherwise used for any commercial purpose" sin consentimiento escrito',
+        'aviso': 'TRAMPA: los perpetuos usan XBT en el simbolo, no BTC. XBTUSDTM responde y BTCUSDTM devuelve "funding rate is not supported"',
+    },
+    'src_bitfinex': {
+        'proveedor': 'Bitfinex', 'gratuito': True, 'apta_comercial': False,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': 'Sin clave, verificado en vivo. Limite REST de 10 a 90 requests por minuto segun el endpoint, por IP. Funding y open interest salen por /v2/status/deriv',
+        'costo_si_paga': 'no aplica para market data',
+        'url_docs': 'https://www.bitfinex.com/legal/general/market-data/',
+        'motivo_rechazo': 'Sus Market Data Terms of Use definen el uso permitido como "personal and/or internal use" o analisis interno, y la seccion 4 prohibe sin consentimiento previo por escrito "Distribute, redistribute, disseminate, sell, resell, license, or sublicense Bitfinex Market Data to any party for any reason" y "Sublicense, deliver, redistribute, disseminate, or otherwise authorize any person to do any of the foregoing". Ademas 4(b) prohibe crear "any new or existing investment product, financial product... of any kind", incluso indirectamente',
+        'aviso': 'Aclaracion tecnica: el funding de Bitfinex sale por /v2/status/deriv/{key}/hist, no por la ruta que probe antes. El contrato ya lo descalifica igual',
+    },
+    'src_bingx': {
+        'proveedor': 'BingX', 'gratuito': True, 'apta_comercial': False,
+        'requiere_clave': False, 'adoptada': False,
+        'plan_gratuito': 'Sin clave, verificado en vivo con 9 de 9 endpoints en HTTP 200: velas spot, velas de perpetuo, ticker, funding actual, funding historico, open interest, contratos y hora del servidor',
+        'costo_si_paga': 'no aplica para market data',
+        'url_docs': 'https://bingx-api.github.io/docs/',
+        'motivo_rechazo': 'Contrato de Cliente seccion 6.1, textual: la licencia es "for your personal, internal use only" y "You are not permitted to use the Services for any resale or commercial use". La seccion 6.2 agrega que sin consentimiento escrito de BingX no se puede modificar, reproducir, copiar, descargar, almacenar, transferir ni distribuir el contenido',
+        'aviso': 'Tecnicamente es de las mejores fuentes de derivados: funding y open interest publicos sin clave. Legalmente queda fuera del producto comercial que vende senales',
+    },
+}
+
+# Terminos de uso COMERCIAL verificados contra la fuente oficial de cada proveedor.
+# 'PERMITE' / 'PROHIBE' con la URL que lo respalda. Lo que no esta aca es
+# SIN_VERIFICAR, y el contrato de costo lo reporta como AVISO, nunca como OK.
+TERMINOS_VERIFICADOS = {
+    'src_frankfurter': ('PERMITE', 'https://frankfurter.dev/license/'),
+    'src_esplora': ('PERMITE', 'https://github.com/Blockstream/esplora/blob/master/LICENSE'),
+    'src_mempool': ('PERMITE', 'https://raw.githubusercontent.com/mempool/mempool/master/LICENSE'),
+    'src_fred': ('PERMITE', 'https://fred.stlouisfed.org/docs/api/terms_of_use.html'),
+    'src_ecb': ('PERMITE', 'https://www.ecb.europa.eu/services/disclaimer/html/index.en.html'),
+    'src_gdelt': ('PERMITE', 'https://www.gdeltproject.org/about.html'),
+    'src_coin_metrics': ('PROHIBE', 'https://docs.coinmetrics.io/packages/coin-metrics-community-data.md'),
+    'src_swiss_whale': ('PROHIBE', 'https://swisswhaleintelligence.com/terms/'),
+    'src_etherscan': ('PROHIBE', 'https://etherscan.io/apiterms'),
+    'src_solscan': ('PROHIBE', 'https://docs.solscan.io/solscan-api/solscan-api-terms-and-services'),
+    'src_defillama': ('PROHIBE', 'https://defillama.com/terms'),
+    'src_reddit': ('PROHIBE', 'https://redditinc.com/policies/data-api-terms'),
+    'src_newsapi': ('PROHIBE', 'https://newsapi.org/pricing'),
+    'src_bingx': ('PROHIBE', 'https://bingx.com/en/support/articles/360033286474'),
+    'src_bitget': ('PROHIBE', 'https://www.bitget.com/support/articles/12560603797947'),
+    'src_kucoin': ('PROHIBE', 'https://www.kucoin.com/legal/terms-of-use'),
+    'src_bitfinex': ('PROHIBE', 'https://www.bitfinex.com/legal/general/market-data/'),
+    'src_okx': ('PROHIBE', 'https://www.okx.com/en-us/help/okx-api-agreement'),
+    'src_bybit': ('PROHIBE', 'https://www.bybit.com/en/legal/service-specific-terms/API-Terms'),
+    'src_binance': ('PROHIBE', 'https://www.binance.com/en/terms'),
+}
+
+
+def terminos_de(source_id):
+    """(estado, url) de los terminos comerciales. SIN_VERIFICAR si no consta."""
+    return TERMINOS_VERIFICADOS.get(source_id, ('SIN_VERIFICAR', None))
+
+
+def fuentes_aptas():
+    """Fuentes que pasan las DOS puertas: gratuita y apta para uso comercial."""
+    return sorted(k for k, v in CATALOGO_FUENTES.items()
+                  if v['gratuito'] is True and v['apta_comercial'] is True)
+
+
+def fuentes_rechazadas():
+    """Fuentes con motivo de rechazo declarado."""
+    return sorted(k for k, v in CATALOGO_FUENTES.items() if v.get('motivo_rechazo'))
+
+
+def now_utc():
+    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
+
+
+def versiones():
+    return {'model_version': MODEL_VERSION,
+            'pipeline_version': PIPELINE_VERSION,
+            'motor_anticipacion_version': MOTOR_ANTICIPACION_VERSION}
+
+
+def ruta_existe(ruta):
+    return os.path.exists(os.path.join(RAIZ, ruta))
+
+
+def claves_presentes():
+    """(presentes, faltantes) segun las variables de entorno del momento."""
+    try:
+        from dotenv import load_dotenv
+        load_dotenv(RUTA_ENV)
+    except Exception:
+        pass
+    presentes, faltantes = [], []
+    for nombre in CLAVES_ENTORNO:
+        if os.environ.get(nombre, '').strip():
+            presentes.append(nombre)
+        else:
+            faltantes.append(nombre)
+    return presentes, faltantes
+
+
+def run():
+    print('MOOVEX LATAM - configuracion')
+    print('  RAIZ:       ' + RAIZ)
+    print('  DB:         ' + DB + ('  (existe)' if os.path.exists(DB) else '  (NO EXISTE)'))
+    print('  Versiones:  ' + str(versiones()))
+    print('  Capas:      ' + str(len(CAPAS)))
+    for nombre, capa in CAPAS.items():
+        print('    ' + nombre.ljust(22) + capa['descripcion'])
+    presentes, faltantes = claves_presentes()
+    print('  Claves presentes: ' + str(len(presentes)) + '  faltantes: ' + str(len(faltantes)))
+    for c in faltantes:
+        print('    falta ' + c + '  -> ' + CLAVES_ENTORNO[c])
+
+
+if __name__ == '__main__':
+    run()
