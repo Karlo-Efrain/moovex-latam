@@ -1,3 +1,4 @@
+import pytest
 import os
 import sys
 import unittest
@@ -18,6 +19,7 @@ class TestLote1Orbie(unittest.TestCase):
         self.assertIn("total", r["data"])
         self.assertGreaterEqual(r["data"]["vivos"], 0)
 
+    @pytest.mark.skipif(not os.getenv("MOOVEX_MEMORY_DB_URL"), reason="Requiere MOOVEX_MEMORY_DB_URL (pytest no hereda EnvironmentFile= de systemd)")
     def test_poder3_memoria_guardar(self):
         r = powers.poder_memoria({
             "accion": "guardar",
@@ -27,6 +29,7 @@ class TestLote1Orbie(unittest.TestCase):
         self.assertIn("id", r["data"])
         self.assertIn("chunk_id", r["data"])
 
+    @pytest.mark.skipif(not os.getenv("MOOVEX_MEMORY_DB_URL"), reason="Requiere MOOVEX_MEMORY_DB_URL (pytest no hereda EnvironmentFile= de systemd)")
     def test_poder3_memoria_consultar(self):
         r = powers.poder_memoria({
             "accion": "consultar",

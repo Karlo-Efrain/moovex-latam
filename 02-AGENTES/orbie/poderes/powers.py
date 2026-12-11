@@ -1378,23 +1378,23 @@ def poder_deep_research_multicerebro(params: dict) -> dict:
 
 def poder_microeconomico(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_microeconomico_llm"""
-    from powers_legacy import poder_microeconomico_llm
-    return poder_microeconomico_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_microeconomico', params, 'Eres un economista micro.')
 
 def poder_macroeconomico(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_macroeconomico_llm"""
-    from powers_legacy import poder_macroeconomico_llm
-    return poder_macroeconomico_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_macroeconomico', params, 'Eres un economista macro.')
 
 def poder_especulacion(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_especulacion_llm"""
-    from powers_legacy import poder_especulacion_llm
-    return poder_especulacion_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_especulacion', params, 'Eres un analista de escenarios.')
 
 def poder_econometrico(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_econometrico_llm"""
-    from powers_legacy import poder_econometrico_llm
-    return poder_econometrico_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_econometrico', params, 'Eres un econometrista.')
 
 def poder_investigacion_operaciones(params: dict) -> dict:
     """Stub: poder_investigacion_operaciones (requiere scipy.optimize)."""
@@ -1402,38 +1402,38 @@ def poder_investigacion_operaciones(params: dict) -> dict:
 
 def poder_riesgo(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_riesgo_llm"""
-    from powers_legacy import poder_riesgo_llm
-    return poder_riesgo_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_riesgo', params, 'Eres un experto en riesgos.')
 
 def poder_legal(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_legal_llm"""
-    from powers_legacy import poder_legal_llm
-    return poder_legal_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_legal', params, 'Eres un experto legal.')
 
 def poder_cumplimiento_normativo(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_cumplimiento_normativo_llm"""
-    from powers_legacy import poder_cumplimiento_normativo_llm
-    return poder_cumplimiento_normativo_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_cumplimiento_normativo', params, 'Eres un experto en compliance.')
 
 def poder_contratos(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_contratos_llm"""
-    from powers_legacy import poder_contratos_llm
-    return poder_contratos_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_contratos', params, 'Eres un abogado contractual.')
 
 def poder_ensenanza(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_ensenanza_llm"""
-    from powers_legacy import poder_ensenanza_llm
-    return poder_ensenanza_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_ensenanza', params, 'Eres un pedagogo.')
 
 def poder_evaluacion_educativa(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_evaluacion_educativa_llm"""
-    from powers_legacy import poder_evaluacion_educativa_llm
-    return poder_evaluacion_educativa_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_evaluacion_educativa', params, 'Eres un experto en evaluacion educativa.')
 
 def poder_diseno_curricular(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_diseno_curricular_llm"""
-    from powers_legacy import poder_diseno_curricular_llm
-    return poder_diseno_curricular_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_diseno_curricular', params, 'Eres un disenador curricular.')
 
 def poder_creativo(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_creativo_v2"""
@@ -1442,13 +1442,13 @@ def poder_creativo(params: dict) -> dict:
 
 def poder_creacion_literaria(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_creacion_literaria_llm"""
-    from powers_legacy import poder_creacion_literaria_llm
-    return poder_creacion_literaria_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_creacion_literaria', params, 'Eres un escritor.')
 
 def poder_editorial(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_editorial_llm"""
-    from powers_legacy import poder_editorial_llm
-    return poder_editorial_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_editorial', params, 'Eres un editor.')
 
 def poder_gestion_publicaciones(params: dict) -> dict:
     """Stub: poder_gestion_publicaciones (requiere flujo editorial)."""
@@ -1456,43 +1456,43 @@ def poder_gestion_publicaciones(params: dict) -> dict:
 
 def poder_critica_creativa(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_critica_creativa_llm"""
-    from powers_legacy import poder_critica_creativa_llm
-    return poder_critica_creativa_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_critica_creativa', params, 'Eres un critico creativo.')
 
 def poder_estrategia(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_estrategia_llm"""
-    from powers_legacy import poder_estrategia_llm
-    return poder_estrategia_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_estrategia', params, 'Eres un estratega senior.')
 
 def poder_modelos_negocio(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_modelos_negocio_llm"""
-    from powers_legacy import poder_modelos_negocio_llm
-    return poder_modelos_negocio_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_modelos_negocio', params, 'Eres un experto en modelos de negocio.')
 
 def poder_gestion_proyecto(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_gestion_proyecto_llm"""
-    from powers_legacy import poder_gestion_proyecto_llm
-    return poder_gestion_proyecto_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_gestion_proyecto', params, 'Eres un PM senior.')
 
 def poder_negociacion(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_negociacion_llm"""
-    from powers_legacy import poder_negociacion_llm
-    return poder_negociacion_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_negociacion', params, 'Eres un experto en negociacion.')
 
 def poder_marketing(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_marketing_llm"""
-    from powers_legacy import poder_marketing_llm
-    return poder_marketing_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_marketing', params, 'Eres un experto en marketing.')
 
 def poder_investigacion_cientifica(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_investigacion_cientifica_llm"""
-    from powers_legacy import poder_investigacion_cientifica_llm
-    return poder_investigacion_cientifica_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_investigacion_cientifica', params, 'Eres un investigador cientifico.')
 
 def poder_ingenieria(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_ingenieria_llm"""
-    from powers_legacy import poder_ingenieria_llm
-    return poder_ingenieria_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_ingenieria', params, 'Eres un ingeniero senior.')
 
 def poder_diseno(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_diseno_v2"""
@@ -1521,8 +1521,8 @@ def poder_aprendizaje_refuerzo_inverso(params: dict) -> dict:
 
 def poder_ciberseguridad(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_ciberseguridad_llm"""
-    from powers_legacy import poder_ciberseguridad_llm
-    return poder_ciberseguridad_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_ciberseguridad', params, 'Eres un experto en ciberseguridad.')
 
 def poder_proteccion_cibernetica(params: dict) -> dict:
     """Stub: poder_proteccion_cibernetica (requiere herramientas defensivas)."""
@@ -1530,8 +1530,8 @@ def poder_proteccion_cibernetica(params: dict) -> dict:
 
 def poder_analisis_criptoactivos(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_analisis_criptoactivos_llm"""
-    from powers_legacy import poder_analisis_criptoactivos_llm
-    return poder_analisis_criptoactivos_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_analisis_criptoactivos', params, 'Eres un analista cripto.')
 
 def poder_inteligencia_onchain(params: dict) -> dict:
     """Stub: poder_inteligencia_onchain (requiere API onchain)."""
@@ -1547,8 +1547,8 @@ def poder_microestructura_mercado(params: dict) -> dict:
 
 def poder_analisis_tecnico(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_analisis_tecnico_llm"""
-    from powers_legacy import poder_analisis_tecnico_llm
-    return poder_analisis_tecnico_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_analisis_tecnico', params, 'Eres un analista tecnico.')
 
 def poder_lectura_graficos(params: dict) -> dict:
     """Stub: poder_lectura_graficos (requiere PIL/OpenCV/visión)."""
@@ -1568,8 +1568,8 @@ def poder_analisis_volatilidad(params: dict) -> dict:
 
 def poder_analisis_renta_variable(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_analisis_renta_variable_llm"""
-    from powers_legacy import poder_analisis_renta_variable_llm
-    return poder_analisis_renta_variable_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_analisis_renta_variable', params, 'Eres un analista de renta variable.')
 
 def poder_analisis_materias_primas(params: dict) -> dict:
     """Stub: poder_analisis_materias_primas (requiere datos de commodities)."""
@@ -1621,8 +1621,8 @@ def poder_buscar(params: dict) -> dict:
 
 def poder_analizar_financiero(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_analizar_financiero_llm"""
-    from powers_legacy import poder_analizar_financiero_llm
-    return poder_analizar_financiero_llm(params)
+    from llm_impl import _llm
+    return _llm('poder_analizar_financiero', params, 'Eres un experto financiero.')
 
 
 def poder_verificar_hash(params: dict) -> dict:
