@@ -41,3 +41,5 @@ Thumbs.db
 07-BACKUPS/
 09-DATA/
 06-LOGS/
+02-AGENTES/*/data/*.db
+02-AGENTES/*/data/*.sqlite
