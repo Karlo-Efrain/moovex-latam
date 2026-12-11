@@ -1,0 +1,12 @@
+# Dependencias opcionales de ORBIE
+# NO se incluyen en requirements.txt porque tienen conflictos de versión
+# con Pillow 13.0.0 (moviepy 2.2.1 requiere pillow<12.0).
+#
+# Si necesitas soporte de video (poder_creativo con accion='reel'):
+#   pip install -r requirements-optional.txt --no-deps
+#   pip install "Pillow==13.0.0" --force-reinstall --no-deps
+#
+# El resto de ORBIE funciona sin esto. poder_creativo con accion='animacion'
+# (CSS) no requiere moviepy y funciona siempre.
+
+moviepy==2.2.1
