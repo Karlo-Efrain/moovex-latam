@@ -1360,12 +1360,12 @@ def poder_analisis_mercado(params: dict) -> dict:
 
 def poder_buscar_web(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_buscar_web_v2"""
-    from powers_legacy import poder_buscar_web_v2
+    from legacy_impl import poder_buscar_web_v2
     return poder_buscar_web_v2(params)
 
 def poder_imagenes(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_imagenes_v2"""
-    from powers_legacy import poder_imagenes_v2
+    from legacy_impl import poder_imagenes_v2
     return poder_imagenes_v2(params)
 
 def poder_integraciones(params: dict) -> dict:
@@ -1437,7 +1437,7 @@ def poder_diseno_curricular(params: dict) -> dict:
 
 def poder_creativo(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_creativo_v2"""
-    from powers_legacy import poder_creativo_v2
+    from legacy_impl import poder_creativo_v2
     return poder_creativo_v2(params)
 
 def poder_creacion_literaria(params: dict) -> dict:
@@ -1496,7 +1496,7 @@ def poder_ingenieria(params: dict) -> dict:
 
 def poder_diseno(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_diseno_v2"""
-    from powers_legacy import poder_diseno_v2
+    from legacy_impl import poder_diseno_v2
     return poder_diseno_v2(params)
 
 def poder_clonacion_web(params: dict) -> dict:
@@ -1611,12 +1611,12 @@ def poder_gestion_portafolio(params: dict) -> dict:
 # ===== FASE 2b — Wrappers que faltaban =====
 def poder_traducir_texto(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_traducir_texto_v2"""
-    from powers_legacy import poder_traducir_texto_v2
+    from legacy_impl import poder_traducir_texto_v2
     return poder_traducir_texto_v2(params)
 
 def poder_buscar(params: dict) -> dict:
     """Wrapper: delega a powers_legacy.poder_buscar_v2"""
-    from powers_legacy import poder_buscar_v2
+    from legacy_impl import poder_buscar_v2
     return poder_buscar_v2(params)
 
 def poder_analizar_financiero(params: dict) -> dict:
