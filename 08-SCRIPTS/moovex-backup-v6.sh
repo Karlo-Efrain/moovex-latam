@@ -22,8 +22,8 @@ mkdir -p "$DEST"
 echo "[$(date)] Iniciando backup en $DEST"
 
 # 1. SQLite (jobs.db)
-if [ -f "${ROOT}/09-DATA/jobs/jobs.db" ]; then
-    cp "${ROOT}/09-DATA/jobs/jobs.db" "${DEST}/jobs.db"
+if [ -f "${ROOT}/../moovex-runtime/data/jobs/jobs.db" ]; then
+    cp "${ROOT}/../moovex-runtime/data/jobs/jobs.db" "${DEST}/jobs.db"
     echo "  ✓ jobs.db"
 fi
 
@@ -32,11 +32,11 @@ export PGPASSWORD="${PG_PASSWORD:?PG_PASSWORD no definida}"
 pg_dump -h 127.0.0.1 -U moovex -d moovex -Fc -f "${DEST}/moovex.dump" 2>/dev/null && echo "  ✓ moovex.dump" || echo "  ✗ pg_dump falló"
 
 # 3. Uploads + Reports (solo archivos, no carpetas vacías)
-if [ -d "${ROOT}/09-DATA/uploads" ]; then
-    tar -czf "${DEST}/uploads.tar.gz" -C "${ROOT}/09-DATA" uploads 2>/dev/null && echo "  ✓ uploads.tar.gz"
+if [ -d "${ROOT}/../moovex-runtime/data/uploads" ]; then
+    tar -czf "${DEST}/uploads.tar.gz" -C "${ROOT}/../moovex-runtime/data" uploads 2>/dev/null && echo "  ✓ uploads.tar.gz"
 fi
-if [ -d "${ROOT}/09-DATA/reports" ]; then
-    tar -czf "${DEST}/reports.tar.gz" -C "${ROOT}/09-DATA" reports 2>/dev/null && echo "  ✓ reports.tar.gz"
+if [ -d "${ROOT}/../moovex-runtime/data/reports" ]; then
+    tar -czf "${DEST}/reports.tar.gz" -C "${ROOT}/../moovex-runtime/data" reports 2>/dev/null && echo "  ✓ reports.tar.gz"
 fi
 
 # 4. Config + Seguridad
@@ -46,7 +46,7 @@ tar -czf "${DEST}/config.tar.gz" -C "${ROOT}" 05-CONFIG 14-SEGURIDAD 2>/dev/null
 tar -czf "${DEST}/systemd.tar.gz" -C /etc/systemd/system moovex-moovnet.service moovex-orchestrator.service 2>/dev/null && echo "  ✓ systemd.tar.gz"
 
 # 6. Logs (últimos 7 días)
-find "${ROOT}/06-LOGS" -name "*.log" -mtime -7 -print0 2>/dev/null | tar -czf "${DEST}/logs.tar.gz" --null -T - 2>/dev/null && echo "  ✓ logs.tar.gz"
+find "${ROOT}/../moovex-runtime/logs" -name "*.log" -mtime -7 -print0 2>/dev/null | tar -czf "${DEST}/logs.tar.gz" --null -T - 2>/dev/null && echo "  ✓ logs.tar.gz"
 
 # 7. Cifrar todo con age
 AGE_PUB="/etc/moovex/age.pub"

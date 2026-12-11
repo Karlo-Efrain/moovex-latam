@@ -947,7 +947,7 @@ def poder_generar_pagina(params: dict) -> dict:
     titulo = params.get("titulo", "MOOVEX")
     contenido = params.get("contenido", "")
     nombre = params.get("nombre", "pagina") + ".html"
-    public = "/home/opc/moovex-latam-v3/09-DATA/public"
+    public = "/home/opc/moovex-runtime/data/public"
     os.makedirs(public, exist_ok=True)
     ruta = os.path.join(public, nombre)
     with open(ruta, "w", encoding="utf-8") as f:
@@ -2078,7 +2078,7 @@ def poder_investigar(params: dict) -> dict:
         return _error("investigar", "E_WEB", str(e))
 def poder_aprender(params: dict) -> dict:
     import json, os
-    db_path = "/home/opc/moovex-latam-v3/09-DATA/orbie_aprendizaje.json"
+    db_path = "/home/opc/moovex-runtime/data/orbie_aprendizaje.json"
     if not os.path.exists(db_path):
         with open(db_path, "w") as f: json.dump({}, f)
     with open(db_path, "r") as f: db = json.load(f)
@@ -2091,7 +2091,7 @@ def poder_aprender(params: dict) -> dict:
 
 def poder_escuchar(params: dict) -> dict:
     import json, os
-    buzon_path = "/home/opc/moovex-latam-v3/09-DATA/orbie_buzon.json"
+    buzon_path = "/home/opc/moovex-runtime/data/orbie_buzon.json"
     if not os.path.exists(buzon_path):
         return _ok("escuchar", {"mensajes": []})
     with open(buzon_path, "r") as f: mensajes = json.load(f)

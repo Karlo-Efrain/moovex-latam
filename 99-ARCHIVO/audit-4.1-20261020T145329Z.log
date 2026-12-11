@@ -1,0 +1,424 @@
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ echo "=== Inicio auditoría 4.1 | $(date -u) | host=$(hostname) | user=$(whoami) ==="
+[?2004l=== Inicio auditoría 4.1 | Tue Oct 20 02:53:30 PM UTC 2026 | host=red-principal | user=opc ===
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ PS C:\Users\Karlo_Velasquez.OADOMAIN>
+[?2004l-bash: syntax error near unexpected token `newline'
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ PS C:\Users\Karlo_Velasquez.OADOMAIN> ssh jarvis
+[?2004l-bash: PS: command not found
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ Last login: Mon Oct 19 14:08:26 2026 from 200.31.163.98
+[?2004l-bash: Last: command not found
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ [opc@red-principal ~]$ export AUDIT_TS=$(date -u +%Y%m%dT%H%M%SZ)
+[?2004l-bash: [opc@red-principal: command not found
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ 4.1-$A[opc@red-principal ~]$ export AUDIT_LOG="$HOME/audit-4.1-$AUDIT_TS.log"
+[?2004l-bash: 4.1-[opc@red-principal: command not found
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ [opc@red-principal ~]$ exec > >(tee -a "$AUDIT_LOG") 2>&1
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ [opc@red-principal ~]$ echo "=== Inicio auditoría 4.1 | $(date -u) | host=$(hostname) | user=$(whoami) ==="
+[?2004l-bash: [opc@red-principal: command not found
+-bash: [opc@red-principal: command not found
+-bash: [opc@red-principal: command not found
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ === Inicio auditoría 4.1 | Tue Oct 20 02:53:30 PM UTC 2026 | host=red-principal | user=opc ===
+[?2004l-bash: Tue: command not found
+-bash: ===: command not found
+-bash: ===: command not found
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ [opc@red-principal ~]$
+[?2004l-bash: [opc@red-principal: command not found
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ # Búsqueda acotada a la zona de trabajo habitual (rápida)
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ find /home/opc -type f \( -name "*.db" -o -name "*.sqlite" -o -name "*.sqlite3" \) \
+[?2004l[?2004h>   -size +100M 2>/dev/null -exec ls -lh {} \;
+[?2004l-rw-r--r--. 1 opc opc 3.4G Oct 20 08:52 /home/opc/moovex-latam/data/moovex_db.sqlite
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ 
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ # Búsqueda global (más lenta; puede tardar un par de minutos)
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ sudo find / -xdev -type f \( -name "*.db" -o -name "*.sqlite" -o -name "*.sqlite3" \) \
+[?2004l[?2004h>   -size +100M 2>/dev/null -exec ls -lh {} \;
+[?2004l-rw-r--r--. 1 root root 258M Oct 16 08:03 /var/lib/rpm/rpmdb.sqlite
+-rw-r--r--. 1 opc opc 3.4G Oct 20 08:52 /home/opc/moovex-latam/data/moovex_db.sqlite
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ DB=/home/opc/moovex-latam/data/moovex_db.sqlite
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ 
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ # 1) Tamaño exacto en bytes y archivos WAL/SHM
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ ls -l --block-size=1 "$DB" "$DB"-wal "$DB"-shm 2>/dev/null
+[?2004l-rw-r--r--. 1 opc opc 3636748288 Oct 20 08:52 /home/opc/moovex-latam/data/moovex_db.sqlite
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ stat -c '%n  %s bytes  mtime=%y' "$DB" "$DB"-wal "$DB"-shm 2>/dev/null
+[?2004l/home/opc/moovex-latam/data/moovex_db.sqlite  3636748288 bytes  mtime=2026-10-20 08:52:33.711597704 -0600
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ 
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ # 2) Modo de journal y coherencia de tamaño (¿WAL activo?)
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ sqlite3 "$DB" "PRAGMA journal_mode;"
+[?2004ldelete
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ sqlite3 "$DB" "PRAGMA page_size; PRAGMA page_count; PRAGMA freelist_count;"
+[?2004l4096
+887878
+0
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ sqlite3 "$DB" "SELECT (SELECT * FROM pragma_page_size())*(SELECT * FROM pragma_page_count()) AS bytes_logicos;"
+[?2004l3636748288
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ 
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ # 3) ¿Está la base en uso ahora mismo?
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ sudo lsof "$DB" 2>/dev/null | head
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ # Programación
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ crontab -l 2>/dev/null
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ sudo ls -l /etc/cron.d /etc/cron.daily /etc/cron.hourly 2>/dev/null
+[?2004l/etc/cron.d:
+total 4
+-rw-r--r--. 1 root root 128 Mar 10  2026 0hourly
+
+/etc/cron.daily:
+total 0
+
+/etc/cron.hourly:
+total 4
+-rwxr-xr-x. 1 root root 610 Mar 10  2026 0anacron
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ systemctl list-timers --all 2>/dev/null | grep -iE 'backup|sqlite|moovex|jarvis'
+[?2004lTue 2026-10-20 08:57:33 CST 2min 37s left Tue 2026-10-20 08:52:33 CST 2min 22s ago moovex-scheduler.timer                           moovex-scheduler.service
+Tue 2026-10-20 09:00:00 CST 5min left     Tue 2026-10-20 08:00:33 CST 54min ago    moovex-backup.timer                              moovex-backup.service
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ 
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ # Scripts que respalden esta base
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ sudo grep -rIn --include='*.sh' --include='*.py' --include='*.service' \
+[?2004l[?2004h>   -e 'moovex_db' -e '\.backup' -e 'VACUUM INTO' -e 'sqlite3_rsync' \
+[?2004l[?2004h>   /home/opc /etc /opt 2>/dev/null | head -40
+[?2004l/home/opc/moovex-latam/scripts/seed_fase2.py:4:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/scripts/seed_fase2b.py:4:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/scripts/seed_fase2c.py:4:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/scripts/seed_fase2d.py:4:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/scripts/seed_strc.py:4:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/scripts/seed_top100_coingecko.py:5:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/scripts/seed_yahoo_all.py:4:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/scripts/seed_expansion.py:4:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/scripts/seed_binance_top20.py:4:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/scripts/regenerate_explanations.py:10:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/scripts/generate_report.py:5:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/scripts/seed_fuentes_f7.py:12:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/scripts/depurar_fuentes_coinbase.py:27:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/scripts/backtest.py:28:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/tests/test_capa1.py:9:DB = Path('/home/opc/moovex-latam/data/moovex_db.sqlite')
+/home/opc/moovex-latam/tests/test_fase2.py:5:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/src/ingestion/coingecko.py:10:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/src/ingestion/yahoo.py:9:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/src/ingestion/binance_ohlcv.py:9:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/src/ingestion/coinmarketcap.py:21:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/src/analytics/calc_market_metrics.py:8:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/src/analytics/calc_technicals.py:10:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/src/analytics/calc_market_regime.py:7:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/src/analytics/calc_moovex_score.py:8:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/src/signals/generate_signals.py:7:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/src/signals/calc_edge_levels.py:8:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/moovex-latam/src/scheduler/scheduler.py:27:DB = BASE + '/data/moovex_db.sqlite'
+/home/opc/moovex-latam/src/skills/reportes_moovex.py:13:DB = BASE + '/data/moovex_db.sqlite'
+/home/opc/moovex-latam/src/skills/recordatorios_familiares.py:17:DB = BASE + '/data/moovex_db.sqlite'
+/home/opc/moovex-latam/src/config.py:24:RUTA_DB = RUTA_DATA + '/moovex_db.sqlite'
+/home/opc/moovex-latam/DEEPSEEK/generar_dossier_word.py:13:DB = os.path.join(RAIZ, "data/moovex_db.sqlite")
+/home/opc/moovex-backup.sh:49:        sqlite3 "$BASE/data/moovex_db.sqlite" "VACUUM INTO '$TMP'"
+/home/opc/backups_hourly/lite/2026-10-20_05/src/skills/reportes_moovex.py:13:DB = BASE + '/data/moovex_db.sqlite'
+/home/opc/backups_hourly/lite/2026-10-20_05/src/skills/recordatorios_familiares.py:17:DB = BASE + '/data/moovex_db.sqlite'
+/home/opc/backups_hourly/lite/2026-10-20_05/src/ingestion/coinmarketcap.py:21:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/backups_hourly/lite/2026-10-20_05/src/ingestion/coingecko.py:10:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/backups_hourly/lite/2026-10-20_05/src/ingestion/yahoo.py:9:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/backups_hourly/lite/2026-10-20_05/src/ingestion/binance_ohlcv.py:9:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+/home/opc/backups_hourly/lite/2026-10-20_05/src/scheduler/scheduler.py:27:DB = BASE + '/data/moovex_db.sqlite'
+/home/opc/backups_hourly/lite/2026-10-20_05/src/analytics/calc_market_metrics.py:8:DB = '/home/opc/moovex-latam/data/moovex_db.sqlite'
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ # Buscar respaldos por tamaño característico (300–500 MB y 3–10 MB)
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ sudo find /home/opc /var/backups /opt -type f \( -name "*moovex*" -o -name "*.db.bak" -o -name "*.sqlite.*" -o -name "*.db.gz" -o -name "*.db.zst" \) \
+[?2004l[?2004h>   2>/dev/null -printf '%TY-%Tm-%Td %TH:%TM  %10s  %p\n' | sort | tail -40
+[?2004l2026-10-09 14:30        8324  /home/opc/moovex-latam/src/analytics/calc_moovex_score.py
+2026-10-09 14:31        7328  /home/opc/moovex-latam/src/analytics/__pycache__/calc_moovex_score.cpython-39.pyc
+2026-10-09 16:49          88  /home/opc/moovex-start-harness.sh
+2026-10-10 09:49        1040  /home/opc/moovex-cleanup.sh
+2026-10-14 07:39         280  /home/opc/moovex-cleanup.log
+2026-10-15 07:40        1612  /home/opc/moovex-backup.sh.bak-antes-fix
+2026-10-15 07:41        1813  /home/opc/moovex-backup.sh
+2026-10-15 08:41         109  /home/opc/moovex-start-scheduler.sh
+2026-10-16 07:54         238  /home/opc/moovex-start-router.sh.bak-faseA
+2026-10-16 07:58         240  /home/opc/moovex-start-router.sh
+2026-10-19 12:02   451530822  /home/opc/backups_hourly/db/2026-10-19_12.sqlite.gz
+2026-10-19 18:02   451526128  /home/opc/backups_hourly/db/2026-10-19_18.sqlite.gz
+2026-10-20 00:02   451524480  /home/opc/backups_hourly/db/2026-10-20_00.sqlite.gz
+2026-10-20 05:00        1483  /home/opc/backups_hourly/lite/2026-10-20_05/migrations/011_capa4_calc_moovex_scores.sql
+2026-10-20 05:00         217  /home/opc/backups_hourly/lite/2026-10-20_05/systemd/moovex-scheduler.timer
+2026-10-20 05:00         469  /home/opc/backups_hourly/lite/2026-10-20_05/systemd/moovex-scheduler.service
+2026-10-20 05:00        5301  /home/opc/backups_hourly/lite/2026-10-20_05/src/skills/reportes_moovex.py
+2026-10-20 05:00        7328  /home/opc/backups_hourly/lite/2026-10-20_05/src/analytics/__pycache__/calc_moovex_score.cpython-39.pyc
+2026-10-20 05:00        8324  /home/opc/backups_hourly/lite/2026-10-20_05/src/analytics/calc_moovex_score.py
+2026-10-20 06:00        1483  /home/opc/backups_hourly/lite/2026-10-20_06/migrations/011_capa4_calc_moovex_scores.sql
+2026-10-20 06:00         217  /home/opc/backups_hourly/lite/2026-10-20_06/systemd/moovex-scheduler.timer
+2026-10-20 06:00         469  /home/opc/backups_hourly/lite/2026-10-20_06/systemd/moovex-scheduler.service
+2026-10-20 06:00        5301  /home/opc/backups_hourly/lite/2026-10-20_06/src/skills/reportes_moovex.py
+2026-10-20 06:00        7328  /home/opc/backups_hourly/lite/2026-10-20_06/src/analytics/__pycache__/calc_moovex_score.cpython-39.pyc
+2026-10-20 06:00        8324  /home/opc/backups_hourly/lite/2026-10-20_06/src/analytics/calc_moovex_score.py
+2026-10-20 06:02   451530531  /home/opc/backups_hourly/db/2026-10-20_06.sqlite.gz
+2026-10-20 07:00        1483  /home/opc/backups_hourly/lite/2026-10-20_07/migrations/011_capa4_calc_moovex_scores.sql
+2026-10-20 07:00         217  /home/opc/backups_hourly/lite/2026-10-20_07/systemd/moovex-scheduler.timer
+2026-10-20 07:00         469  /home/opc/backups_hourly/lite/2026-10-20_07/systemd/moovex-scheduler.service
+2026-10-20 07:00        5301  /home/opc/backups_hourly/lite/2026-10-20_07/src/skills/reportes_moovex.py
+2026-10-20 07:00        7328  /home/opc/backups_hourly/lite/2026-10-20_07/src/analytics/__pycache__/calc_moovex_score.cpython-39.pyc
+2026-10-20 07:00        8324  /home/opc/backups_hourly/lite/2026-10-20_07/src/analytics/calc_moovex_score.py
+2026-10-20 08:00        1483  /home/opc/backups_hourly/lite/2026-10-20_08/migrations/011_capa4_calc_moovex_scores.sql
+2026-10-20 08:00         217  /home/opc/backups_hourly/lite/2026-10-20_08/systemd/moovex-scheduler.timer
+2026-10-20 08:00         469  /home/opc/backups_hourly/lite/2026-10-20_08/systemd/moovex-scheduler.service
+2026-10-20 08:00        5301  /home/opc/backups_hourly/lite/2026-10-20_08/src/skills/reportes_moovex.py
+2026-10-20 08:00        7328  /home/opc/backups_hourly/lite/2026-10-20_08/src/analytics/__pycache__/calc_moovex_score.cpython-39.pyc
+2026-10-20 08:00        7502  /home/opc/moovex-backup.log
+2026-10-20 08:00        8324  /home/opc/backups_hourly/lite/2026-10-20_08/src/analytics/calc_moovex_score.py
+2026-10-20 08:52  3636748288  /home/opc/moovex-latam/data/moovex_db.sqlite
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ 
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ # Si ya sabes el directorio (ajústalo)
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ BK=/home/opc/moovex-latam/backups   # <-- AJUSTA si es otro
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ ls -lh --time-style=long-iso "$BK" 2>/dev/null | tail -30
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ find "$BK" -type f -mtime -2 -printf '%TY-%Tm-%Td %TH:%TM  %10s  %p\n' 2>/dev/null | sort | tail -30
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ sudo cat /home/opc/moovex-backup.sh
+[?2004l#!/bin/bash
+# MOOVEX Backup v2 - Lite cada hora + DB cada 6h (rotacion corta)
+# JARVIS - 2026-10-10
+set -e
+
+BASE="/home/opc/moovex-latam"
+BACKUP_BASE="/home/opc/backups_hourly"
+TIMESTAMP=$(date +%Y-%m-%d_%H)
+DAY=$(date +%Y-%m-%d)
+HOUR=$(date +%H)
+
+# Rotacion corta: maximo 4 de cada uno
+ROTATE_LITE=4
+ROTATE_DB=4
+
+mkdir -p "$BACKUP_BASE/lite" "$BACKUP_BASE/db"
+
+# ===== 1. Lite cada hora =====
+LITE_DIR="$BACKUP_BASE/lite/$TIMESTAMP"
+mkdir -p "$LITE_DIR"
+
+for dir in docs src scripts systemd migrations sql tests; do
+    [ -d "$BASE/$dir" ] && cp -r "$BASE/$dir" "$LITE_DIR/" 2>/dev/null
+done
+
+for file in AGENTS.md reporte.html; do
+    [ -f "$BASE/$file" ] && cp "$BASE/$file" "$LITE_DIR/" 2>/dev/null
+done
+
+# .env solo si existe, con permisos restrictivos
+if [ -f "$BASE/.env" ]; then
+    cp "$BASE/.env" "$LITE_DIR/.env" 2>/dev/null
+    chmod 600 "$LITE_DIR/.env" 2>/dev/null || true
+fi
+
+# Excluir material educativo estatico (no cambia, ya esta en DB backup)
+rm -rf "$LITE_DIR/docs/bases_educativas" 2>/dev/null || true
+rm -rf "$LITE_DIR/docs/bases_educativas_texto" 2>/dev/null || true
+
+cd "$BACKUP_BASE/lite"
+ls -dt */ 2>/dev/null | tail -n +$((ROTATE_LITE + 1)) | xargs rm -rf 2>/dev/null || true
+
+# ===== 2. DB cada 6h =====
+if [ "$HOUR" = "00" ] || [ "$HOUR" = "06" ] || [ "$HOUR" = "12" ] || [ "$HOUR" = "18" ]; then
+    DB_FILE="$BACKUP_BASE/db/${DAY}_${HOUR}.sqlite.gz"
+    
+    if [ ! -f "$DB_FILE" ]; then
+        TMP="/tmp/moovex_bk_$$.sqlite"
+        sqlite3 "$BASE/data/moovex_db.sqlite" "VACUUM INTO '$TMP'"
+        gzip -c "$TMP" > "$DB_FILE"
+        rm -f "$TMP"
+        
+        cd "$BACKUP_BASE/db"
+        ls -t *.sqlite.gz 2>/dev/null | tail -n +$((ROTATE_DB + 1)) | xargs rm -f 2>/dev/null || true
+    fi
+fi
+
+echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) Backup OK" >> /home/opc/moovex-backup.log
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ sudo tail -80 /home/opc/moovex-backup.log
+[?2004l2026-10-17T07:00:03Z Backup OK
+2026-10-17T08:00:38Z Backup OK
+2026-10-17T09:00:41Z Backup OK
+2026-10-17T10:00:28Z Backup OK
+2026-10-17T11:00:27Z Backup OK
+2026-10-17T12:01:25Z Backup OK
+2026-10-17T13:00:41Z Backup OK
+2026-10-17T14:00:03Z Backup OK
+2026-10-17T15:00:03Z Backup OK
+2026-10-17T16:00:31Z Backup OK
+2026-10-17T17:00:41Z Backup OK
+2026-10-17T18:01:42Z Backup OK
+2026-10-17T19:00:39Z Backup OK
+2026-10-17T20:00:29Z Backup OK
+2026-10-17T21:00:03Z Backup OK
+2026-10-17T22:00:41Z Backup OK
+2026-10-17T23:00:31Z Backup OK
+2026-10-18T00:01:29Z Backup OK
+2026-10-18T01:00:41Z Backup OK
+2026-10-18T02:00:00Z Backup OK
+2026-10-18T03:00:29Z Backup OK
+2026-10-18T04:00:19Z Backup OK
+2026-10-18T05:00:04Z Backup OK
+2026-10-18T06:01:59Z Backup OK
+2026-10-18T07:00:03Z Backup OK
+2026-10-18T08:00:41Z Backup OK
+2026-10-18T09:00:03Z Backup OK
+2026-10-18T10:00:41Z Backup OK
+2026-10-18T11:00:33Z Backup OK
+2026-10-18T12:01:51Z Backup OK
+2026-10-18T13:00:41Z Backup OK
+2026-10-18T14:00:03Z Backup OK
+2026-10-18T15:00:41Z Backup OK
+2026-10-18T16:00:29Z Backup OK
+2026-10-18T17:00:03Z Backup OK
+2026-10-18T18:01:59Z Backup OK
+2026-10-18T19:00:41Z Backup OK
+2026-10-18T20:00:30Z Backup OK
+2026-10-18T21:00:33Z Backup OK
+2026-10-18T22:00:41Z Backup OK
+2026-10-18T23:00:41Z Backup OK
+2026-10-19T00:01:27Z Backup OK
+2026-10-19T01:00:33Z Backup OK
+2026-10-19T02:00:26Z Backup OK
+2026-10-19T03:00:34Z Backup OK
+2026-10-19T04:00:19Z Backup OK
+2026-10-19T05:00:41Z Backup OK
+2026-10-19T06:01:32Z Backup OK
+2026-10-19T07:00:05Z Backup OK
+2026-10-19T08:00:41Z Backup OK
+2026-10-19T09:00:03Z Backup OK
+2026-10-19T10:00:36Z Backup OK
+2026-10-19T11:00:03Z Backup OK
+2026-10-19T12:01:45Z Backup OK
+2026-10-19T13:00:41Z Backup OK
+2026-10-19T14:00:41Z Backup OK
+2026-10-19T15:00:04Z Backup OK
+2026-10-19T16:00:00Z Backup OK
+2026-10-19T17:00:27Z Backup OK
+2026-10-19T18:02:13Z Backup OK
+2026-10-19T19:00:18Z Backup OK
+2026-10-19T20:00:11Z Backup OK
+2026-10-19T21:00:09Z Backup OK
+2026-10-19T22:00:05Z Backup OK
+2026-10-19T23:00:01Z Backup OK
+2026-10-20T00:02:26Z Backup OK
+2026-10-20T01:00:03Z Backup OK
+2026-10-20T02:00:03Z Backup OK
+2026-10-20T03:00:03Z Backup OK
+2026-10-20T04:00:41Z Backup OK
+2026-10-20T05:00:34Z Backup OK
+2026-10-20T06:02:27Z Backup OK
+2026-10-20T07:00:41Z Backup OK
+2026-10-20T08:00:09Z Backup OK
+2026-10-20T09:00:03Z Backup OK
+2026-10-20T10:00:04Z Backup OK
+2026-10-20T11:00:02Z Backup OK
+2026-10-20T12:02:24Z Backup OK
+2026-10-20T13:00:03Z Backup OK
+2026-10-20T14:00:33Z Backup OK
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ ls -lh --time-style=long-iso /home/opc/backups_hourly/db/
+[?2004ltotal 1.7G
+-rw-r--r--. 1 opc opc 431M 2026-10-19 12:02 2026-10-19_12.sqlite.gz
+-rw-r--r--. 1 opc opc 431M 2026-10-19 18:02 2026-10-19_18.sqlite.gz
+-rw-r--r--. 1 opc opc 431M 2026-10-20 00:02 2026-10-20_00.sqlite.gz
+-rw-r--r--. 1 opc opc 431M 2026-10-20 06:02 2026-10-20_06.sqlite.gz
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ ls -1 /home/opc/backups_hourly/db/ | wc -l
+[?2004l4
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ LATEST=$(ls -1t /home/opc/backups_hourly/db/*.sqlite.gz | head -1)
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ echo "$LATEST"
+[?2004l/home/opc/backups_hourly/db/2026-10-20_06.sqlite.gz
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ WORK=$(mktemp -d /tmp/restore-test.XXXX)
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ gunzip -c "$LATEST" > "$WORK/restored.db"
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ sha256sum "$LATEST" "$WORK/restored.db"
+[?2004l0eddfeaa10cdf269e212426768295e0a9e2c22e9ff4dad0f2abd3ed4c1684c39  /home/opc/backups_hourly/db/2026-10-20_06.sqlite.gz
+14d63cb4c8de4ae2b25b11f8956699aaff512c88fd8f49b875ca2d717855437e  /tmp/restore-test.LwWi/restored.db
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ sqlite3 "$WORK/restored.db" "PRAGMA integrity_check;"
+[?2004lok
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ sqlite3 "$WORK/restored.db" "SELECT count(*) FROM sqlite_master WHERE type='table';"
+[?2004l39
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ sqlite3 "$WORK/restored.db" "SELECT name FROM sqlite_master WHERE type='table' ORDER BY 1;" | head -20
+[?2004lasset_status_history
+audit_log
+calc_indicators
+calc_m1_macro
+calc_market_metrics
+calc_market_regime
+calc_modulos
+calc_moovex_scores
+calc_runs
+calc_technicals
+contenido_educativo
+edge_signals
+mst_asset_capabilities
+mst_asset_sources
+mst_assets
+mst_capabilities
+mst_markets
+mst_sources
+mst_tables
+qa_exclusiones
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ echo "Restauración técnica en $WORK"
+[?2004lRestauración técnica en /tmp/restore-test.LwWi
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ 
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ 
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ # 1) ¿Hay cifrado o copia offsite en el script o el timer?
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ sudo grep -nE 'gpg|age |openssl|oci os object|aws s3|rclone|scp|rsync' \
+[?2004l[?2004h>   /home/opc/moovex-backup.sh /etc/systemd/system/moovex-backup.* 2>/dev/null
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ 
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ # 2) Ver el script completo para ver rotación y compresión
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ sudo cat /home/opc/moovex-backup.sh
+[?2004l#!/bin/bash
+# MOOVEX Backup v2 - Lite cada hora + DB cada 6h (rotacion corta)
+# JARVIS - 2026-10-10
+set -e
+
+BASE="/home/opc/moovex-latam"
+BACKUP_BASE="/home/opc/backups_hourly"
+TIMESTAMP=$(date +%Y-%m-%d_%H)
+DAY=$(date +%Y-%m-%d)
+HOUR=$(date +%H)
+
+# Rotacion corta: maximo 4 de cada uno
+ROTATE_LITE=4
+ROTATE_DB=4
+
+mkdir -p "$BACKUP_BASE/lite" "$BACKUP_BASE/db"
+
+# ===== 1. Lite cada hora =====
+LITE_DIR="$BACKUP_BASE/lite/$TIMESTAMP"
+mkdir -p "$LITE_DIR"
+
+for dir in docs src scripts systemd migrations sql tests; do
+    [ -d "$BASE/$dir" ] && cp -r "$BASE/$dir" "$LITE_DIR/" 2>/dev/null
+done
+
+for file in AGENTS.md reporte.html; do
+    [ -f "$BASE/$file" ] && cp "$BASE/$file" "$LITE_DIR/" 2>/dev/null
+done
+
+# .env solo si existe, con permisos restrictivos
+if [ -f "$BASE/.env" ]; then
+    cp "$BASE/.env" "$LITE_DIR/.env" 2>/dev/null
+    chmod 600 "$LITE_DIR/.env" 2>/dev/null || true
+fi
+
+# Excluir material educativo estatico (no cambia, ya esta en DB backup)
+rm -rf "$LITE_DIR/docs/bases_educativas" 2>/dev/null || true
+rm -rf "$LITE_DIR/docs/bases_educativas_texto" 2>/dev/null || true
+
+cd "$BACKUP_BASE/lite"
+ls -dt */ 2>/dev/null | tail -n +$((ROTATE_LITE + 1)) | xargs rm -rf 2>/dev/null || true
+
+# ===== 2. DB cada 6h =====
+if [ "$HOUR" = "00" ] || [ "$HOUR" = "06" ] || [ "$HOUR" = "12" ] || [ "$HOUR" = "18" ]; then
+    DB_FILE="$BACKUP_BASE/db/${DAY}_${HOUR}.sqlite.gz"
+    
+    if [ ! -f "$DB_FILE" ]; then
+        TMP="/tmp/moovex_bk_$$.sqlite"
+        sqlite3 "$BASE/data/moovex_db.sqlite" "VACUUM INTO '$TMP'"
+        gzip -c "$TMP" > "$DB_FILE"
+        rm -f "$TMP"
+        
+        cd "$BACKUP_BASE/db"
+        ls -t *.sqlite.gz 2>/dev/null | tail -n +$((ROTATE_DB + 1)) | xargs rm -f 2>/dev/null || true
+    fi
+fi
+
+echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) Backup OK" >> /home/opc/moovex-backup.log
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ 
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ # 3) Comparar tablas producción vs respaldo (debe dar 39 y 39)
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ sqlite3 /home/opc/moovex-latam/data/moovex_db.sqlite \
+[?2004l[?2004h>   "SELECT count(*) FROM sqlite_master WHERE type='table';"
+[?2004l39
+]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ set -euo pipefail
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $*" >> /home/opc/moovex-backup.log; }
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ trap 'log "ERROR línea $LINENO"' ERR
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ # tras lite:
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ log "LITE OK"
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ # tras db (dentro del if):
+[?2004l]0;opc@red-principal:~[?2004h[opc@red-principal ~]$ log "DB OK file=$DB_FILE size=$(stat -c%s "$DB_FILE")"
+[?2004l-bash: DB_FILE: unbound variable

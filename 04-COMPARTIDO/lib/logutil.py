@@ -7,7 +7,7 @@ import re
 from logging.handlers import TimedRotatingFileHandler
 from pathlib import Path
 
-LOG_ROOT = Path("/home/opc/moovex-latam-v3/06-LOGS")
+LOG_ROOT = Path("/home/opc/moovex-runtime/logs")
 
 # Enmascara cadenas que parezcan claves (>=20 chars alfanuméricos/_-)
 SECRET_RE = re.compile(r'([A-Za-z0-9_\-]{20,})')

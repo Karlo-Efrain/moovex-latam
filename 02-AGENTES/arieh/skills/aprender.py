@@ -1,6 +1,6 @@
 import json, os
 
-DB_PATH = "/home/opc/moovex-latam-v3/09-DATA/arieh_aprendizaje.json"
+DB_PATH = "/home/opc/moovex-runtime/data/arieh_aprendizaje.json"
 
 def analizar(*args, **kwargs) -> dict:
     try:

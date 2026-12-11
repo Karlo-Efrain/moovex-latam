@@ -2,7 +2,7 @@ import os
 import json
 from datetime import datetime
 
-CONVERSATIONS_DIR = "/home/opc/moovex-latam-v3/09-DATA/workspace/conversations"
+CONVERSATIONS_DIR = "/home/opc/moovex-runtime/data/workspace/conversations"
 
 def guardar_mensaje(rol, texto):
     """Guarda un mensaje en el historial del día."""

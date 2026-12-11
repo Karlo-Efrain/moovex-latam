@@ -32,7 +32,7 @@ PROVIDERS = {
 }
 
 
-_LLM_LOG = Path("/home/opc/moovex-latam-v3/06-LOGS/llm_calls.jsonl")
+_LLM_LOG = Path("/home/opc/moovex-runtime/logs/llm_calls.jsonl")
 
 
 def _log_llm_call(agente, provider, model, poder, latencia_ms, ok, error=None):

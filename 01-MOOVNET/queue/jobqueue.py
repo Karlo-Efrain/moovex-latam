@@ -5,7 +5,7 @@ import time
 import uuid
 from pathlib import Path
 
-DB = Path("/home/opc/moovex-latam-v3/09-DATA/jobs/jobs.db")
+DB = Path("/home/opc/moovex-runtime/data/jobs/jobs.db")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS jobs (

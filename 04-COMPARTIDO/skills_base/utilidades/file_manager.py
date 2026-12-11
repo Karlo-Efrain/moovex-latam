@@ -2,7 +2,7 @@ import os
 import shutil
 
 # Carpeta raíz permitida para O.R.B.I.S. (seguridad)
-BASE_DIR = "/home/opc/moovex-latam-v3/09-DATA/workspace"
+BASE_DIR = "/home/opc/moovex-runtime/data/workspace"
 
 def _validar_ruta(ruta_relativa):
     """Asegura que la ruta esté dentro de BASE_DIR."""

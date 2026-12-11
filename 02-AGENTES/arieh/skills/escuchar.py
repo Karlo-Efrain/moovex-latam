@@ -1,6 +1,6 @@
 import json, os
 
-BUZON_PATH = "/home/opc/moovex-latam-v3/09-DATA/arieh_buzon.json"
+BUZON_PATH = "/home/opc/moovex-runtime/data/arieh_buzon.json"
 
 def analizar(*args, **kwargs) -> dict:
     try:

@@ -11,7 +11,7 @@ from pathlib import Path
 
 BASE      = Path('/home/opc/moovex-latam-v3')
 WATCHLIST = BASE / '02-AGENTES/arieh/watchlist.json'
-DB_PATH   = BASE / '09-DATA/watchlist/reports.db'
+DB_PATH   = Path('/home/opc/moovex-runtime/data/watchlist/reports.db')
 ARIEH_URL = 'http://localhost:5102/task'
 ALLOWED_ROLES = {'author', 'architect'}
 

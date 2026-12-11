@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path("/home/opc/moovex-latam-v3")
 CATALOG_PATH = ROOT / "05-CONFIG" / "endpoints.yaml"
-LOG_PATH = ROOT / "06-LOGS" / "endpoint_calls.jsonl"
+LOG_PATH = ROOT.parent / "moovex-runtime" / "logs" / "endpoint_calls.jsonl"
 
 
 def _ok(data):

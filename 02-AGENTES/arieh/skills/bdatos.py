@@ -5,7 +5,7 @@ def analizar(*args, **kwargs) -> dict:
     raw = args[0] if args else kwargs
     params = raw.get("params") if isinstance(raw, dict) and "params" in raw else raw
     accion = params.get("accion", "query")
-    db_path = params.get("db_path", "/home/opc/moovex-latam-v3/09-DATA/arieh_bdatos.db")
+    db_path = params.get("db_path", "/home/opc/moovex-runtime/data/arieh_bdatos.db")
     sql = params.get("sql", "")
 
     os.makedirs(os.path.dirname(db_path), exist_ok=True)

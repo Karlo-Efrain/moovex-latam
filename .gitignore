@@ -1,43 +1,25 @@
-# Secretos
+# Secretos (NUNCA se versionan)
 .env
 *.env
 !.env.example
 
-# Python
+# Python (regenerable con pip install)
+venv/
+.venv/
 __pycache__/
 *.pyc
 *.pyo
-venv/
-.venv/
 *.egg-info/
 .pytest_cache/
 
-# Node
+# Node (regenerable con npm install)
 node_modules/
 npm-debug.log*
 
-# Logs
-*.log
-
-# Backups
-*.bak
-*.bak-*
-*.tar.gz
-
-# IDE
+# IDE (configuración personal)
 .vscode/
 .idea/
 
-# OS
+# OS (archivos del sistema operativo)
 .DS_Store
 Thumbs.db
-
-# Backups (no van a Git)
-07-BACKUPS/
-09-DATA/
-06-LOGS/
-
-# Backups y datos (no van a Git)
-07-BACKUPS/
-09-DATA/
-06-LOGS/

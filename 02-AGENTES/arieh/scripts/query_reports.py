@@ -2,7 +2,7 @@
 """Consulta los reportes del análisis diario."""
 import sqlite3, sys
 from pathlib import Path
-DB = Path('/home/opc/moovex-latam-v3/09-DATA/watchlist/reports.db')
+DB = Path('/home/opc/moovex-runtime/data/watchlist/reports.db')
 
 def main():
     if len(sys.argv) < 2:

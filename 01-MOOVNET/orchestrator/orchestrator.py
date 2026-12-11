@@ -36,7 +36,7 @@ PG = {
     "dbname": os.environ.get("PG_DATABASE", "moovex"),
 }
 
-REPORTS_DIR = f"{ROOT}/09-DATA/reports"
+REPORTS_DIR = f"{ROOT}/../moovex-runtime/data/reports"
 
 
 def pg_conn():
@@ -120,7 +120,7 @@ def process_job(job):
                      error={"code": "E_BAD_REQUEST", "detail": f"documento no encontrado: {file_id}"})
         return
     document_id, filename = row
-    file_path = f"{ROOT}/09-DATA/uploads/{file_id}/{filename}"
+    file_path = f"{ROOT}/../moovex-runtime/data/uploads/{file_id}/{filename}"
     LOG.info(f"job {job['id']}: archivo={file_path} document_id={document_id}")
 
     # 2. Extraer texto

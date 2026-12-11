@@ -60,7 +60,7 @@ PG = {
     "dbname": os.environ.get("PG_DATABASE", "moovex"),
 }
 
-UPLOAD_DIR = f"{ROOT}/09-DATA/uploads"
+UPLOAD_DIR = f"{ROOT}/../moovex-runtime/data/uploads"
 
 # FIX OWASP A04: limite de tamano de upload
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
