@@ -133,16 +133,18 @@ for unit in /etc/systemd/system/moovex-*.service /etc/systemd/system/moovex-*.ti
 done
 log "UNITS OK dir=$UNITS_DIR"
 
-# ===== 4. Offsite OCI =====
-if command -v oci >/dev/null 2>&1; then
-    for f in "$BACKUP_BASE/db/daily/"*.age; do
-        [ -f "$f" ] || continue
-        if oci os object put --auth instance_principal --bucket-name "$OCI_BUCKET" --file "$f" --name "db/$(basename "$f")" --force > /dev/null 2>&1; then
-            log "OFFSITE OK file=$(basename "$f")"
-        else
-            log "ERROR offsite file=$(basename "$f")"
-        fi
-    done
+# ===== 4. Offsite OCI (solo cada 6h) =====
+if [ "$HOUR" = "00" ] || [ "$HOUR" = "06" ] || [ "$HOUR" = "12" ] || [ "$HOUR" = "18" ]; then
+    if command -v oci >/dev/null 2>&1; then
+        for f in "$BACKUP_BASE/db/daily/"*.age; do
+            [ -f "$f" ] || continue
+            if env -u PYTHONPATH HOME=/root OCI_CLI_CONFIG_FILE=/root/.oci/config OCI_CLI_SUPPRESS_FILE_PERMISSIONS_WARNING=True oci os object put --auth instance_principal --bucket-name "$OCI_BUCKET" --file "$f" --name "db/$(basename "$f")" --force > /dev/null 2>&1; then
+                log "OFFSITE OK file=$(basename "$f")"
+            else
+                log "ERROR offsite file=$(basename "$f")"
+            fi
+        done
+    fi
 fi
 
 # ===== 5. Chown final =====
