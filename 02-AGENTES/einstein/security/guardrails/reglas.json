@@ -8,7 +8,6 @@
     "poder_verificar_puerto_y_colision": "autonomo",
     "poder_validar_cerebro": "autonomo",
     "poder_notificar": "autonomo",
-    "poder_notificar_orbi": "autonomo",
     "poder_guardrail_check": "autonomo",
     "poder_skill_registry": "confirmar",
     "poder_crear_archivo": "confirmar",
