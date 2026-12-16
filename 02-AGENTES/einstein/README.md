@@ -76,7 +76,6 @@ einstein/
 | `verificar_puerto_y_colision` | autonomo |
 | `validar_cerebro` | autonomo |
 | `notificar` | autonomo |
-| `notificar_orbi` | autonomo |
 | `guardrail_check` | autonomo |
 | `lsp` | autonomo |
 | `contexto_sesion` | autonomo |

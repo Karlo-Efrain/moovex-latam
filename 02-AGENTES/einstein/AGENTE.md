@@ -51,7 +51,6 @@
 | Poder | Guardrail | Descripción |
 |-------|-----------|-------------|
 | `poder_notificar` | autonomo | Log JSONL de acciones |
-| `poder_notificar_orbi` | autonomo | Notifica a Orbi vía HTTP |
 | `poder_guardrail_check` | autonomo | Valida acción propuesta contra guardrails |
 | `poder_trazabilidad` | autonomo | Registra eventos en `logs/audit.jsonl` |
 | `poder_skill_registry` | confirmar | Gestiona `data/skills_registry.json` |
