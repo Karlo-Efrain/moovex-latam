@@ -32,6 +32,8 @@ import uvicorn  # noqa: E402
 
 import poderes as _poderes  # noqa: E402
 from poderes.poder_orquestar import descubrir_cerebros  # noqa: E402
+import logs  # noqa: E402
+import memoria  # noqa: E402
 
 HOST = "127.0.0.1"
 PUERTO = 5107
@@ -74,7 +76,7 @@ def raiz():
         "rol": "orquestador",
         "puerto": PUERTO,
         "version": VERSION,
-        "endpoints": ["/", "/health", "/poderes", "/cerebros",
+        "endpoints": ["/", "/health", "/poderes", "/cerebros", "/ordenes",
                       "POST /invocar", "POST /orden", "POST /task"],
     }
 
@@ -113,9 +115,23 @@ def orden(body: OrdenBody):
                                          "payload": t.payload,
                                          "timeout_s": t.timeout_s or 30})
         resultados.append({"cerebro": t.cerebro, "resultado": r})
+    # Registro de la orden en logs/ordenes.jsonl y memoria de largo plazo
+    logs.registrar_orden(body.objetivo, [t.model_dump() for t in body.tareas],
+                         resultados)
+    try:
+        memoria.guardar("largo", f"orden:{body.objetivo[:80]}",
+                        {"resultados": resultados}, ttl_segundos=None)
+    except Exception:
+        pass
     return {"status": "ok", "cerebro": "newton", "rol": "orquestador",
             "objetivo": body.objetivo, "cerebros": descubrir_cerebros(),
             "resultados": resultados}
+
+
+@app.get("/ordenes")
+def ordenes(limite: int = 20):
+    """Ultimas ordenes recibidas por Newton."""
+    return {"ok": True, "cerebro": "newton", "ordenes": logs.ultimas("ordenes", limite)}
 
 
 @app.post("/task")

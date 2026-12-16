@@ -1,0 +1,57 @@
+"""Registro de actividad de Newton en logs/ordenes.jsonl (JSON Lines)."""
+
+from __future__ import annotations
+
+import json
+import os
+from datetime import datetime, timezone
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+LOGS_DIR = os.path.join(BASE, "logs")
+ORDENES = os.path.join(LOGS_DIR, "ordenes.jsonl")
+AUDIT = os.path.join(LOGS_DIR, "audit.jsonl")
+
+
+def _ts():
+    return datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+
+
+def _append(ruta, entrada):
+    os.makedirs(LOGS_DIR, exist_ok=True)
+    with open(ruta, "a", encoding="utf-8") as f:
+        f.write(json.dumps(entrada, ensure_ascii=False) + "\n")
+
+
+def registrar_orden(objetivo, tareas, resultados=None):
+    entrada = {
+        "ts": _ts(),
+        "objetivo": objetivo,
+        "tareas": [t if isinstance(t, str) else t.get("cerebro")
+                   for t in (tareas or [])],
+        "n_tareas": len(tareas or []),
+        "ok": resultados is not None,
+        "resultados": resultados or [],
+    }
+    _append(ORDENES, entrada)
+    return entrada
+
+
+def auditar(accion, detalle=None):
+    entrada = {"ts": _ts(), "accion": accion, "detalle": detalle or {}}
+    _append(AUDIT, entrada)
+    return entrada
+
+
+def ultimas(nombre="ordenes", limite=50):
+    ruta = ORDENES if nombre == "ordenes" else AUDIT
+    if not os.path.isfile(ruta):
+        return []
+    with open(ruta, "r", encoding="utf-8") as f:
+        lineas = f.readlines()[-int(limite):]
+    salida = []
+    for l in lineas:
+        try:
+            salida.append(json.loads(l))
+        except Exception:
+            pass
+    return salida
