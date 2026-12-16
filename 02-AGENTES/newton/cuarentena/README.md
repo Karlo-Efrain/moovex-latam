@@ -1,0 +1,1 @@
+# cuarentena/ — archivos en cuarentena

@@ -1,0 +1,17 @@
+# Configuración de Newton — cerebro orquestador de MOOVEX LATAM
+nombre: newton
+rol: orquestador
+puerto: 5107
+servicio: moovex-newton.service
+base: /home/opc/moovex-latam-v3
+descubrimiento:
+  carpeta_agentes: 02-AGENTES
+  excluir: [shared, harness]
+  variable_puerto: [PUERTO, PORT]
+memoria:
+  corto_plazo: memoria/corto_plazo
+  largo_plazo: memoria/largo_plazo
+  ttl_corto_s: 86400
+logs:
+  ordenes: logs/ordenes.jsonl
+  audit: logs/audit.jsonl

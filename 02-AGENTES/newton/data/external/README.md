@@ -1,0 +1,1 @@
+# data/external/ — datos externos
