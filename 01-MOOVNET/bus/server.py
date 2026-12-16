@@ -34,8 +34,8 @@ BIND = os.environ.get("BIND_HOST", "127.0.0.1")
 
 ROUTES = yamlutil.load(f"{ROOT}/05-CONFIG/routes.yaml").get("routes", {})
 # --- Validación de routes.yaml (Fase 2) ---
-_VALID_AGENTS = set()
-_VALID_PORTS = set()
+_VALID_AGENTS = {"einstein", "orquestador"}
+_VALID_PORTS = {5106, 5107}
 if not isinstance(ROUTES, dict):
     ROUTES = {}
 for _name, _r in ROUTES.items():
