@@ -1,0 +1,14 @@
+[Unit]
+Description=MOOVEX NEWTON Agent (:5107) — cerebro orquestador
+After=network.target moovex-moovnet.service
+
+[Service]
+Type=simple
+User=opc
+WorkingDirectory=/home/opc/moovex-latam-v3/02-AGENTES/newton
+ExecStart=/usr/bin/python3 main.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+{
+  "reglas": [
+    {"poder": "delegar", "guardrail": "autonomo", "nota": "solo delega por HTTP"},
+    {"poder": "salud_cerebros", "guardrail": "autonomo"},
+    {"poder": "planificar", "guardrail": "autonomo"},
+    {"poder": "memoria_guardar", "guardrail": "autonomo"},
+    {"poder": "memoria_leer", "guardrail": "autonomo"},
+    {"poder": "memoria_listar", "guardrail": "autonomo"},
+    {"poder": "memoria_borrar", "guardrail": "confirmar"}
+  ],
+  "bloqueos_duros": []
+}

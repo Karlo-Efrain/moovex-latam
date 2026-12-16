@@ -1,1 +1,3 @@
-# prompts/system/ — prompt de sistema de Newton (orquestador)
+# prompts/system/ — prompt de sistema
+
+- `orquestador.md` — identidad y reglas de Newton (orquestador).

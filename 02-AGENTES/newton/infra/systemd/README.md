@@ -1,1 +1,3 @@
-# infra/systemd/ — unit file de referencia (moovex-newton.service)
+# infra/systemd/ — referencia systemd de Newton
+
+- `moovex-newton.service` — unit file (copia de referencia del que esta instalado en /etc/systemd/system/).
