@@ -8,7 +8,7 @@ Creada: 2026-11-12 (Fase 0)
 |---|---|---|---|
 | 00 | `00NACION-Z/` | Gobierno, auditorías, modelo seguridad | Desde inicio |
 | 01 | `01-MOOVNET/` | Coordinador (Bus, Router, Quality Gate, Audit, Failure) | 1 |
-| 02 | `02-AGENTES/` | 4 agentes | 2 |
+| 02 | `02-AGENTES/` | Cerebros: einstein (constructor :5106), newton (orquestador :5107) | 2 |
 | 03 | `03-DIVISIONES/` | 7 divisiones | 3 |
 | 04 | `04-COMPARTIDO/` | Librería común | 0 |
 | 05 | `05-CONFIG/` | Config app (global.env, .env) | 0 |

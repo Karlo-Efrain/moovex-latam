@@ -34,8 +34,26 @@ BIND = os.environ.get("BIND_HOST", "127.0.0.1")
 
 ROUTES = yamlutil.load(f"{ROOT}/05-CONFIG/routes.yaml").get("routes", {})
 # --- Validación de routes.yaml (Fase 2) ---
-_VALID_AGENTS = {"einstein", "orquestador"}
-_VALID_PORTS = {5106, 5107}
+# Los cerebros son extensibles: se descubren en 02-AGENTES/<nombre>/main.py
+# (variables PUERTO o PORT) en lugar de hardcodearlos.
+import re as _re
+_VALID_AGENTS = set()
+_VALID_PORTS = set()
+_AGENTES_DIR = f"{ROOT}/02-AGENTES"
+if os.path.isdir(_AGENTES_DIR):
+    for _d in sorted(os.listdir(_AGENTES_DIR)):
+        _main = os.path.join(_AGENTES_DIR, _d, "main.py")
+        if _d in ("shared", "harness") or not os.path.isfile(_main):
+            continue
+        try:
+            with open(_main, encoding="utf-8", errors="ignore") as _f:
+                _txt = _f.read()
+        except OSError:
+            continue
+        _m = _re.search(r"^(?:PUERTO|PORT)\s*=\s*(\d{4,5})", _txt, _re.MULTILINE)
+        if _m:
+            _VALID_AGENTS.add(_d)
+            _VALID_PORTS.add(int(_m.group(1)))
 if not isinstance(ROUTES, dict):
     ROUTES = {}
 for _name, _r in ROUTES.items():

@@ -1,9 +1,9 @@
 routes:
   orquestar:
-    agent: orquestador
+    agent: newton
     port: 5107
     timeout_s: 60
   delegar:
-    agent: orquestador
+    agent: newton
     port: 5107
     timeout_s: 60
