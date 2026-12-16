@@ -4,7 +4,7 @@ NO envia a ningun sitio externo. Solo escribe en:
   02-AGENTES/einstein/logs/notificaciones.log
 una linea JSON por notificacion (JSONL: JSON Lines).
 
-Para notificar a orbi via HTTP, hay otro poder: poder_notificar_orbi.
+Para notificar a orbi via HTTP, hay otro poder: poder_notificar.
 
 Python puro. No usa LLM ni BD.
 """
@@ -54,7 +54,7 @@ def poder_notificar(params):
         mensaje (str, requerido): texto de la notificacion.
         nivel (str, opcional): info|warn|error|critical. Default "info".
         destino (str, opcional): "local" (default). Otros destinos -> E_INVALID
-            (para orbi, usar poder_notificar_orbi).
+            (para orbi, usar poder_notificar).
         metadata (dict, opcional): dict libre adjunto.
 
     Devuelve:
@@ -80,7 +80,7 @@ def poder_notificar(params):
     if destino not in DESTINOS_VALIDOS:
         return _error("E_INVALID",
                       "'destino' invalido: %r (este poder solo 'local'; "
-                      "para orbi usar poder_notificar_orbi)" % destino)
+                      "para orbi usar poder_notificar)" % destino)
 
     metadata = params.get("metadata", {})
     if metadata is None:
