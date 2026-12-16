@@ -35,11 +35,6 @@ try:
 except Exception:
     pass
 
-try:
-    from .poder_notificar_orbi import poder_notificar_orbi
-    _registrar("poder_notificar_orbi", poder_notificar_orbi)
-except Exception:
-    pass
 
 
 

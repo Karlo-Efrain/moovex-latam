@@ -110,19 +110,6 @@ SCHEMAS: dict[str, dict] = {
         },
         ["mensaje"],
     ),
-    "notificar_orbi": _fn(
-        "notificar_orbi",
-        "Envia una notificacion a Orbi via HTTP.",
-        {
-            "mensaje": {"type": "string", "description": "Texto de la notificacion"},
-            "nivel": {"type": "string", "description": "Nivel (def info)"},
-            "metadata": {"type": "object", "description": "Metadata opcional"},
-            "timeout": {"type": "integer", "description": "Timeout en segundos (def 5, rango 1-60)"},
-            "dry_run": {"type": "boolean", "description": "Si true, no envia (def false)"},
-            "url": {"type": "string", "description": "URL destino (def env ORBI_URL)"},
-        },
-        ["mensaje"],
-    ),
     "skill_registry": _fn(
         "skill_registry",
         "Gestiona el registry de skills (data/skills_registry.json).",

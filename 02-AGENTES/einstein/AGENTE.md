@@ -11,7 +11,7 @@
 | Aislamiento | Autocontenido. Sin imports de `shared/` ni de otros cerebros. |
 | Env vars | `/etc/moovex-einstein.env` (root:opc, 640) |
 
-## Poderes activos (21)
+## Poderes activos (17)
 
 ### Programar / construir
 
