@@ -1,0 +1,30 @@
+rules:
+  # Sync
+  translate:
+    required_fields: [output, target_lang]
+    output_non_empty: true
+
+  code_snippet:
+    required_fields: [output, language]
+    output_must_parse: true
+
+  design_svg:
+    required_fields: [output]
+    output_must_start_with: "<svg"
+
+  research_query:
+    required_fields: [output, sources]
+    sources_min: 1
+
+  validate:
+    required_fields: [ok, reason]
+    ok_must_be_boolean: true
+
+  # Async (verify_book)
+  verify_book_chunk:
+    required_fields: [chunk_index, pages, issues]
+    issues_is_array: true
+
+  verify_book_global:
+    required_fields: [chunks, total_issues, report_md]
+    chunks_must_equal_total: true

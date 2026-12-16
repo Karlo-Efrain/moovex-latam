@@ -1,0 +1,38 @@
+# config.yaml — Einstein (constructor, OpenAI + DeepSeek + Groq)
+# Las API keys NO van aqui. Van en /etc/moovex-einstein.env (root, 600).
+# Variables de entorno: OPENAI_API_KEY, DEEPSEEK_API_KEY, GROQ_API_KEY.
+
+puerto: 5106
+
+llm:
+  primary:
+    proveedor: openai
+    modelo: gpt-6-luna
+    base_url: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+    reasoning_effort: none
+  fallback:
+    proveedor: deepseek
+    modelo: deepseek-flash
+    base_url: https://api.deepseek.com/v1
+    api_key_env: DEEPSEEK_API_KEY
+  opcional:
+    proveedor: groq
+    modelo: openai/gpt-oss-120b
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+
+harness:
+  max_iter: 15
+  token_budget: 100000
+  timeout_s: 30
+  guardrails: true
+
+lsp:
+  habilitado: false
+  servidor: pyright-langserver
+  lenguaje: python
+
+logging:
+  usage_jsonl: 02-AGENTES/einstein/logs/usage.jsonl
+  audit_jsonl: 02-AGENTES/einstein/logs/audit.jsonl

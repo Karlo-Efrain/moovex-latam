@@ -1,0 +1,20 @@
+[Unit]
+Description=MOOVEX MOOVNET Bus (:5100)
+After=network.target
+
+[Service]
+CPUAccounting=1
+MemoryAccounting=1
+MemoryMax=512M
+Type=simple
+User=opc
+WorkingDirectory=/home/opc/moovex-latam-v3
+EnvironmentFile=/etc/moovex-moovnet.env
+UnsetEnvironment=PYTHONPATH
+UnsetEnvironment=PYTHONPATH
+ExecStart=/home/opc/moovex-latam-v3/01-MOOVNET/bus/venv/bin/python /home/opc/moovex-latam-v3/01-MOOVNET/bus/server.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

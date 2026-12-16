@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MOOVNET Job",
+  "type": "object",
+  "required": ["job_id", "skill", "status", "created_at", "updated_at"],
+  "properties": {
+    "job_id": {"type": "string", "format": "uuid"},
+    "skill": {"type": "string"},
+    "status": {"enum": ["queued", "running", "done", "failed", "cancelled"]},
+    "input": {"type": "object"},
+    "progress": {"type": "number", "minimum": 0, "maximum": 1},
+    "subtasks_total": {"type": "integer"},
+    "subtasks_done": {"type": "integer"},
+    "result": {"type": ["object", "null"]},
+    "error": {"type": ["object", "null"]},
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"}
+  }
+}

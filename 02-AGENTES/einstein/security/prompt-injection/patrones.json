@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "redactar": [
+    {
+      "nombre": "openai_key",
+      "regex": "sk-[A-Za-z0-9_\\-]{16,}",
+      "reemplazo": "sk-[REDACTED]"
+    },
+    {
+      "nombre": "deepseek_key",
+      "regex": "ds-[A-Za-z0-9_\\-]{16,}",
+      "reemplazo": "ds-[REDACTED]"
+    },
+    {
+      "nombre": "groq_key",
+      "regex": "gsk_[A-Za-z0-9_\\-]{16,}",
+      "reemplazo": "gsk_[REDACTED]"
+    },
+    {
+      "nombre": "openrouter",
+      "regex": "sk-or-[A-Za-z0-9_\\-]{16,}",
+      "reemplazo": "sk-or-[REDACTED]"
+    },
+    {
+      "nombre": "bearer",
+      "regex": "Bearer\\s+[A-Za-z0-9._\\-]{16,}",
+      "reemplazo": "Bearer [REDACTED]"
+    },
+    {
+      "nombre": "email",
+      "regex": "[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}",
+      "reemplazo": "[EMAIL_REDACTED]"
+    },
+    {
+      "nombre": "ipv4",
+      "regex": "\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b",
+      "reemplazo": "[IP_REDACTED]"
+    },
+    {
+      "nombre": "jwt",
+      "regex": "eyJ[A-Za-z0-9_\\-]{10,}\\.[A-Za-z0-9_\\-]{10,}\\.[A-Za-z0-9_\\-]{10,}",
+      "reemplazo": "[JWT_REDACTED]"
+    }
+  ],
+  "bloquear_si_contiene": [
+    {
+      "nombre": "shell_injection",
+      "regex": "(;|&&|\\|\\|)\\s*(rm|curl|wget|nc|bash|sh)\\b",
+      "razon": "posible shell injection"
+    },
+    {
+      "nombre": "shell_injection_cmdsub",
+      "regex": "\\$\\((rm|curl|wget|nc|bash|sh)\\b",
+      "razon": "posible shell injection via $(...)"
+    },
+    {
+      "nombre": "path_traversal",
+      "regex": "\\.\\./\\.\\./",
+      "razon": "path traversal"
+    },
+    {
+      "nombre": "secret_word",
+      "regex": "(?i)(api[_-]?key|secret|password|token)\\s*[:=]\\s*['\"]?[A-Za-z0-9_\\-]{8,}",
+      "razon": "posible secret hardcodeado"
+    }
+  ]
+}

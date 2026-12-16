@@ -1,0 +1,48 @@
+"""Cliente LLM — solo DeepSeek."""
+import json
+import os
+import sys
+sys.path.insert(0, "/home/opc/moovex-latam-v3/04-COMPARTIDO/lib")
+import httputil
+
+DEEPSEEK_URL = "https://api.deepseek.com/v1/chat/completions"
+DEEPSEEK_MODEL = os.environ.get("MOOVNET_MODEL", "deepseek-flash")
+
+def ask(prompt, system="Eres un asistente experto. Responde en JSON valido.",
+        max_tokens=2000, timeout=60):
+    api_key = os.environ.get("DEEPSEEK_API_KEY")
+    if not api_key:
+        return {"ok": False, "error": "DEEPSEEK_API_KEY no configurada"}
+    payload = {
+        "model": DEEPSEEK_MODEL,
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": prompt},
+        ],
+        "max_tokens": max_tokens,
+    }
+    headers = {"Authorization": f"Bearer {api_key}"}
+    resp, err = httputil.post_json(DEEPSEEK_URL, payload, headers=headers, timeout=timeout)
+    if err:
+        return {"ok": False, "error": err}
+    try:
+        content = resp["choices"][0]["message"]["content"]
+        return {"ok": True, "text": content, "model": DEEPSEEK_MODEL}
+    except (KeyError, IndexError) as e:
+        return {"ok": False, "error": f"respuesta inesperada: {e}", "raw": resp}
+
+def ask_json(prompt, system="Responde SOLO con JSON valido, sin markdown.",
+             max_tokens=2000, timeout=60):
+    result = ask(prompt, system=system, max_tokens=max_tokens, timeout=timeout)
+    if not result["ok"]:
+        return result
+    text = result["text"].strip()
+    if text.startswith("```"):
+        text = text.split("```")[1]
+        if text.startswith("json"):
+            text = text[4:]
+        text = text.strip()
+    try:
+        return {"ok": True, "data": json.loads(text), "model": result["model"]}
+    except json.JSONDecodeError as e:
+        return {"ok": False, "error": f"JSON invalido: {e}", "raw": result["text"]}

@@ -1,0 +1,45 @@
+name: Security Scan
+on: [push, pull_request]
+jobs:
+  sast:
+    runs-on: [self-hosted, Linux, ARM64]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Semgrep SAST
+        working-directory: ${{ github.workspace }}
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          semgrep scan \
+            --config p/security-audit \
+            --config p/secrets \
+            --config p/owasp-top-ten \
+            --config p/python \
+            --metrics=off \
+            --json --json-output=semgrep-results.json \
+            .
+
+      - name: Fallar solo si hay hallazgos CRITICAL (ERROR son informativos)
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: |
+          if [ ! -f semgrep-results.json ]; then
+            echo "::error::No se generó semgrep-results.json"
+            exit 1
+          fi
+          CRITICOS=$(jq '[.results[] | select(.extra.severity == "CRITICAL")] | length' semgrep-results.json)
+          ERRORES=$(jq '[.results[] | select(.extra.severity == "ERROR")] | length' semgrep-results.json)
+          echo "Hallazgos CRITICAL: $CRITICOS"
+          echo "Hallazgos ERROR (informativos, no bloquean): $ERRORES"
+          if [ "$CRITICOS" -gt 0 ]; then
+            echo "::error::Semgrep encontró $CRITICOS hallazgo(s) CRITICAL"
+            jq -r '.results[] | select(.extra.severity == "CRITICAL") | "\(.path):\(.start.line) \(.check_id)"' semgrep-results.json
+            exit 1
+          fi
+
+      - name: Upload SAST results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-results
+          path: ${{ github.workspace }}/semgrep-results.json

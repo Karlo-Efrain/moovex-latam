@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MOOVNET Upload",
+  "type": "object",
+  "required": ["file_id", "filename", "size_bytes", "sha256"],
+  "properties": {
+    "file_id": {"type": "string"},
+    "filename": {"type": "string"},
+    "size_bytes": {"type": "integer"},
+    "sha256": {"type": "string"},
+    "mime": {"type": "string"},
+    "pages": {"type": ["integer", "null"]},
+    "stored_at": {"type": "string"}
+  }
+}

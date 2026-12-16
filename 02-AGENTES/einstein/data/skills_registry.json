@@ -1,0 +1,77 @@
+{
+  "einstein": {
+    "ai_brain_architecture_intelligence": {
+      "actualizado_en": "2026-12-15T22:07:49.488455+00:00",
+      "archivo": "skills/ai_brain_architecture_intelligence.md",
+      "creado_en": "2026-12-15T22:06:27.584688+00:00",
+      "descripcion": "Arquitectura cognitiva: diseno/construccion/evolucion de cerebros autonomos, Brain Factory, autonomia, comunicacion inter-brain"
+    },
+    "api_integration_intelligence": {
+      "actualizado_en": "2026-12-15T21:38:30.091277+00:00",
+      "archivo": "skills/api_integration_intelligence.md",
+      "creado_en": "2026-12-15T21:38:30.091277+00:00",
+      "descripcion": "APIs e integraciones: REST, GraphQL, gRPC, eventos, webhooks, auth, mensajeria, versionamiento"
+    },
+    "database_intelligence": {
+      "actualizado_en": "2026-12-15T21:25:52.182275+00:00",
+      "archivo": "skills/database_intelligence.md",
+      "creado_en": "2026-12-15T21:25:52.182275+00:00",
+      "descripcion": "Bases de datos: diseno, modelado, administracion, optimizacion, integridad, replicacion, respaldo"
+    },
+    "debugging_intelligence": {
+      "actualizado_en": "2026-12-16T06:12:38.577743+00:00",
+      "archivo": "skills/debugging_intelligence.md",
+      "creado_en": "2026-12-16T06:12:38.577743+00:00",
+      "descripcion": "Debugging: diagnostico, analisis de fallos, causa raiz, investigacion de errores de software y sistemas"
+    },
+    "large_language_model_intelligence": {
+      "actualizado_en": "2026-12-16T05:38:31.967984+00:00",
+      "archivo": "skills/large_language_model_intelligence.md",
+      "creado_en": "2026-12-16T05:38:31.967984+00:00",
+      "descripcion": "LLM: parametros de inferencia, tokens, temperatura, contexto, multimodalidad, alucinaciones, latencia, evaluacion"
+    },
+    "programming_intelligence": {
+      "actualizado_en": "2026-12-15T20:43:52.394068+00:00",
+      "archivo": "skills/programming_intelligence.md",
+      "creado_en": "2026-12-15T20:43:52.394068+00:00",
+      "descripcion": "Programacion especializada: construir/modificar codigo fuente en 14 lenguajes"
+    },
+    "skills_registry_intelligence": {
+      "actualizado_en": "2026-12-16T06:00:07.365674+00:00",
+      "archivo": "skills/skills_registry_intelligence.md",
+      "creado_en": "2026-12-16T05:59:59.648798+00:00",
+      "descripcion": "Skills Registry: administracion, validacion y mantenimiento del registro centralizado de skills (skills_registry.json)",
+      "rol": "registry_admin"
+    },
+    "software_architecture_intelligence": {
+      "actualizado_en": "2026-12-15T21:19:27.126865+00:00",
+      "archivo": "skills/software_architecture_intelligence.md",
+      "creado_en": "2026-12-15T21:19:27.126865+00:00",
+      "descripcion": "Arquitectura de software: diseno, evaluacion, componentes, patrones, escalabilidad, agentes IA"
+    },
+    "software_engineering_intelligence": {
+      "actualizado_en": "2026-12-15T20:48:52.035525+00:00",
+      "archivo": "skills/software_engineering_intelligence.md",
+      "creado_en": "2026-12-15T20:48:52.035525+00:00",
+      "descripcion": "Ingenieria de software: analisis, diseno, arquitectura, programacion, documentacion"
+    },
+    "software_testing_intelligence": {
+      "actualizado_en": "2026-12-15T22:17:29.251349+00:00",
+      "archivo": "skills/software_testing_intelligence.md",
+      "creado_en": "2026-12-15T22:17:29.251349+00:00",
+      "descripcion": "Testing y QA: unit/integration/system/e2e, automatizacion, APIs, BD, rendimiento, seguridad, IA, CI/CD"
+    },
+    "systems_programming_languages": {
+      "actualizado_en": "2026-12-15T22:30:48.745935+00:00",
+      "archivo": "skills/systems_programming_languages.md",
+      "creado_en": "2026-12-15T22:30:48.745935+00:00",
+      "descripcion": "Sistemas y lenguajes: conocimiento tecnico de lenguajes, SO, runtimes, compiladores, frameworks, seleccion de tecnologias"
+    },
+    "vibe_coding_intelligence": {
+      "actualizado_en": "2026-12-16T05:49:06.495616+00:00",
+      "archivo": "skills/vibe_coding_intelligence.md",
+      "creado_en": "2026-12-16T05:49:06.495616+00:00",
+      "descripcion": "Vibe Coding: desarrollo asistido por IA mediante lenguaje natural, construccion iterativa, generacion de codigo, interfaces y validacion progresiva"
+    }
+  }
+}

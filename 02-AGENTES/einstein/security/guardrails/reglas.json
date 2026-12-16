@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "default": "confirmar",
+  "poderes": {
+    "poder_leer_archivo": "autonomo",
+    "poder_buscar_codigo": "autonomo",
+    "poder_trazabilidad": "autonomo",
+    "poder_verificar_puerto_y_colision": "autonomo",
+    "poder_validar_cerebro": "autonomo",
+    "poder_notificar": "autonomo",
+    "poder_notificar_orbi": "autonomo",
+    "poder_guardrail_check": "autonomo",
+    "poder_skill_registry": "confirmar",
+    "poder_crear_archivo": "confirmar",
+    "poder_editar_archivo": "confirmar",
+    "poder_snapshot_o_rollback": "confirmar",
+    "poder_ejecutar_comando": "confirmar",
+    "poder_contexto_sesion": "autonomo",
+    "poder_lsp": "autonomo",
+    "poder_crear_cerebro": "bloquear",
+    "poder_crear_comando": "bloquear",
+    "poder_corregir": "confirmar"
+  },
+  "bloqueos_duros": [
+    "poder_crear_cerebro",
+    "poder_crear_comando"
+  ],
+  "notas": "Poderes del Lote 3/4 se agregan aca cuando existan. Default confirmar = fail-safe."
+}

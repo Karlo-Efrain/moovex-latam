@@ -1,0 +1,32 @@
+# Secretos (NUNCA se versionan)
+.env
+*.env
+!.env.example
+
+# Python (regenerable con pip install)
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+# Node (regenerable con npm install)
+node_modules/
+npm-debug.log*
+# IDE (configuración personal)
+.vscode/
+.idea/
+# OS (archivos del sistema operativo)
+.DS_Store
+Thumbs.db
+# GIFs temporales de los cerebros (assets pesados)
+02-AGENTES/*/data/gifs/*.tmp
+02-AGENTES/*/data/gifs/*.bak
+
+# 10-TOOLS/freellmapi es un fork con su propio .git; se gestiona aparte
+10-TOOLS/freellmapi/
+
+02-AGENTES/einstein/data/*.bak*
+02-AGENTES/einstein/basurero/
+02-AGENTES/einstein/snapshots/
