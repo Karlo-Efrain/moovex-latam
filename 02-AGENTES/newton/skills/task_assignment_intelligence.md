@@ -20,6 +20,29 @@ asigna, con qué perfil y con qué evidencia?».
 | Asignar una tarea a un agente | `asignar` |
 | Cambiar de agente una tarea ya asignada | `reasignar` |
 | Ver todas las asignaciones | `listar` |
+| Proponer asignaciones con LLM (con justificación) | `planificar` |
+
+## 1.1 Dos modos
+
+- **Determinista (CRUD)**: `asignar`, `reasignar`, `listar`, `pendientes`.
+  Reglas fijas, sin costo de LLM. Es la vía para ejecutar decisiones ya tomadas.
+- **LLM (`planificar`)**: propone la asignación de TODAS las tareas listas con
+  justificación, compatibilidad y confianza. Usa la cadena
+  OpenAI → DeepSeek → Groq (con cache 7 días). **El LLM propone, las reglas
+  deciden**: cada propuesta se valida con las mismas reglas deterministas
+  (agente real, skills requeridas, no caído) y las rechazadas se devuelven en
+  `sin_asignar` con su motivo.
+
+Respuesta de `planificar`:
+```json
+{
+  "assignments": [{"task_id":"T1","agent_id":"einstein",
+                   "justificacion":"...","confianza":"alta"}],
+  "sin_asignar": [{"task_id":"T2","motivo":"..."}],
+  "assignment_batch_id": "b-000001",
+  "proveedor": "openai", "modelo": "gpt-6-luna", "cache": false
+}
+```
 
 ## 2. Garantías
 
@@ -64,6 +87,13 @@ Si no se pasa `agent_id`, usa el `agente` sugerido por el workflow.
 ```json
 {"accion":"listar"}
 ```
+
+### `planificar` (LLM)
+```json
+{"accion":"planificar","workflow_id":"wf-123","usar_cache":true}
+```
+Propone asignaciones para las tareas `ready`/`pending` sin asignar. Devuelve
+`assignments` + `sin_asignar` + `proveedor`/`modelo`.
 
 ## 4. Errores
 

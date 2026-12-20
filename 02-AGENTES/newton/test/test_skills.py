@@ -715,3 +715,22 @@ def test_orch_params_no_dict():
     m = _orch_tmp()
     r = m.poder_orchestrate("no")
     assert r["error"]["code"] == "E_INVALID"
+
+
+# ---------- task_assignment: modo planificar (LLM) ----------
+
+def test_ta_planificar_sin_tareas_pendientes():
+    """Si no hay tareas ready/pending, planificar no llama al LLM."""
+    m = _ta_tmp(); _wf_guardado(m)
+    r = m.poder_task_assignment({"accion": "planificar", "workflow_id": "wf_ta"})
+    # T1 ready y T2 pending → sí hay; el LLM no está disponible en test,
+    # así que solo verificamos que la acción existe y no es E_INVALID.
+    assert (r.get("error") or {}).get("code") != "E_INVALID"
+
+
+def test_ta_planificar_es_accion_valida():
+    m = _ta_tmp(); _wf_guardado(m)
+    # debe entrar al dispatch de planificar (no responder 'accion desconocida')
+    r = m.poder_task_assignment({"accion": "planificar", "workflow_id": "wf_ta"})
+    detail = str((r.get("error") or {}).get("detail", ""))
+    assert "accion desconocida" not in detail

@@ -89,7 +89,7 @@ headers = {"Content-Type": "application/json", "X-Newton-Token": token}
 | `memoria_purgar` | Borra claves expiradas o que coincidan con un patrón |
 | `memoria_info` | Resumen de la memoria (dirs y conteos por tipo) |
 | `orchestrate` | Pipeline completo fin-a-fin (5 skills) en una llamada |
-| `task_assignment` | Asigna tareas del workflow a agentes reales (aptitud, conflictos, reasignación) |
+| `task_assignment` | Asigna tareas del workflow a agentes reales: CRUD determinista + `planificar` (LLM con justificación) |
 | `workflow_management` | Gestiona el ciclo de vida de un workflow (iniciar, siguiente, marcar, estado, listar, cancelar) a partir del plan de routing |
 | `find_skills` | Expone la skill FIND SKILLS (buscar/investigar/evaluar/comparar/recomendar/listar/consultar/historico/oportunidades/advisories/llm_analizar/snyk/socket) |
 

@@ -6,6 +6,16 @@ Es el eslabon entre WORKFLOW MANAGEMENT (que dice que tarea esta lista) y
 DELEGAR (que ejecuta). Responde: "esta tarea lista, ¿a que agente real se
 asigna, con que perfil y con que evidencia?".
 
+Dos modos:
+  - DETERMINISTA (acciones CRUD): asignar, reasignar, listar, pendientes.
+    Reglas fijas: el agente debe existir, tener las skills requeridas, no
+    estar caido, no estar ocupado. Rapido y sin costo de LLM.
+  - LLM (accion 'planificar'): propone asignaciones para TODAS las tareas
+    listas del workflow con justificacion, compatibilidad y conflictos,
+    usando el LLM (OpenAI -> DeepSeek -> Groq). Las propuestas deben pasar
+    las MISMAS validaciones deterministicas antes de aceptarse: el LLM
+    propone, las reglas deciden.
+
 Garantias:
   - Solo asigna agentes que existan en el descubrimiento actual (sin inventar).
   - No asigna dos tareas incompatibles al mismo agente en paralelo si el
@@ -21,6 +31,7 @@ Log: logs/task_assignment.jsonl
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -35,6 +46,30 @@ DATA_DIR = _C.DATA_DIR
 LOG = _C.nuevo_log("task_assignment")
 TA_DIR = DATA_DIR / "task_assignment"
 WF_DIR = DATA_DIR / "workflow_management"
+CACHE_DIR = _C.nuevo_cache_dir("task_assignment")
+DEFAULT_TIMEOUT_S = _C.DEFAULT_TIMEOUT_S
+DEFAULT_MAX_TOKENS = _C.DEFAULT_MAX_TOKENS
+CACHE_TTL_S = _C.CACHE_TTL_S
+
+SYSTEM_PROMPT = """Eres el asignador de tareas del sistema MOOVEX LATAM.
+Recibes las tareas de un workflow y la lista de cerebros (agentes) disponibles.
+Propone, para cada tarea, el agente mas adecuado y una justificacion breve.
+
+Reglas:
+- Solo puedes elegir agentes de la lista AGENTES DISPONIBLES por su 'nombre'.
+- Respeta las skills requeridas de cada tarea si las tiene.
+- No asignes dos tareas 'no paralelizables' al mismo agente.
+- Si ningun agente es apto para una tarea, devuelve agent_id=null y motivo.
+
+Devuelve SOLO JSON:
+{
+  "assignments": [
+    {"task_id": "T1", "agent_id": "einstein", "justificacion": "...",
+     "confianza": "alta|media|baja"}
+  ],
+  "sin_asignar": [{"task_id": "T2", "motivo": "..."}],
+  "assignment_batch_id": "b-000001"
+}"""
 
 
 def _ok(data=None, mensaje=""):
@@ -172,6 +207,117 @@ def _tareas_workflow(workflow_id):
     return wf, {t.get("task_id"): t for t in (wf.get("tareas") or [])}
 
 
+# ------------------------------------------------------- planificacion LLM
+
+def _clave_plan(workflow_id, tareas, agentes):
+    """Clave de cache determinista del contexto de planificacion."""
+    payload = {"wf": workflow_id,
+               "tareas": [{k: t.get(k) for k in
+                           ("task_id", "estado", "objetivo", "required_skills")}
+                          for t in tareas],
+               "agentes": [{k: a.get(k) for k in
+                            ("nombre", "rol", "skills", "capacidades", "estado")}
+                           for a in agentes]}
+    raw = json.dumps(payload, ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
+
+
+def _planificar_llm(workflow_id, wf, tareas, asignadas, agentes, params):
+    """Propone asignaciones con LLM para las tareas listas (ready/pending).
+
+    El LLM propone; las reglas deterministicas validan cada propuesta.
+    Devuelve dict via _ok/_error.
+    """
+    pendientes = [t for t in tareas
+                  if t.get("task_id") not in asignadas
+                  and t.get("estado") in ("ready", "pending")]
+    if not pendientes:
+        return _ok({"workflow_id": workflow_id, "assignments": [],
+                    "sin_asignar": [], "mensaje": "no hay tareas por asignar",
+                    "proveedor": None, "modelo": None})
+
+    contexto = {
+        "workflow_id": workflow_id,
+        "objetivo": wf.get("objetivo"),
+        "tareas": [{"task_id": t.get("task_id"), "estado": t.get("estado"),
+                    "objetivo": t.get("objetivo"),
+                    "required_skills": (t.get("required_skills") or
+                                        t.get("skills_requeridas") or [])}
+                   for t in pendientes],
+        "agentes": [{"nombre": a.get("nombre"), "rol": a.get("rol"),
+                     "skills": a.get("skills"), "capacidades": a.get("capacidades"),
+                     "estado": a.get("estado")} for a in agentes],
+        "asignaciones_actuales": [{"task_id": a.get("task_id"),
+                                   "agent_id": a.get("agent_id")}
+                                  for a in (asignadas.values())],
+    }
+
+    clave = _clave_plan(workflow_id, pendientes, agentes)
+    if params.get("usar_cache", True):
+        cache = _C.cache_leer(CACHE_DIR, clave, CACHE_TTL_S)
+        if cache:
+            plan = cache.get("plan") or {}
+            return _ok({"workflow_id": workflow_id,
+                        "assignments": plan.get("assignments") or [],
+                        "sin_asignar": plan.get("sin_asignar") or [],
+                        "assignment_batch_id": plan.get("assignment_batch_id"),
+                        "proveedor": cache.get("proveedor"),
+                        "modelo": cache.get("modelo"), "cache": True})
+
+    prompt = SYSTEM_PROMPT + "\n\nDATOS:\n" + json.dumps(contexto,
+                                                         ensure_ascii=False)
+    prompt += "\n\nDevuelve SOLO el JSON de asignaciones."
+
+    res = _C.llm_analizar(prompt, timeout_s=params.get("timeout_s",
+                                                       DEFAULT_TIMEOUT_S),
+                          max_tokens=DEFAULT_MAX_TOKENS)
+    if res.get("status") != "ok":
+        return res
+    proveedor = res["data"]["proveedor"]
+    modelo = res["data"]["modelo"]
+    texto = res["data"]["texto"]
+    plan, err, _reparado = _C.extraer_json(texto)
+    if plan is None:
+        return _error("E_PARSE", (err or "") + " | raw: " + texto[:400])
+
+    # --- validacion determinista de cada propuesta (el LLM propone, las reglas deciden)
+    por_nombre = {a.get("nombre"): a for a in agentes}
+    por_task = {t.get("task_id"): t for t in tareas}
+    validos, rechazados = [], []
+    for a in (plan.get("assignments") or []):
+        if not isinstance(a, dict):
+            continue
+        tid = a.get("task_id"); aid = a.get("agent_id")
+        t = por_task.get(tid)
+        if t is None:
+            rechazados.append({"task_id": tid, "motivo": "task_id no existe"})
+            continue
+        agente = por_nombre.get(aid)
+        if agente is None:
+            rechazados.append({"task_id": tid, "motivo": "agente no existe: %s" % aid})
+            continue
+        apto, motivos = _aptitudes(t, agente)
+        if not apto:
+            rechazados.append({"task_id": tid, "motivo": "; ".join(motivos)})
+            continue
+        validos.append({"task_id": tid, "agent_id": aid,
+                        "justificacion": a.get("justificacion"),
+                        "confianza": a.get("confianza")})
+    plan_limpio = {"assignments": validos,
+                   "sin_asignar": list(plan.get("sin_asignar") or []) + rechazados,
+                   "assignment_batch_id": plan.get("assignment_batch_id")}
+    try:
+        _C.cache_escribir(CACHE_DIR, clave, plan_limpio, proveedor, modelo)
+    except Exception:
+        pass
+    return _ok({"workflow_id": workflow_id,
+                "assignments": validos,
+                "sin_asignar": plan_limpio["sin_asignar"],
+                "assignment_batch_id": plan_limpio["assignment_batch_id"],
+                "proveedor": proveedor, "modelo": modelo,
+                "cache": False, "validacion_determinista": True})
+
+
 # -------------------------------------------------------------------- poder
 
 def poder_task_assignment(params):
@@ -191,7 +337,7 @@ def poder_task_assignment(params):
         return _error("E_INVALID", "params debe ser dict")
     accion = params.get("accion")
     if not isinstance(accion, str) or not accion.strip():
-        return _error("E_INVALID", "falta 'accion' (asignar|reasignar|listar|pendientes)")
+        return _error("E_INVALID", "falta 'accion' (asignar|reasignar|listar|pendientes|planificar)")
     accion = accion.strip()
 
     def _log(estado, extra=None):
@@ -257,6 +403,19 @@ def poder_task_assignment(params):
             _log("ok", {"workflow_id": workflow_id, "n": len(salida)})
             return _ok({"workflow_id": workflow_id, "tareas": salida,
                         "n": len(salida)})
+
+        # ------------------------------------------------ planificar (LLM)
+        if accion == "planificar":
+            agentes = _agentes_reales()
+            res = _planificar_llm(workflow_id, wf, wf.get("tareas") or [],
+                                  asignadas, agentes, params)
+            if res.get("status") == "ok":
+                _log("ok", {"workflow_id": workflow_id,
+                            "proveedor": (res.get("data") or {}).get("proveedor"),
+                            "n": len((res.get("data") or {}).get("assignments") or [])})
+            else:
+                _log("error", {"error": (res.get("error") or {}).get("code")})
+            return res
 
         # ------------------------------------------- asignar / reasignar
         if accion in ("asignar", "reasignar"):
