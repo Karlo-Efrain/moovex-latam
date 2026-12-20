@@ -323,7 +323,7 @@ def _planificar_llm(workflow_id, wf, tareas, asignadas, agentes, params):
 def poder_task_assignment(params):
     """Asigna tareas de un workflow a agentes reales.
 
-    accion (str, requerido): asignar | reasignar | listar | pendientes
+    accion (str, requerido): asignar | reasignar | listar | pendientes | planificar
     params:
       - workflow_id (str): workflow fuente (salvo 'pendientes'/'listar')
       - task_id (str): tarea a asignar (para 'asignar'/'reasignar')
