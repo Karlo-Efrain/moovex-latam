@@ -17,7 +17,6 @@ Piezas que NO son el orquestador:
 - `01-MOOVNET/` — bus de mensajes (transporte).
 - `06-ROUTER` / router de modelos — modelos LLM.
 - `harness` — herramienta de sesión.
-- `01-MOOVNET/orchestrator/` — carpeta vacía, nunca implementada.
 
 
 ## Posición en el sistema
