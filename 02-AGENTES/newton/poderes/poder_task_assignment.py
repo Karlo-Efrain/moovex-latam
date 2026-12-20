@@ -209,15 +209,21 @@ def _tareas_workflow(workflow_id):
 
 # ------------------------------------------------------- planificacion LLM
 
-def _clave_plan(workflow_id, tareas, agentes):
-    """Clave de cache determinista del contexto de planificacion."""
+def _clave_plan(workflow_id, tareas, agentes, asignadas=None):
+    """Clave de cache determinista del contexto de planificacion.
+
+    Incluye el estado actual de las asignaciones: si el reparto cambia, el
+    plan deja de ser valido y se recalcula (evita aplicar un plan obsoleto).
+    """
     payload = {"wf": workflow_id,
                "tareas": [{k: t.get(k) for k in
                            ("task_id", "estado", "objetivo", "required_skills")}
                           for t in tareas],
                "agentes": [{k: a.get(k) for k in
                             ("nombre", "rol", "skills", "capacidades", "estado")}
-                           for a in agentes]}
+                           for a in agentes],
+               "asignadas": sorted((a.get("task_id"), a.get("agent_id"))
+                                   for a in (asignadas or []))}
     raw = json.dumps(payload, ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
 
@@ -256,7 +262,9 @@ def _planificar_llm(workflow_id, wf, tareas, asignadas, agentes, params,
                                   for a in (asignadas.values())],
     }
 
-    clave = _clave_plan(workflow_id, pendientes, agentes)
+    clave = _clave_plan(workflow_id, pendientes, agentes,
+                        list((asignadas or {}).values())
+                        if isinstance(asignadas, dict) else asignadas)
     if params.get("usar_cache", True):
         cache = _C.cache_leer(CACHE_DIR, clave, CACHE_TTL_S)
         if cache:
@@ -284,29 +292,17 @@ def _planificar_llm(workflow_id, wf, tareas, asignadas, agentes, params,
     if plan is None:
         return _error("E_PARSE", (err or "") + " | raw: " + texto[:400])
 
-    # --- validacion determinista de cada propuesta (el LLM propone, las reglas deciden)
-    por_nombre = {a.get("nombre"): a for a in agentes}
-    por_task = {t.get("task_id"): t for t in tareas}
-    validos, rechazados = [], []
-    for a in (plan.get("assignments") or []):
-        if not isinstance(a, dict):
-            continue
-        tid = a.get("task_id"); aid = a.get("agent_id")
-        t = por_task.get(tid)
-        if t is None:
-            rechazados.append({"task_id": tid, "motivo": "task_id no existe"})
-            continue
-        agente = por_nombre.get(aid)
-        if agente is None:
-            rechazados.append({"task_id": tid, "motivo": "agente no existe: %s" % aid})
-            continue
-        apto, motivos = _aptitudes(t, agente)
-        if not apto:
-            rechazados.append({"task_id": tid, "motivo": "; ".join(motivos)})
-            continue
-        validos.append({"task_id": tid, "agent_id": aid,
-                        "justificacion": a.get("justificacion"),
-                        "confianza": a.get("confianza")})
+    # --- validacion determinista: el LLM propone, las reglas deciden ---
+    max_por_agente = params.get("max_por_agente")
+    if max_por_agente is None:
+        try:
+            max_por_agente = int(os.environ.get("TA_MAX_POR_AGENTE", "1"))
+        except Exception:
+            max_por_agente = 1
+    actuales_lista = list((asignadas or {}).values()) \
+        if isinstance(asignadas, dict) else list(asignadas or [])
+    validos, rechazados = _validar_propuestas(
+        plan, tareas, agentes, actuales_lista, max_por_agente)
     plan_limpio = {"assignments": validos,
                    "sin_asignar": list(plan.get("sin_asignar") or []) + rechazados,
                    "assignment_batch_id": plan.get("assignment_batch_id")}
@@ -331,8 +327,16 @@ def _aplicar_plan(asig, wf, workflow_id, agentes, asignaciones_validas,
     """
     by_name = {a.get("nombre"): a for a in agentes}
     actuales = {a.get("task_id"): a for a in (asig.get("asignaciones") or [])}
-    aplicadas, omitidas = [], []
-    for prop in asignaciones_validas or []:
+    # Re-validar con las mismas reglas al momento de aplicar: si el estado
+    # cambio entre planificar y aplicar, no se persiste nada invalido.
+    revalidados, rechazados_reval = _validar_propuestas(
+        {"assignments": list(asignaciones_validas or [])},
+        wf.get("tareas") or [], agentes, list(actuales.values()),
+        None)
+    omitidas = [{"task_id": r.get("task_id"), "motivo": r.get("motivo")}
+                for r in rechazados_reval]
+    aplicadas = []
+    for prop in revalidados:
         tid = prop.get("task_id"); aid = prop.get("agent_id")
         t = por_task.get(tid)
         agente = by_name.get(aid)
@@ -363,6 +367,92 @@ def _aplicar_plan(asig, wf, workflow_id, agentes, asignaciones_validas,
     if aplicadas:
         asig["actualizado_en"] = _ts()
     return aplicadas, omitidas
+
+
+CONFIANZAS_VALIDAS = ("alta", "media", "baja")
+
+
+def _validar_propuestas(plan, tareas, agentes, asignadas, max_por_agente=None):
+    """Valida las propuestas del LLM contra TODAS las reglas deterministas.
+
+    El LLM propone; aqui se decide. Devuelve (validos, rechazados).
+    Reglas:
+      - schema: task_id/agent_id strings, confianza en {alta,media,baja}
+      - task_id existe en el workflow
+      - agent_id existe entre los agentes reales
+      - aptitud: skills requeridas y agente no caido
+      - sin duplicados en la misma respuesta (una tarea -> una propuesta)
+      - tarea asignable: estado ready/pending y dependencias completadas
+      - carga: un agente no excede max_por_agente tareas simultaneas
+        (cuenta las ya asignadas activas + las propuestas de esta respuesta)
+    """
+    por_task = {t.get("task_id"): t for t in (tareas or [])}
+    por_nombre = {a.get("nombre"): a for a in (agentes or [])}
+    # carga inicial: tareas activas ya asignadas por agente
+    carga = {}
+    for a in (asignadas or []):
+        if a.get("estado") in ("asignada", "en_curso"):
+            carga[a.get("agent_id")] = carga.get(a.get("agent_id"), 0) + 1
+    # dependencias: mapa task_id -> deps
+    deps = {t.get("task_id"): set(t.get("dependencias") or
+                                  t.get("dependencies") or [])
+            for t in (tareas or [])}
+    estado = {t.get("task_id"): t.get("estado") for t in (tareas or [])}
+    vistos = set()
+    validos, rechazados = [], []
+
+    def _rechazar(tid, motivo):
+        rechazados.append({"task_id": tid, "motivo": motivo})
+
+    for a in (plan.get("assignments") or []):
+        if not isinstance(a, dict):
+            _rechazar(None, "propuesta no es objeto")
+            continue
+        tid = a.get("task_id"); aid = a.get("agent_id")
+        if not isinstance(tid, str) or not tid.strip():
+            _rechazar(tid, "task_id invalido")
+            continue
+        if tid in vistos:
+            _rechazar(tid, "tarea propuesta mas de una vez")
+            continue
+        vistos.add(tid)
+        t = por_task.get(tid)
+        if t is None:
+            _rechazar(tid, "task_id no existe")
+            continue
+        if not isinstance(aid, str) or not aid.strip():
+            _rechazar(tid, "agent_id invalido")
+            continue
+        agente = por_nombre.get(aid)
+        if agente is None:
+            _rechazar(tid, "agente no existe: %s" % aid)
+            continue
+        apto, motivos = _aptitudes(t, agente)
+        if not apto:
+            _rechazar(tid, "; ".join(motivos))
+            continue
+        # tarea asignable: estado y dependencias completadas
+        est = t.get("estado")
+        if est not in ("ready", "pending"):
+            _rechazar(tid, "estado no asignable: %s" % est)
+            continue
+        faltan = [d for d in deps.get(tid, set())
+                  if estado.get(d) != "completed"]
+        if faltan:
+            _rechazar(tid, "dependencias no completadas: %s" % ", ".join(sorted(faltan)))
+            continue
+        # carga del agente
+        if max_por_agente and carga.get(aid, 0) >= max_por_agente:
+            _rechazar(tid, "agente %s al maximo de carga (%s)" % (aid, max_por_agente))
+            continue
+        confianza = a.get("confianza")
+        if confianza is not None and confianza not in CONFIANZAS_VALIDAS:
+            confianza = None
+        carga[aid] = carga.get(aid, 0) + 1
+        validos.append({"task_id": tid, "agent_id": aid,
+                        "justificacion": a.get("justificacion"),
+                        "confianza": confianza})
+    return validos, rechazados
 
 
 # -------------------------------------------------------------------- poder

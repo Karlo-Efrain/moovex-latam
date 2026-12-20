@@ -768,3 +768,54 @@ def test_ta_planificar_sin_aplicar_no_persiste():
                                  "usar_cache": False})
     assert r["status"] == "ok"
     assert m._cargar_asignacion("wf_ta") is None
+
+
+# ---------- validacion premium de propuestas (schema, deps, carga) ----------
+
+def _ta_validar():
+    m = _ta_tmp()
+    return m
+
+
+def test_ta_validador_duplicado():
+    m = _ta_validar()
+    ag = [{"nombre": "einstein", "skills": ["python"], "estado": "available"}]
+    t = [{"task_id": "T1", "estado": "ready", "dependencias": []}]
+    v, r = m._validar_propuestas(
+        {"assignments": [{"task_id": "T1", "agent_id": "einstein"},
+                         {"task_id": "T1", "agent_id": "einstein"}]}, t, ag, [], None)
+    assert len(v) == 1
+    assert any("mas de una vez" in x["motivo"] for x in r)
+
+
+def test_ta_validador_carga():
+    m = _ta_validar()
+    ag = [{"nombre": "einstein", "skills": ["python"], "estado": "available"}]
+    t = [{"task_id": "T1", "estado": "ready", "dependencias": []},
+         {"task_id": "T2", "estado": "ready", "dependencias": []}]
+    v, r = m._validar_propuestas(
+        {"assignments": [{"task_id": "T1", "agent_id": "einstein"},
+                         {"task_id": "T2", "agent_id": "einstein"}]}, t, ag, [], 1)
+    assert len(v) == 1
+    assert any("maximo de carga" in x["motivo"] for x in r)
+
+
+def test_ta_validador_deps_no_completadas():
+    m = _ta_validar()
+    ag = [{"nombre": "einstein", "skills": ["python"], "estado": "available"}]
+    t = [{"task_id": "T1", "estado": "running"},
+         {"task_id": "T2", "estado": "ready", "dependencias": ["T1"]}]
+    v, r = m._validar_propuestas(
+        {"assignments": [{"task_id": "T2", "agent_id": "einstein"}]}, t, ag, [], None)
+    assert v == []
+    assert any("dependencias no completadas" in x["motivo"] for x in r)
+
+
+def test_ta_validador_confianza_invalida():
+    m = _ta_validar()
+    ag = [{"nombre": "einstein", "skills": ["python"], "estado": "available"}]
+    t = [{"task_id": "T1", "estado": "ready"}]
+    v, r = m._validar_propuestas(
+        {"assignments": [{"task_id": "T1", "agent_id": "einstein",
+                          "confianza": "super"}]}, t, ag, [], None)
+    assert v[0]["confianza"] is None

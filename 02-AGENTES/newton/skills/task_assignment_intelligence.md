@@ -46,6 +46,24 @@ Respuesta de `planificar`:
 
 ## 2. Garantías
 
+### Validación de las propuestas LLM (`planificar`)
+
+El LLM propone; estas reglas deterministas deciden (cada rechazo va a
+`sin_asignar` con su motivo):
+
+1. **Schema**: `task_id`/`agent_id` strings; `confianza` ∈ {alta, media, baja}
+   (si no, se normaliza a `null`).
+2. **Existencia**: `task_id` en el workflow y `agent_id` entre los reales.
+3. **Aptitud**: skills requeridas presentes y agente no caído.
+4. **Sin duplicados**: una tarea propuesta más de una vez → rechazo.
+5. **Estado asignable**: tarea `ready`/`pending` y **dependencias completadas**.
+6. **Carga**: un agente no excede `max_por_agente` tareas activas
+   (`TA_MAX_POR_AGENTE`, default 1; cuenta las ya asignadas + las propuestas).
+7. **Re-validación al aplicar**: si el estado cambió entre `planificar` y
+   `aplicar`, no se persiste nada inválido.
+8. **Cache con estado**: la clave incluye las asignaciones actuales, así un
+   plan obsoleto no se reutiliza.
+
 1. **Solo agentes reales**: `agent_id` debe existir entre los cerebros vivos
    (`descubrir_cerebros()`). Si no → `E_NOT_FOUND` con los candidatos aptos.
 2. **Aptitud verificada**: si la tarea trae `required_skills` /
