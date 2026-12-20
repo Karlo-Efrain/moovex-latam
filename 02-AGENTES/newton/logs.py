@@ -16,8 +16,22 @@ def _ts():
     return datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
 
 
+MAX_BYTES_LOG = 5_000_000  # 5 MB por archivo
+
+
+def _rotar(ruta, max_bytes=MAX_BYTES_LOG):
+    """Si el log supera max_bytes, lo renombra a <ruta>.<ts>.bak."""
+    try:
+        if os.path.isfile(ruta) and os.path.getsize(ruta) > max_bytes:
+            ts = datetime.now().strftime("%Y%m%d-%H%M%S")
+            os.replace(ruta, ruta + "." + ts + ".bak")
+    except Exception:
+        pass
+
+
 def _append(ruta, entrada):
     os.makedirs(LOGS_DIR, exist_ok=True)
+    _rotar(ruta)
     with open(ruta, "a", encoding="utf-8") as f:
         f.write(json.dumps(entrada, ensure_ascii=False) + "\n")
 

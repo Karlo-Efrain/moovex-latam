@@ -27,6 +27,42 @@ Newton (`/cerebros`) y por el bus MOOVNET.
 
 ## Endpoints
 
+Autenticación (opt-in): por defecto los endpoints están **abiertos**.
+Para exigir token se activa con la variable `NEWTON_AUTH=on` (o `1`/`true`).
+Con la auth activa, todo endpoint salvo `/health`, `/` y `/poderes` exige
+el token en una de estas formas:
+
+- header `X-Newton-Token: <token>`
+- header `X-Bus-Token: <token>` (compatibilidad MOOVNET)
+- header `Authorization: Bearer <token>`
+- query `?token=<token>`
+- campo `"token"` en el body JSON
+
+Tokens aceptados: `NEWTON_TOKEN` y `MOOVEX_AGENTS_TOKEN` (leídos de
+`/etc/moovex-einstein.env`). Sin `NEWTON_AUTH` activo, los tokens no
+bloquean nada.
+
+### Para cerebros futuros
+
+Un cerebro nuevo que necesite llamar a Newton debe:
+
+1. Leer el token compartido `MOOVEX_AGENTS_TOKEN` (o el propio de Newton
+   `NEWTON_TOKEN`) del entorno del servicio.
+2. Enviarlo en una de las formas aceptadas:
+   `X-Newton-Token`, `X-Bus-Token`, `Authorization: Bearer`,
+   `?token=`, o `"token"` en el body JSON.
+
+`MOOVEX_AGENTS_TOKEN` es el token compartido entre cerebros: se agrega una
+sola vez en `/etc/moovex-einstein.env` y cualquier cerebro nuevo lo lee de
+su propio `EnvironmentFile`. Newton acepta cualquiera de los dos.
+
+Ejemplo mínimo en un cerebro nuevo:
+
+```python
+token = os.environ.get("MOOVEX_AGENTS_TOKEN") or os.environ.get("NEWTON_TOKEN")
+headers = {"Content-Type": "application/json", "X-Newton-Token": token}
+```
+
 - `GET /health` — estado
 - `GET /poderes` — poderes registrados
 - `GET /cerebros` — cerebros descubiertos + su health
@@ -39,9 +75,23 @@ Newton (`/cerebros`) y por el bus MOOVNET.
 | Poder | Descripción |
 |-------|-------------|
 | `salud_cerebros` | Descubre cerebros en `02-AGENTES/` y consulta su `/health` |
-| `delegar` | Envía la tarea a un cerebro (`/task`, fallback `/objetivo`) |
+| `delegar` | Envía la tarea a un cerebro (`/task`, fallback `/objetivo`). Para Einstein arma objetivo completo (input_payload/expected_output/deliverable/acceptance_criteria) y fuerza `max_iter` >= 15 |
 | `planificar` | Arma un plan con objetivo + tareas + cerebros disponibles |
-| `leer_archivo` | Stub |
+| `leer_archivo` | Lee un archivo del repo dentro de BASE (realpath, max 10MB, rango de líneas, cap de bytes) |
+| `task_decomposition` | Descompone un objetivo en fases/tareas con validación, cache y log |
+| `agent_selection` | Selecciona el agente adecuado para una tarea (perfil real, sin inventar) |
+| `routing_orchestration` | Diseña routing y orquestación (estrategia, workflow, dependencias sin ciclos) |
+| `memoria_guardar` | Guarda un valor en memoria (corto/largo plazo) |
+| `memoria_leer` | Lee un valor de memoria |
+| `memoria_listar` | Lista las claves de memoria |
+| `memoria_borrar` | Borra una clave de memoria |
+| `memoria_buscar` | Busca claves/valores de memoria por texto (case-insensitive) |
+| `memoria_purgar` | Borra claves expiradas o que coincidan con un patrón |
+| `memoria_info` | Resumen de la memoria (dirs y conteos por tipo) |
+| `orchestrate` | Pipeline completo fin-a-fin (5 skills) en una llamada |
+| `task_assignment` | Asigna tareas del workflow a agentes reales (aptitud, conflictos, reasignación) |
+| `workflow_management` | Gestiona el ciclo de vida de un workflow (iniciar, siguiente, marcar, estado, listar, cancelar) a partir del plan de routing |
+| `find_skills` | Expone la skill FIND SKILLS (buscar/investigar/evaluar/comparar/recomendar/listar/consultar/historico/oportunidades/advisories/llm_analizar/snyk/socket) |
 
 ## Reglas
 

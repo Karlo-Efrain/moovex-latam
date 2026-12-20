@@ -1,5 +1,25 @@
 # Arquitectura de Newton — Cerebro Orquestador
 
+## Identidad del orquestador
+
+Newton **es el cerebro orquestador** de MOOVEX LATAM (`:5107`,
+`moovex-newton.service`). Así está definido el sistema:
+
+- Recibe órdenes del CEO y decide a qué cerebro delegar.
+- Delega, no ejecuta: el constructor (Einstein) construye; Newton coordina.
+- Descubre los cerebros vivos, planifica y delega.
+
+Nota de historia: el cerebro nació como `02-AGENTES/orquestador/` (commit
+`d9cb216`). El 16 dic (`f212d70`) pasó a llamarse **Newton** con el mismo rol
+y puerto. El nombre del cerebro es Newton; el **rol** es orquestador.
+
+Piezas que NO son el orquestador:
+- `01-MOOVNET/` — bus de mensajes (transporte).
+- `06-ROUTER` / router de modelos — modelos LLM.
+- `harness` — herramienta de sesión.
+- `01-MOOVNET/orchestrator/` — carpeta vacía, nunca implementada.
+
+
 ## Posición en el sistema
 
 ```
@@ -24,6 +44,20 @@ CEO
 3. Por cada tarea, delega (`delegar`): `POST {puerto}/task` o `/objetivo`.
 4. Registra la orden en `logs/ordenes.jsonl` y en memoria de largo plazo.
 5. Devuelve los resultados por cerebro.
+
+## Flujo de skills (descomposición → selección → routing)
+
+1. `task_decomposition`: objetivo → fases/tareas con criterios y dependencias.
+2. `agent_selection`: cada tarea → agente real con perfil (sin inventar).
+3. `routing_orchestration`: tareas → estrategia, workflow y dependencias
+   (valida ciclos y referencias).
+4. `workflow_management`: gestiona el ciclo de vida (estados, dependencias,
+   reintentos) del workflow producido por el routing.
+5. `task_assignment`: asigna cada tarea lista a un agente real.
+6. `delegar`: envía cada tarea al agente elegido.
+
+Cada skill tiene cache determinista (`data/<skill>_cache/`) y log JSONL
+(`logs/<skill>.jsonl`). Todos validan su plan antes de devolverlo.
 
 ## Componentes
 

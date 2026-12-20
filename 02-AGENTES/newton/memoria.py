@@ -15,7 +15,9 @@ import os
 import time
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-MEMORIA_DIR = os.path.join(BASE, "memoria")
+# Permite apuntar la memoria a otro directorio (tests hermeticos, entornos
+# aislados) sin tocar el codigo.
+MEMORIA_DIR = os.environ.get("MOOVEX_MEMORIA_DIR") or os.path.join(BASE, "memoria")
 TIPOS = {
     "corto": os.path.join(MEMORIA_DIR, "corto_plazo"),
     "largo": os.path.join(MEMORIA_DIR, "largo_plazo"),
@@ -133,3 +135,75 @@ def purgar_expirados(tipo):
         except Exception:
             pass
     return n
+
+def buscar(tipo, texto, limite=20):
+    """Busca claves/valores que contengan `texto` (case-insensitive).
+
+    Devuelve lista de dicts {clave, valor, actualizado_en}.
+    """
+    texto = (texto or "").strip().lower()
+    if not texto:
+        return []
+    d = _dir(tipo)
+    if not os.path.isdir(d):
+        return []
+    ahora = time.time()
+    out = []
+    for fname in os.listdir(d):
+        if not fname.endswith(".json"):
+            continue
+        try:
+            with open(os.path.join(d, fname), "r", encoding="utf-8") as f:
+                entrada = json.load(f)
+        except Exception:
+            continue
+        if _expirada(entrada, ahora):
+            continue
+        clave = str(entrada.get("clave", ""))
+        valor = json.dumps(entrada.get("valor"), ensure_ascii=False, default=str)
+        if texto in clave.lower() or texto in valor.lower():
+            out.append({"clave": entrada.get("clave"),
+                        "valor": entrada.get("valor"),
+                        "actualizado_en": entrada.get("actualizado_en")})
+        if len(out) >= limite:
+            break
+    return out
+
+
+def purgar_bloque(tipo, patron):
+    """Borra las claves cuyo nombre contenga `patron`. Devuelve n borradas."""
+    patron = (patron or "").strip().lower()
+    if not patron:
+        return 0
+    d = _dir(tipo)
+    if not os.path.isdir(d):
+        return 0
+    n = 0
+    for fname in os.listdir(d):
+        if not fname.endswith(".json"):
+            continue
+        r = os.path.join(d, fname)
+        try:
+            with open(r, "r", encoding="utf-8") as f:
+                entrada = json.load(f)
+            if patron in str(entrada.get("clave", "")).lower():
+                os.remove(r)
+                n += 1
+        except Exception:
+            pass
+    return n
+
+
+def info():
+    """Resumen de la memoria: dir, version y conteos por tipo."""
+    res = {"memoria_dir": MEMORIA_DIR, "ttl_corto_s": TTL_DEFECTO_CORTO,
+           "tipos": {}}
+    for tipo in TIPOS:
+        d = _dir(tipo)
+        res["tipos"][tipo] = {
+            "dir": d,
+            "claves_vigentes": len(listar(tipo)),
+            "archivos": (sum(1 for x in os.listdir(d) if x.endswith(".json"))
+                         if os.path.isdir(d) else 0),
+        }
+    return res

@@ -17,6 +17,8 @@ Endpoints:
 
 from __future__ import annotations
 
+import json
+import os
 import sys
 from pathlib import Path
 
@@ -35,8 +37,25 @@ from poderes.poder_orquestar import descubrir_cerebros  # noqa: E402
 import logs  # noqa: E402
 import memoria  # noqa: E402
 
-HOST = "127.0.0.1"
-PUERTO = 5107
+def _config():
+    """Lee config.yaml si existe (PyYAML opcional). Devuelve dict o {}."""
+    try:
+        import yaml
+        cfg = yaml.safe_load(
+            (Path(__file__).resolve().parent / "config.yaml").read_text(
+                encoding="utf-8"))
+        return cfg if isinstance(cfg, dict) else {}
+    except Exception:
+        return {}
+
+
+_CONFIG = _config()
+HOST = _CONFIG.get("host", "127.0.0.1")
+PUERTO = int(_CONFIG.get("puerto", 5107))
+
+# Token de acceso (opcional). Si NEWTON_TOKEN esta definido en el entorno,
+# todos los endpoints salvo /health exigen "X-Newton-Token" o "X-Bus-Token".
+TOKEN_ENV = "NEWTON_TOKEN"
 VERSION = "0.1.0"
 MAX_BODY = 1_048_576
 
@@ -69,6 +88,85 @@ async def limitar_body(request: Request, call_next):
     return await call_next(request)
 
 
+AUTH_ENV = "NEWTON_AUTH"  # "on"/"1"/"true" activa la exigencia de token
+
+
+def _auth_activa():
+    """La auth solo se exige si se activo explicitamente (NEWTON_AUTH=on).
+
+    Tener un token en el entorno NO bloquea los endpoints: evita romper el
+    flujo y el arranque normal. Para exigir token: NEWTON_AUTH=on."""
+    flag = os.environ.get(AUTH_ENV, "").strip().lower()
+    return flag in ("on", "1", "true", "yes", "si")
+
+
+def _tokens_validos():
+    """Tokens aceptados cuando la auth esta activa:
+    - NEWTON_TOKEN: token propio de Newton
+    - MOOVEX_AGENTS_TOKEN: token compartido entre cerebros (futuros)
+    Lista vacia = no hay token -> auth imposible de activar."""
+    out = []
+    for var in (TOKEN_ENV, "MOOVEX_AGENTS_TOKEN"):
+        t = os.environ.get(var, "").strip()
+        if t and t not in out:
+            out.append(t)
+    return out
+
+
+def _token_recibido(request):
+    """Acepta el token por cualquiera de estas vias:
+    1) header X-Newton-Token
+    2) header X-Bus-Token (compatibilidad con MOOVNET)
+    3) header Authorization: Bearer <token>
+    4) query string ?token=<token>
+    5) campo "token" en el body JSON (solo si el cuerpo es JSON chico)
+    """
+    t = (request.headers.get("X-Newton-Token")
+         or request.headers.get("X-Bus-Token") or "").strip()
+    if t:
+        return t
+    auth = (request.headers.get("Authorization") or "").strip()
+    if auth.lower().startswith("bearer "):
+        return auth[7:].strip()
+    t = (request.query_params.get("token") or "").strip()
+    if t:
+        return t
+    return ""
+
+
+@app.middleware("http")
+async def exigir_token(request: Request, call_next):
+    """Exige token solo si NEWTON_AUTH=on/1/true (opt-in).
+
+    Con la auth activa, todo endpoint salvo /health, / y /poderes requiere
+    el token en X-Newton-Token, X-Bus-Token, Authorization: Bearer, ?token=
+    o body {"token": "..."}. Sin NEWTON_AUTH activo el server queda abierto."""
+    if not _auth_activa():
+        return await call_next(request)
+    tokens = _tokens_validos()
+    if not tokens:
+        return await call_next(request)
+    if request.url.path in ("/health", "/", "/poderes"):
+        return await call_next(request)
+    recibido = _token_recibido(request)
+    if recibido in tokens:
+        return await call_next(request)
+    # ultimo intento: token en body JSON
+    try:
+        cuerpo = await request.body()
+        if cuerpo and len(cuerpo) < MAX_BODY:
+            data = json.loads(cuerpo)
+            if isinstance(data, dict) and str(data.get("token", "")) in tokens:
+                return await call_next(request)
+    except Exception:
+        pass
+    return JSONResponse(status_code=403,
+                        content={"ok": False,
+                                 "error": "token invalido o ausente",
+                                 "como_enviar": "X-Newton-Token, X-Bus-Token, "
+                                 "Authorization: Bearer, ?token= o body.token"})
+
+
 @app.get("/")
 def raiz():
     return {
@@ -83,8 +181,90 @@ def raiz():
 
 @app.get("/health")
 def health():
+    """Health ligero (compatible). Usar /health/detalle para profundo."""
     return {"status": "ok", "cerebro": "newton", "rol": "orquestador",
             "puerto": PUERTO, "version": VERSION}
+
+
+@app.get("/health/detalle")
+def health_detalle():
+    """Health profundo: valida subsistemas y dependencias. Devuelve 200 si
+    todo ok, 503 si algun subsistema critico esta degradado."""
+    from poderes import _llm_comun as _C
+    comprobaciones = {}
+
+    # poderes
+    try:
+        n = len(_poderes.listar())
+        comprobaciones["poderes"] = {"ok": n > 0, "n": n}
+    except Exception as e:
+        comprobaciones["poderes"] = {"ok": False, "error": type(e).__name__}
+
+    # directorios de estado
+    for nombre, ruta in (("logs", BASE_DIR / "logs"),
+                         ("data", BASE_DIR / "data"),
+                         ("memoria", BASE_DIR / "memoria")):
+        comprobaciones[nombre] = {"ok": ruta.is_dir()}
+
+    # proveedores LLM configurados
+    prov = [v for v in ("OPENAI_API_KEY", "DEEPSEEK_API_KEY", "GROQ_API_KEY")
+            if os.environ.get(v)]
+    comprobaciones["llm_proveedores"] = {"ok": bool(prov), "configurados": prov}
+
+    # cerebros vivos
+    try:
+        cerebros = descubrir_cerebros()
+        vivos = [c.get("nombre") for c in cerebros
+                 if str(c.get("estado") or "").lower() in ("available",)]
+        comprobaciones["cerebros"] = {"ok": bool(cerebros), "total": len(cerebros),
+                                      "vivos": vivos}
+    except Exception as e:
+        comprobaciones["cerebros"] = {"ok": False, "error": type(e).__name__}
+
+    # escritura (un socket de escritura en data)
+    try:
+        probe = BASE_DIR / "data" / ".health_write_probe"
+        probe.write_text("ok", encoding="utf-8")
+        probe.unlink()
+        comprobaciones["escritura"] = {"ok": True}
+    except Exception:
+        comprobaciones["escritura"] = {"ok": False}
+
+    ok_total = all(c.get("ok") for c in comprobaciones.values())
+    return JSONResponse(status_code=200 if ok_total else 503,
+                        content={"status": "ok" if ok_total else "degraded",
+                                 "cerebro": "newton", "puerto": PUERTO,
+                                 "version": VERSION,
+                                 "comprobaciones": comprobaciones})
+
+
+@app.get("/metrics")
+def metrics():
+    """Metricas basicas de actividad (conteo por log JSONL)."""
+    from poderes import _llm_comun as _C
+    res = {"cerebro": "newton", "version": VERSION, "logs": {}}
+    for nombre in ("task_decomposition", "agent_selection",
+                   "routing_orchestration", "workflow_management",
+                   "task_assignment", "orchestrate", "ordenes"):
+        ruta = BASE_DIR / "logs" / (nombre + ".jsonl")
+        n = 0
+        if ruta.is_file():
+            try:
+                n = sum(1 for l in ruta.read_text(encoding="utf-8").splitlines()
+                        if l.strip())
+            except Exception:
+                n = 0
+        res["logs"][nombre] = {"entradas": n,
+                               "bytes": ruta.stat().st_size if ruta.is_file() else 0}
+    # caches y workflows
+    for nombre in ("task_decomposition_cache", "agent_selection_cache",
+                   "routing_orchestration_cache", "workflow_management_cache"):
+        d = BASE_DIR / "data" / nombre
+        res["logs"][nombre] = {"archivos": (len(list(d.glob("*.json")))
+                                            if d.is_dir() else 0)}
+    wf = BASE_DIR / "data" / "workflow_management"
+    res["workflows"] = {"total": len(list(wf.glob("*.json"))) if wf.is_dir() else 0}
+    return res
 
 
 @app.get("/poderes")
@@ -103,7 +283,8 @@ def invocar(body: InvocarBody):
         return _poderes.invocar(body.nombre, body.args)
     except Exception as e:
         return JSONResponse(status_code=500,
-                            content={"ok": False, "error": f"excepcion: {e}"})
+                            content={"ok": False,
+                                     "error": "error interno: %s" % type(e).__name__})
 
 
 @app.post("/orden")
@@ -113,7 +294,7 @@ def orden(body: OrdenBody):
     for t in body.tareas:
         r = _poderes.invocar("delegar", {"cerebro": t.cerebro,
                                          "payload": t.payload,
-                                         "timeout_s": t.timeout_s or 30})
+                                         "timeout_s": t.timeout_s or 300})
         resultados.append({"cerebro": t.cerebro, "resultado": r})
     # Registro de la orden en logs/ordenes.jsonl y memoria de largo plazo
     logs.registrar_orden(body.objetivo, [t.model_dump() for t in body.tareas],

@@ -1,2 +1,17 @@
 __pycache__/
 *.pyc
+
+# Artefactos efimeros (no versionar)
+snapshots/
+memoria/corto_plazo/*.json
+memoria/largo_plazo/*.json
+data/*_cache/
+data/workflow_management/
+data/task_assignment/
+data/agent_selection_cache/
+data/task_decomposition_cache/
+data/routing_orchestration_cache/
+data/find_skills_registry.json
+logs/*.jsonl
+poderes/*.bak*
+data/.health_write_probe
