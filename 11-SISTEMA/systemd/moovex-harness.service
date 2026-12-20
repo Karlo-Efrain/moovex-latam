@@ -1,0 +1,19 @@
+[Unit]
+Description=MOOVEX DeepSeek Harness (Web UI) — herramienta
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=opc
+Group=opc
+WorkingDirectory=/home/opc/moovex-latam-v3/02-AGENTES/harness
+EnvironmentFile=/etc/moovex-harness.env
+ExecStart=/home/opc/moovex-latam-v3/02-AGENTES/harness/start-harness.sh
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
