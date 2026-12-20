@@ -70,3 +70,41 @@ def _ok(data):
 def _e(code, detail):
     return {"status": "error", "cerebro": "newton",
             "error": {"code": code, "detail": detail}}
+
+def poder_memoria_buscar(params):
+    """Busca claves/valores de memoria que contengan un texto."""
+    if not isinstance(params, dict):
+        return _e("E_INVALID", "params debe ser dict")
+    tipo = params.get("tipo", "largo")
+    if tipo not in _TIPOS:
+        return _e("E_INVALID", f"tipo invalido: {tipo}")
+    texto = params.get("texto")
+    if not isinstance(texto, str) or not texto.strip():
+        return _e("E_INVALID", "falta 'texto'")
+    limite = params.get("limite", 20)
+    try:
+        limite = int(limite)
+    except (TypeError, ValueError):
+        return _e("E_INVALID", "'limite' debe ser entero")
+    res = memoria.buscar(tipo, texto.strip(), limite)
+    return _ok({"tipo": tipo, "texto": texto, "resultados": res, "n": len(res)})
+
+
+def poder_memoria_purgar(params):
+    """Purga claves expiradas o que contengan un patron."""
+    if not isinstance(params, dict):
+        return _e("E_INVALID", "params debe ser dict")
+    tipo = params.get("tipo", "largo")
+    if tipo not in _TIPOS:
+        return _e("E_INVALID", f"tipo invalido: {tipo}")
+    patron = params.get("patron")
+    if patron:
+        n = memoria.purgar_bloque(tipo, str(patron))
+        return _ok({"tipo": tipo, "borradas": n, "motivo": "patron:" + str(patron)})
+    n = memoria.purgar_expirados(tipo)
+    return _ok({"tipo": tipo, "borradas": n, "motivo": "expirados"})
+
+
+def poder_memoria_info(params=None):
+    """Resumen del estado de la memoria (sin exponer valores)."""
+    return _ok(memoria.info())
