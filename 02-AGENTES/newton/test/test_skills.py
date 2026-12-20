@@ -819,3 +819,42 @@ def test_ta_validador_confianza_invalida():
         {"assignments": [{"task_id": "T1", "agent_id": "einstein",
                           "confianza": "super"}]}, t, ag, [], None)
     assert v[0]["confianza"] is None
+
+
+# ---------- guardradil estatico: nombres sin definir ----------
+
+def test_sin_nombres_indefinidos_en_poderes():
+    """Ningun poder puede usar un nombre indefinido (evita NameError).
+
+    Es la regresion del NameError de _RE_TASK_ID en routing_orchestration:
+    un modulo usaba una constante que solo existia en otro modulo.
+    """
+    import ast, builtins, pathlib
+    base = _Path(__file__).resolve().parent.parent / "poderes"
+    permitidos = {"__file__", "__name__", "__package__", "__path__", "__build__"}
+    problemas = {}
+    for f in sorted(base.glob("*.py")):
+        tree = ast.parse(f.read_text())
+        definidos = set(dir(builtins))
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                definidos.add(node.name)
+            elif isinstance(node, ast.Assign):
+                for t in node.targets:
+                    if isinstance(t, ast.Name):
+                        definidos.add(t.id)
+            elif isinstance(node, (ast.Import, ast.ImportFrom)):
+                for a in node.names:
+                    definidos.add(a.asname or a.name.split(".")[0])
+            elif isinstance(node, ast.arg):
+                definidos.add(node.arg)
+            elif isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+                definidos.add(node.id)
+            elif isinstance(node, ast.ExceptHandler) and node.name:
+                definidos.add(node.name)
+        usados = {n.id for n in ast.walk(tree)
+                  if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
+        faltan = usados - definidos - permitidos
+        if faltan:
+            problemas[f.name] = sorted(faltan)
+    assert problemas == {}, "nombres sin definir: %s" % problemas

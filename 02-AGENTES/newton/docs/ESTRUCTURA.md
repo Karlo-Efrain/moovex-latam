@@ -11,7 +11,8 @@ newton/
 ├── docs/                   # ARQUITECTURA.md, ESTRUCTURA.md
 ├── manuales/               # USO.md
 ├── poderes/                # poderes (orquestar, memoria, leer_archivo, skills LLM)
-│   └── _llm_comun.py       # helpers compartidos LLM/cache/log/parseo
+│   ├── _llm_comun.py       # helpers compartidos LLM/cache/log/parseo
+│   └── _validacion.py      # validaciones compartidas (RE_TASK_ID, parece_task_id)
 ├── memoria/                # corto_plazo/ largo_plazo/
 ├── logs/                   # ordenes.jsonl audit.jsonl
 ├── test/                   # smoke test

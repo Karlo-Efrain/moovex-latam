@@ -79,7 +79,8 @@ ACCIONES = ("iniciar", "siguiente", "marcar", "estado", "listar", "cancelar",
 
 # --------------------------------------------------------------- validacion
 
-RE_TASK_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
+from . import _validacion as _V
+RE_TASK_ID = _V.RE_TASK_ID
 
 
 def _validar_plan_workflow(plan):

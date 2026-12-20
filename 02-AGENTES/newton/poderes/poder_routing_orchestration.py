@@ -19,6 +19,7 @@ from pathlib import Path
 
 # --- Config LLM (mismo patron que task_decomposition) ---
 from . import _llm_comun as _C
+from . import _validacion as _V
 
 # Aliases locales (compatibilidad con el resto del modulo)
 OPENAI_API_KEY_ENV = _C.OPENAI_API_KEY_ENV
@@ -148,7 +149,7 @@ Salida: SOLO JSON valido, sin markdown, con esta forma:
 
 
 def _parece_task_id(x):
-    return isinstance(x, str) and bool(_RE_TASK_ID.match(x.strip()))
+    return _V.parece_task_id(x)
 
 
 def _validar_plan(plan):
