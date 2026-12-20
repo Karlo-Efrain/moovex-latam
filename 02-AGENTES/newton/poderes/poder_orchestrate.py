@@ -156,21 +156,46 @@ def poder_orchestrate(params):
         "estado": (workflow or {}).get("estado"),
         "siguiente": (workflow or {}).get("siguiente")}
 
-    # --- 5. task_assignment: asignar la primera tarea lista ---
+    # --- 5. task_assignment: planificar (LLM) y aplicar las propuestas ---
+    # El LLM propone el reparto de TODAS las tareas listas; las reglas
+    # deterministicas validan y solo las validas se aplican.
     asignacion = None
     siguiente = (workflow or {}).get("siguiente") or []
     if siguiente:
         r = _llamar_poder("task_assignment",
-                          {"accion": "asignar", "workflow_id": wf_id,
-                           "task_id": siguiente[0]})
+                          {"accion": "planificar", "workflow_id": wf_id,
+                           "aplicar": True, "usar_cache": False})
         if r.get("status") == "ok":
-            asignacion = (r.get("data") or {}).get("asignacion")
-            etapas["task_assignment"] = {"ok": True,
-                                         "task_id": siguiente[0],
-                                         "agent_id": (asignacion or {}).get("agent_id")}
+            data = r.get("data") or {}
+            aplicadas = data.get("aplicadas") or []
+            asignacion = next((a for a in aplicadas
+                               if a.get("task_id") == siguiente[0]), None)                          or (aplicadas[0] if aplicadas else None)
+            etapas["task_assignment"] = {
+                "ok": True, "proveedor": data.get("proveedor"),
+                "modelo": data.get("modelo"),
+                "n_propuestas": len(data.get("assignments") or []),
+                "n_aplicadas": len(aplicadas),
+                "aplicadas": [{"task_id": a.get("task_id"),
+                               "agent_id": a.get("agent_id")}
+                              for a in aplicadas],
+                "sin_asignar": data.get("sin_asignar") or [],
+            }
         else:
-            etapas["task_assignment"] = {"ok": False,
-                                         "error": (r.get("error") or {}).get("code")}
+            # fallback: asignar la primera tarea con el agente del routing
+            r2 = _llamar_poder("task_assignment",
+                               {"accion": "asignar", "workflow_id": wf_id,
+                                "task_id": siguiente[0]})
+            if r2.get("status") == "ok":
+                asignacion = (r2.get("data") or {}).get("asignacion")
+                etapas["task_assignment"] = {
+                    "ok": True, "fallback": True,
+                    "task_id": siguiente[0],
+                    "agent_id": (asignacion or {}).get("agent_id")}
+            else:
+                etapas["task_assignment"] = {
+                    "ok": False,
+                    "error": (r2.get("error") or {}).get("code"),
+                    "planificar_error": (r.get("error") or {}).get("code")}
 
     # --- 6. ejecutar (opcional): delegar la primera tarea ---
     ejecucion = None

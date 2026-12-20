@@ -35,7 +35,9 @@ lista), `workflow_id` (reutiliza uno existente), `usar_cache` (default true).
     "agent_selection":    {"ok": true, "primary": "einstein"},
     "routing_orchestration": {"ok": true, "n_tareas": 1},
     "workflow_management": {"ok": true, "estado": "pending", "siguiente": ["task-..."]},
-    "task_assignment":    {"ok": true, "task_id": "task-...", "agent_id": "einstein"}
+    "task_assignment":    {"ok": true, "proveedor": "openai", "modelo": "gpt-6-luna",
+                           "n_propuestas": 2, "n_aplicadas": 2,
+                           "aplicadas": [{"task_id":"task-1","agent_id":"einstein"}]}
   },
   "workflow": {...},
   "asignacion": {...},
@@ -53,6 +55,10 @@ lista), `workflow_id` (reutiliza uno existente), `usar_cache` (default true).
 4. **Idempotente**: si el `workflow_id` ya existe (`E_CONFLICT`), toma su
    estado en vez de fallar.
 5. **Trazabilidad**: log por invocación con etapa y estado.
+6. **Asignación con LLM + reglas**: la etapa 5 llama a `task_assignment.planificar`
+   con `aplicar=true` (LLM propone el reparto de todas las tareas listas; las
+   reglas deterministas validan y aplican). Si `planificar` falla, cae a
+   `asignar` determinista de la primera tarea (fallback).
 
 ## 4. Relación con los otros skills
 

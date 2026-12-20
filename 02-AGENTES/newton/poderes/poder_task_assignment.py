@@ -222,10 +222,14 @@ def _clave_plan(workflow_id, tareas, agentes):
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
 
 
-def _planificar_llm(workflow_id, wf, tareas, asignadas, agentes, params):
+def _planificar_llm(workflow_id, wf, tareas, asignadas, agentes, params,
+                    asig=None):
     """Propone asignaciones con LLM para las tareas listas (ready/pending).
 
     El LLM propone; las reglas deterministicas validan cada propuesta.
+    Si params["aplicar"] es True y se paso asig, persiste las propuestas
+    validas como asignaciones (sin re-llamar al LLM).
+
     Devuelve dict via _ok/_error.
     """
     pendientes = [t for t in tareas
@@ -318,12 +322,57 @@ def _planificar_llm(workflow_id, wf, tareas, asignadas, agentes, params):
                 "cache": False, "validacion_determinista": True})
 
 
+def _aplicar_plan(asig, wf, workflow_id, agentes, asignaciones_validas,
+                  por_task, batch_id):
+    """Persiste como asignaciones las propuestas validas del plan LLM.
+
+    Reutiliza las mismas reglas: no duplica tareas ya asignadas, respeta
+    el estado de la tarea y devuelve lo aplicado + lo omitido. Nunca lanza.
+    """
+    by_name = {a.get("nombre"): a for a in agentes}
+    actuales = {a.get("task_id"): a for a in (asig.get("asignaciones") or [])}
+    aplicadas, omitidas = [], []
+    for prop in asignaciones_validas or []:
+        tid = prop.get("task_id"); aid = prop.get("agent_id")
+        t = por_task.get(tid)
+        agente = by_name.get(aid)
+        if t is None or agente is None:
+            omitidas.append({"task_id": tid, "motivo": "task/agent inexistente"})
+            continue
+        if tid in actuales:
+            omitidas.append({"task_id": tid, "motivo": "ya asignada"})
+            continue
+        if t.get("estado") not in ("ready", "pending"):
+            omitidas.append({"task_id": tid,
+                             "motivo": "estado no asignable: %s" % t.get("estado")})
+            continue
+        nueva = {"task_id": tid, "agent_id": aid, "puerto": agente.get("puerto"),
+                 "estado": "asignada", "objetivo": t.get("objetivo"),
+                 "nota": "plan LLM " + str(batch_id),
+                 "assigned_at": _ts(), "por": "task_assignment:planificar",
+                 "justificacion": prop.get("justificacion"),
+                 "confianza": prop.get("confianza")}
+        asig.setdefault("asignaciones", []).append(nueva)
+        actuales[tid] = nueva
+        aplicadas.append(nueva)
+        # puente con workflow
+        for tt in (wf.get("tareas") or []):
+            if tt.get("task_id") == tid:
+                tt["agente"] = aid
+                tt["asignado_en"] = nueva["assigned_at"]
+    if aplicadas:
+        asig["actualizado_en"] = _ts()
+    return aplicadas, omitidas
+
+
 # -------------------------------------------------------------------- poder
 
 def poder_task_assignment(params):
     """Asigna tareas de un workflow a agentes reales.
 
     accion (str, requerido): asignar | reasignar | listar | pendientes | planificar
+      - planificar: si params["aplicar"]=true, persiste las propuestas validas
+        (asignaciones) y actualiza el workflow en una sola llamada.
     params:
       - workflow_id (str): workflow fuente (salvo 'pendientes'/'listar')
       - task_id (str): tarea a asignar (para 'asignar'/'reasignar')
@@ -408,11 +457,27 @@ def poder_task_assignment(params):
         if accion == "planificar":
             agentes = _agentes_reales()
             res = _planificar_llm(workflow_id, wf, wf.get("tareas") or [],
-                                  asignadas, agentes, params)
+                                  asignadas, agentes, params, asig=asig)
+            if res.get("status") == "ok" and params.get("aplicar"):
+                data = res.get("data") or {}
+                por_task = {t.get("task_id"): t for t in (wf.get("tareas") or [])}
+                aplicadas, omitidas = _aplicar_plan(
+                    asig, wf, workflow_id, agentes,
+                    data.get("assignments") or [], por_task,
+                    data.get("assignment_batch_id"))
+                if aplicadas and not _guardar_asignacion(asig):
+                    return _error("E_INTERNAL", "no se pudo guardar las asignaciones")
+                if aplicadas:
+                    _guardar_workflow_bridge(wf)
+                data["aplicadas"] = aplicadas
+                data["omitidas"] = omitidas
+                res["data"] = data
             if res.get("status") == "ok":
                 _log("ok", {"workflow_id": workflow_id,
                             "proveedor": (res.get("data") or {}).get("proveedor"),
-                            "n": len((res.get("data") or {}).get("assignments") or [])})
+                            "n": len((res.get("data") or {}).get("assignments") or []),
+                            "aplicar": bool(params.get("aplicar")),
+                            "aplicadas": len((res.get("data") or {}).get("aplicadas") or [])})
             else:
                 _log("error", {"error": (res.get("error") or {}).get("code")})
             return res

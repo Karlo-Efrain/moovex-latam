@@ -734,3 +734,37 @@ def test_ta_planificar_es_accion_valida():
     r = m.poder_task_assignment({"accion": "planificar", "workflow_id": "wf_ta"})
     detail = str((r.get("error") or {}).get("detail", ""))
     assert "accion desconocida" not in detail
+
+
+def test_ta_planificar_aplicar_persiste():
+    """Con aplicar=true, las propuestas validas se persisten como asignaciones."""
+    m = _ta_tmp(); _wf_guardado(m)
+    # simular la respuesta del LLM ya validada (evitamos llamada real)
+    m._C.llm_analizar = lambda *a, **k: {
+        "status": "ok", "cerebro": "newton",
+        "data": {"proveedor": "test", "modelo": "fake",
+                 "texto": '{"assignments":[{"task_id":"T1","agent_id":"einstein",'
+                          '"justificacion":"ok","confianza":"alta"}],'
+                          '"sin_asignar":[],"assignment_batch_id":"b-1"}',
+                 "intentos": []}}
+    r = m.poder_task_assignment({"accion": "planificar", "workflow_id": "wf_ta",
+                                 "aplicar": True, "usar_cache": False})
+    assert r["status"] == "ok"
+    assert len(r["data"]["aplicadas"]) == 1
+    assert r["data"]["aplicadas"][0]["agent_id"] == "einstein"
+    asig = m._cargar_asignacion("wf_ta")
+    assert any(a["task_id"] == "T1" for a in asig["asignaciones"])
+
+
+def test_ta_planificar_sin_aplicar_no_persiste():
+    m = _ta_tmp(); _wf_guardado(m)
+    m._C.llm_analizar = lambda *a, **k: {
+        "status": "ok", "cerebro": "newton",
+        "data": {"proveedor": "test", "modelo": "fake",
+                 "texto": '{"assignments":[{"task_id":"T1","agent_id":"einstein"}],'
+                          '"sin_asignar":[],"assignment_batch_id":"b-2"}',
+                 "intentos": []}}
+    r = m.poder_task_assignment({"accion": "planificar", "workflow_id": "wf_ta",
+                                 "usar_cache": False})
+    assert r["status"] == "ok"
+    assert m._cargar_asignacion("wf_ta") is None

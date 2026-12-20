@@ -90,10 +90,14 @@ Si no se pasa `agent_id`, usa el `agente` sugerido por el workflow.
 
 ### `planificar` (LLM)
 ```json
-{"accion":"planificar","workflow_id":"wf-123","usar_cache":true}
+{"accion":"planificar","workflow_id":"wf-123","aplicar":true,"usar_cache":true}
 ```
 Propone asignaciones para las tareas `ready`/`pending` sin asignar. Devuelve
 `assignments` + `sin_asignar` + `proveedor`/`modelo`.
+
+Con `aplicar: true`, las propuestas que pasan las reglas se persisten como
+asignaciones (campo `aplicadas`) y se actualiza el workflow; lo que ya estaba
+asignado o no es asignable va a `omitidas`. El LLM propone, las reglas deciden.
 
 ## 4. Errores
 
