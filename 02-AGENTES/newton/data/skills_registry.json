@@ -1,0 +1,58 @@
+{
+  "newton": {
+    "task_decomposition": {
+      "skill": "task_decomposition_intelligence",
+      "version": "1.0",
+      "estado": "activo",
+      "poder": "task_decomposition",
+      "archivo_skill": "skills/task_decomposition_intelligence.md",
+      "archivo_poder": "poderes/poder_task_decomposition.py",
+      "registrado": "2026-12-19"
+    },
+    "agent_selection": {
+      "skill": "agent_selection_intelligence",
+      "version": "1.0",
+      "estado": "activo",
+      "poder": "agent_selection",
+      "archivo_skill": "skills/agent_selection_intelligence.md",
+      "archivo_poder": "poderes/poder_agent_selection.py",
+      "registrado": "2026-12-19"
+    },
+    "routing_orchestration": {
+      "skill": "routing_orchestration_intelligence",
+      "version": "1.0",
+      "estado": "activo",
+      "poder": "routing_orchestration",
+      "archivo_skill": "skills/routing_orchestration_intelligence.md",
+      "archivo_poder": "poderes/poder_routing_orchestration.py",
+      "registrado": "2026-12-19"
+    },
+    "workflow_management": {
+      "skill": "workflow_management_intelligence",
+      "version": "1.0",
+      "estado": "activo",
+      "poder": "workflow_management",
+      "archivo_skill": "skills/workflow_management_intelligence.md",
+      "archivo_poder": "poderes/poder_workflow_management.py",
+      "registrado": "2026-12-19"
+    },
+    "task_assignment": {
+      "skill": "task_assignment_intelligence",
+      "version": "1.0",
+      "estado": "activo",
+      "poder": "task_assignment",
+      "archivo_skill": "skills/task_assignment_intelligence.md",
+      "archivo_poder": "poderes/poder_task_assignment.py",
+      "registrado": "2026-12-19"
+    },
+    "orchestrate": {
+      "skill": "orchestrate_intelligence",
+      "version": "1.0",
+      "estado": "activo",
+      "poder": "orchestrate",
+      "archivo_skill": "skills/orchestrate_intelligence.md",
+      "archivo_poder": "poderes/poder_orchestrate.py",
+      "registrado": "2026-12-19"
+    }
+  }
+}
