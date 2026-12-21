@@ -412,7 +412,17 @@ def poder_workflow_management(params):
                               "task_id no existe en el workflow: " + task_id)
             actual = tarea.get("estado")
             permitidos = TRANSICIONES.get(actual, set())
-            if estado != actual and estado not in permitidos:
+            if estado == actual:
+                # Re-marcar el mismo estado no es una transicion: es un error
+                # del llamador (antes se aceptaba en silencio, incluso para
+                # 'completed', que es final).
+                _log("error", {"error": "E_INVALID", "workflow_id": workflow_id,
+                               "task_id": task_id, "de": actual, "a": estado,
+                               "motivo": "mismo_estado"})
+                return _error("E_INVALID",
+                              "la tarea %s ya esta en '%s' (no es una transicion)"
+                              % (task_id, actual))
+            if estado not in permitidos:
                 _log("error", {"error": "E_INVALID", "workflow_id": workflow_id,
                                "task_id": task_id, "de": actual, "a": estado})
                 return _error("E_INVALID",

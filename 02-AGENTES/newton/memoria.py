@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import uuid
 import time
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -67,8 +68,23 @@ def guardar(tipo, clave, valor, ttl_segundos=None):
         "expira_en": (ahora + ttl_segundos) if ttl_segundos is not None else None,
     }
     os.makedirs(_dir(tipo), exist_ok=True)
-    with open(_ruta(tipo, clave), "w", encoding="utf-8") as f:
-        json.dump(entrada, f, ensure_ascii=False)
+    # Escritura atomica (tmp + os.replace): evita archivos JSON corruptos si
+    # hay concurrencia o un corte a mitad de escritura.
+    ruta = _ruta(tipo, clave)
+    # tmp UNICO por escritura (pid + thread + uuid): si dos hilos escriben la
+    # misma clave a la vez, no se pisan el tmp y no hay FileNotFoundError.
+    tmp = "%s.%s.%s.tmp" % (ruta, os.getpid(), uuid.uuid4().hex[:12])
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(entrada, f, ensure_ascii=False)
+        os.replace(tmp, ruta)
+    except Exception:
+        try:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        except Exception:
+            pass
+        raise
     return entrada
 
 

@@ -931,3 +931,121 @@ def test_metricas_etapas_endpoint():
         assert "latencia_promedio_s" in e
         assert "errores_esperados" in e
         assert "fallos_reales" in e
+
+
+# ---------- auditoria: transicion idempotente + memoria atomica ----------
+
+def test_wm_mismo_estado_es_error():
+    """Marcar el mismo estado no es una transicion: debe ser E_INVALID."""
+    m = _wm_tmp()
+    _iniciar(m)
+    assert _marcar(m, "T1", "ready")["status"] == "error"
+    r = _marcar(m, "T1", "ready")
+    assert r["error"]["code"] == "E_INVALID"
+
+
+def test_wm_completed_no_se_remarca():
+    """'completed' es estado final: re-marcarlo completed -> E_INVALID."""
+    m = _wm_tmp()
+    _iniciar(m)
+    _marcar(m, "T1", "running")
+    _marcar(m, "T1", "completed")
+    r = _marcar(m, "T1", "completed")
+    assert r["error"]["code"] == "E_INVALID"
+    assert "ya esta en" in r["error"]["detail"]
+
+
+def test_wm_running_no_se_remarca():
+    m = _wm_tmp()
+    _iniciar(m)
+    _marcar(m, "T1", "running")
+    r = _marcar(m, "T1", "running")
+    assert r["error"]["code"] == "E_INVALID"
+
+
+def test_memoria_escritura_atomica_concurrente():
+    """30 escrituras concurrentes no corrompen el archivo ni dejan tmp."""
+    import threading, tempfile, json as _j, os
+    mm = importlib.import_module("memoria")
+    tmp = tempfile.mkdtemp(prefix="newton_mem_")
+    mm.MEMORIA_DIR = tmp
+    mm.TIPOS = {"corto": os.path.join(tmp, "corto_plazo"),
+                "largo": os.path.join(tmp, "largo_plazo")}
+    errores = []
+
+    def w(i):
+        try:
+            mm.guardar("largo", "conc_k", {"i": i})
+        except Exception as e:
+            errores.append(repr(e))
+
+    hs = [threading.Thread(target=w, args=(i,)) for i in range(20)]
+    [h.start() for h in hs]
+    [h.join() for h in hs]
+    assert errores == []
+    d = os.path.join(tmp, "largo_plazo")
+    archivos = os.listdir(d)
+    assert any(f.endswith(".json") for f in archivos)
+    assert not any(f.endswith(".tmp") for f in archivos)
+    for f in archivos:
+        _j.load(open(os.path.join(d, f)))
+
+
+# ---------- cobertura de modulos sin tests ----------
+
+def test_validacion_parece_task_id():
+    v = importlib.import_module("poderes._validacion")
+    assert v.parece_task_id("T1") is True
+    assert v.parece_task_id("task-01.build_x") is True
+    assert v.parece_task_id("") is False
+    assert v.parece_task_id(None) is False
+    assert v.parece_task_id("-mal") is False
+    assert v.parece_task_id("a" * 65) is False
+
+
+def test_validacion_parece_workflow_id():
+    v = importlib.import_module("poderes._validacion")
+    assert v.parece_workflow_id("wf-1") is True
+    assert v.parece_workflow_id("") is False
+    assert v.parece_workflow_id("a" * 81) is False
+
+
+def test_leer_archivo_path_out():
+    m = _cargar("la", "poder_leer_archivo.py")
+    r = m.poder_leer_archivo({"ruta": "/etc/passwd"})
+    assert r["error"]["code"] == "E_PATH_OUT"
+
+
+def test_leer_archivo_inexistente():
+    m = _cargar("la2", "poder_leer_archivo.py")
+    r = m.poder_leer_archivo({"ruta": "02-AGENTES/newton/no_existe_xyz.txt"})
+    assert r["error"]["code"] in ("E_NOT_FOUND", "E_PATH_OUT")
+
+
+def test_leer_archivo_ok():
+    m = _cargar("la3", "poder_leer_archivo.py")
+    r = m.poder_leer_archivo({"ruta": "02-AGENTES/newton/config.yaml",
+                              "hasta_linea": 3})
+    assert r["status"] == "ok"
+    assert "contenido" in (r.get("data") or {})
+
+
+def test_orquestar_descubre_cerebros():
+    m = _cargar("oq", "poder_orquestar.py")
+    cerebros = m.descubrir_cerebros()
+    nombres = {c.get("nombre") for c in cerebros}
+    assert "newton" in nombres
+    newton = next(c for c in cerebros if c["nombre"] == "newton")
+    assert newton.get("puerto") == 5107  # fijo: descubrimiento via config.yaml
+
+
+def test_orquestar_planificar_sin_objetivo():
+    m = _cargar("oq2", "poder_orquestar.py")
+    r = m.poder_planificar({})
+    assert r["error"]["code"] == "E_INVALID"
+
+
+def test_find_skills_acciones_registradas():
+    m = _cargar("fs", "poder_find_skills.py")
+    src = open("poderes/poder_find_skills.py").read()
+    assert "accion" in src
