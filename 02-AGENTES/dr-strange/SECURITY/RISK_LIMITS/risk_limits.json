@@ -1,0 +1,21 @@
+{
+  "schema": "moovex.dr-strange.risk-limits.v1",
+  "administrados_por": "einstein",
+  "puede_modificarlos_dr_strange": false,
+  "limites": {
+    "perdida_maxima_diaria_pct": null,
+    "perdida_maxima_semanal_pct": null,
+    "drawdown_maximo_pct": null,
+    "apalancamiento_maximo": null,
+    "exposicion_maxima_por_activo_pct": null,
+    "exposicion_maxima_por_cartera_pct": null,
+    "concentracion_maxima_pct": null,
+    "posiciones_maximas": null
+  },
+  "nota": "Los valores son None hasta que Einstein los establezca. DR-STANGE no puede modificarlos.",
+  "mecanismos": [
+    "circuit_breaker",
+    "kill_switch",
+    "bloqueo_por_datos_desactualizados"
+  ]
+}

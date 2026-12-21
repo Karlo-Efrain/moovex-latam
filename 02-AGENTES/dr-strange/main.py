@@ -1,6 +1,10 @@
-"""HTTP server de DR-STRANGE — cerebro de inteligencia financiera global (FastAPI).
+"""DR-STRANGE — esqueleto HTTP (FastAPI).
 
-Puerto 5108. Gobernanza: subordinado a Einstein.
+Estado: MOTOR PENDIENTE DE DEFINICION. Este archivo NO ejecuta logica de
+negocio: solo expone health y consulta de los registries (fundamentos,
+skills, core). La gobernanza es Einstein; real_execution=false.
+
+Puerto 5108.
 """
 
 from __future__ import annotations

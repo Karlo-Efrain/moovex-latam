@@ -1,0 +1,88 @@
+{
+  "schema": "moovex.dr-strange.structure-manifest.v1",
+  "cerebro": "dr-strange",
+  "raiz": "02-AGENTES/dr-strange",
+  "estado_motor": "pendiente_de_definicion",
+  "estructura": {
+    "CORE": [
+      "IDENTITY",
+      "REASONING_ENGINE",
+      "FINANCIAL_MEMORY",
+      "KNOWLEDGE_ENGINE",
+      "GOVERNANCE_INTERFACE",
+      "DECISION_ENGINE"
+    ],
+    "FOUNDATIONS": [
+      "DRS-01",
+      "DRS-02",
+      "DRS-03",
+      "DRS-04",
+      "DRS-05",
+      "DRS-06",
+      "DRS-07",
+      "DRS-08",
+      "DRS-09",
+      "DRS-10",
+      "DRS-11",
+      "DRS-12",
+      "DRS-13",
+      "DRS-14"
+    ],
+    "SHARED_SERVICES": [
+      "DATA_QUALITY",
+      "CORRELATION_ENGINE",
+      "ALERT_ENGINE",
+      "MODEL_REGISTRY",
+      "REPORT_ENGINE",
+      "SECURITY_ENGINE",
+      "SKILL_REGISTRY"
+    ],
+    "DATA_INFRASTRUCTURE": [
+      "MARKET_DATA",
+      "HISTORICAL_DATA",
+      "BLOCKCHAIN_DATA",
+      "ECONOMIC_DATA",
+      "INSTITUTIONAL_DATA",
+      "GEOPOLITICAL_DATA"
+    ],
+    "INTEGRATIONS": [
+      "EXCHANGES",
+      "BROKERS",
+      "DATA_PROVIDERS",
+      "CENTRAL_BANKS",
+      "FINANCIAL_APIS"
+    ],
+    "SECURITY": [
+      "CREDENTIALS",
+      "PERMISSIONS",
+      "RISK_LIMITS",
+      "AUDIT_LOGS"
+    ],
+    "REPORTS": [
+      "DAILY",
+      "WEEKLY",
+      "MONTHLY",
+      "EVENT_BASED"
+    ],
+    "TESTS": [
+      "UNIT",
+      "INTEGRATION",
+      "BACKTESTING",
+      "STRESS_TESTING",
+      "VALIDATION"
+    ]
+  },
+  "registries": [
+    "DR_STRANGE_FOUNDATIONS_REGISTRY.json",
+    "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json",
+    "DR_STRANGE_CORE_REGISTRY.json"
+  ],
+  "guardarrailes": [
+    "CORE/GOVERNANCE_INTERFACE/GOVERNANCE.json",
+    "SECURITY/PERMISSIONS/permissions_default.json",
+    "SECURITY/RISK_LIMITS/risk_limits.json",
+    "docs/GUARDARRAILES.md",
+    "TESTS/VALIDATION/validar_guardarrailes.py"
+  ],
+  "contratos": "README.md en cada carpeta estructural"
+}

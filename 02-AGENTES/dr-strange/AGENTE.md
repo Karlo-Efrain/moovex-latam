@@ -40,6 +40,12 @@ Principio: **inteligencia antes que ejecución; evidencia antes que conclusiones
 Cada fundamento vive en `FOUNDATIONS/DRS-XX_<NOMBRE>/` con `FOUNDATION.json` y
 una carpeta por skill (`skills/<SKILL_ID>_<slug>/SKILL.json` + `SKILL.md`).
 
+## Estado del motor
+
+**Pendiente de definición.** No hay motor de razonamiento ni ejecución de
+skills. Solo estructura, registries y guardarraíles. Ver
+`docs/MOTOR_PENDIENTE.md` y `docs/GUARDARRAILES.md`.
+
 ## Qué NO hace
 
 - No asume la gobernanza central (eso es Einstein).

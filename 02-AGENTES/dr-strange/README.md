@@ -1,6 +1,9 @@
 # DR-STRANGE — Inteligencia Financiera Global
 
 Cerebro especializado de inteligencia financiera de MOOVEX LATAM.
+
+> **Motor pendiente de definición** (`docs/MOTOR_PENDIENTE.md`). Solo estructura,
+> registries y guardarraíles; el servicio está detenido y deshabilitado.
 Subordinado a la gobernanza de **Einstein**.
 
 - Puerto: **5108**

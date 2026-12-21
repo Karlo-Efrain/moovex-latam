@@ -11,9 +11,20 @@ def listar():
     return sorted(_REGISTRO.keys())
 
 
+# SIN_MOTOR: con el motor pendiente solo se permiten poderes de CONSULTA.
+# Cualquier poder de ejecucion/analisis queda fuera hasta definirlo.
+PODERES_PERMITIDOS_CON_MOTOR_PENDIENTE = {
+    "listar_fundamentos", "estado_fundamento", "listar_skills",
+}
+
+
 def invocar(nombre, params=None):
     if params is None:
         params = {}
+    if nombre not in PODERES_PERMITIDOS_CON_MOTOR_PENDIENTE:
+        return {"status": "error", "cerebro": "dr-strange",
+                "error": {"code": "E_MOTOR_PENDIENTE",
+                          "detail": "motor pendiente de definicion: poder '%s' no habilitado" % nombre}}
     fn = _REGISTRO.get(nombre)
     if fn is None:
         return {"status": "error", "cerebro": "dr-strange",

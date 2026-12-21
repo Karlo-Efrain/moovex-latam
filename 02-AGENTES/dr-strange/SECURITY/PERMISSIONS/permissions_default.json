@@ -1,0 +1,15 @@
+{
+  "schema": "moovex.dr-strange.permissions.v1",
+  "default": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false,
+    "network_read": true,
+    "network_write": false,
+    "file_write_outside_cerebro": false,
+    "credential_access": false
+  },
+  "escalada": "Solo Einstein puede conceder real_execution o network_write.",
+  "auditoria": "Cada skill registra sus fuentes y su nivel de confianza.",
+  "por_fundamento": {}
+}
