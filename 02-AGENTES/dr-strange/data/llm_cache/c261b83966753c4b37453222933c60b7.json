@@ -1,1 +1,0 @@
-{"ts": "2026-12-21T04:40:41.972552+00:00", "data": {"respuesta": "cache test", "proveedor": "gemini", "modelo": "gemini-3.5-flash-lite", "usage": {"prompt_tokens": 55, "completion_tokens": 2, "total_tokens": 57}, "latencia_ms": 743, "real_execution": false}}

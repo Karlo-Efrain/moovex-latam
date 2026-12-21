@@ -6,3 +6,5 @@ logs/server.log
 data/**/tmp*
 memoria/**/*.json
 .env
+data/llm_cache/*.json
+data/llm_cache/*.bak

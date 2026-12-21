@@ -17,6 +17,8 @@ curl http://127.0.0.1:5108/health
 | GET | `/poderes` | Poderes registrados |
 | GET | `/metrics` | Fundamentos, skills, logs |
 | POST | `/invocar` | `{"nombre": "...", "args": {...}}` |
+| POST | `/task` | Envelope MOOVNET (`task.request`) — delegación |
+| POST | `/objetivo` | `{"objetivo": "..."}` — objetivo textual |
 
 ## Poderes
 
@@ -63,3 +65,20 @@ Respuesta:
 - `real_execution: false` — solo análisis y simulación.
 - Las credenciales viven en `/etc/moovex-dr-strange.env` (no en el cerebro).
 - Cada invocación se registra en `logs/` (audit trail).
+
+## Delegación (MOOVNET)
+
+Newton delega con `POST /task` (envelope `task.request`):
+
+```bash
+curl -X POST localhost:5108/task -H 'Content-Type: application/json' -d '{
+  "id": "t1", "from": "newton", "to": "dr-strange",
+  "type": "task.request",
+  "payload": {"objetivo": "analiza el oro"}
+}'
+```
+
+Respuesta: `{"ok":true,"status":"ok","resultado":"...","proveedor":"gemini",...}`.
+
+`POST /objetivo` acepta `{"objetivo": "..."}` (+ `max_iter` opcional) y usa el
+mismo motor. Ambos ejecutan solo análisis (`real_execution: false`).

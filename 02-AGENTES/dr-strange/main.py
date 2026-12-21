@@ -1,9 +1,9 @@
-"""DR-STRANGE — esqueleto HTTP (FastAPI).
+"""DR-STRANGE — HTTP (FastAPI).
 
-Estado: MOTOR PENDIENTE DE DEFINICION. Este archivo NO ejecuta logica de
-negocio: solo expone health y consulta de los registries (fundamentos,
-skills, core). La gobernanza es Einstein; real_execution=false.
-
+Motor: Gemini (gemini-3.5-flash-lite). Endpoints de delegacion:
+  POST /task     -> envelope MOOVNET (task.request)
+  POST /objetivo -> objetivo textual (loop / consulta LLM)
+Gobernanza: Einstein (autoridad superior). real_execution=false.
 Puerto 5108.
 """
 
@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Optional
 
 from fastapi import FastAPI, Request
 from pydantic import BaseModel, Field
@@ -114,6 +115,69 @@ async def invocar(request: Request):
     if not isinstance(args, dict):
         args = {}
     return _invocar(nombre, args)
+
+
+class ObjetivoBody(BaseModel):
+    objetivo: str = Field(..., min_length=1)
+    max_iter: Optional[int] = Field(default=None, ge=1, le=100)
+
+
+@app.post("/task")
+async def task(request: Request):
+    """Recibe un envelope MOOVNET task.request y lo ejecuta como objetivo."""
+    try:
+        env = await request.json()
+    except Exception:
+        return JSONResponse(status_code=400,
+                            content={"status": "error",
+                                     "error": {"code": "E_BAD_JSON",
+                                               "detail": "body no es JSON"}})
+    payload = env.get("payload") if isinstance(env, dict) else {}
+    if not isinstance(payload, dict):
+        payload = {}
+    objetivo = (payload.get("objetivo") or payload.get("objective")
+                or payload.get("request") or "")
+    if not isinstance(objetivo, str) or not objetivo.strip():
+        objetivo = "Objetivo no especificado en el payload."
+    res = _ejecutar_objetivo(objetivo, payload)
+    res["recibido"] = {"id": (env or {}).get("id") if isinstance(env, dict) else None,
+                       "from": (env or {}).get("from") if isinstance(env, dict) else None}
+    return res
+
+
+@app.post("/objetivo")
+def objetivo(body: ObjetivoBody):
+    """Ejecuta un objetivo textual (via consultar_llm/Gemini)."""
+    return _ejecutar_objetivo(body.objetivo, {})
+
+
+def _ejecutar_objetivo(objetivo: str, payload: dict):
+    """Ejecuta un objetivo con el motor LLM (solo analisis, real_execution=false)."""
+    if _invocar is None:
+        return JSONResponse(status_code=501,
+                            content={"status": "error",
+                                     "error": {"code": "E_NOT_IMPLEMENTED",
+                                               "detail": "motor no disponible"}})
+    try:
+        res = _invocar("consultar_llm", {"pregunta": objetivo})
+        if res.get("status") != "ok":
+            return {"ok": False, "status": "error", "cerebro": "dr-strange",
+                    "objetivo": objetivo, "error": res.get("error"),
+                    "resultado": ""}
+        data = res.get("data") or {}
+        return {"ok": True, "status": "ok", "cerebro": "dr-strange",
+                "objetivo": objetivo,
+                "resultado": data.get("respuesta", ""),
+                "proveedor": data.get("proveedor"),
+                "modelo": data.get("modelo"),
+                "usage": data.get("usage", {}),
+                "real_execution": False}
+    except Exception as e:
+        return JSONResponse(status_code=500,
+                            content={"ok": False, "status": "error",
+                                     "cerebro": "dr-strange",
+                                     "error": {"code": "E_INTERNAL",
+                                               "detail": "%s: %s" % (type(e).__name__, e)}})
 
 
 def main() -> None:
