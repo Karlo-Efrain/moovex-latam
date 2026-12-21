@@ -243,8 +243,10 @@ def _planificar_llm(workflow_id, wf, tareas, asignadas, agentes, params,
                   and t.get("estado") in ("ready", "pending")]
     if not pendientes:
         return _ok({"workflow_id": workflow_id, "assignments": [],
-                    "sin_asignar": [], "mensaje": "no hay tareas por asignar",
-                    "proveedor": None, "modelo": None})
+                    "sin_asignar": [],
+                    "mensaje": "no hay tareas por asignar (no se llamo al LLM)",
+                    "proveedor": "ninguno", "modelo": "ninguno",
+                    "cache": False})
 
     contexto = {
         "workflow_id": workflow_id,

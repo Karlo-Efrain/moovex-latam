@@ -258,7 +258,7 @@ def metrics():
                                "bytes": ruta.stat().st_size if ruta.is_file() else 0}
     # caches y workflows
     for nombre in ("task_decomposition_cache", "agent_selection_cache",
-                   "routing_orchestration_cache", "workflow_management_cache"):
+                   "routing_orchestration_cache"):
         d = BASE_DIR / "data" / nombre
         res["logs"][nombre] = {"archivos": (len(list(d.glob("*.json")))
                                             if d.is_dir() else 0)}

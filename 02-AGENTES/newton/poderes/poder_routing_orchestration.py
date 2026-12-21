@@ -176,7 +176,9 @@ def _validar_plan(plan):
     ids = set()
     validas = []
     if not isinstance(tareas, list) or not tareas:
-        problemas.append("falta tasks (lista no vacia)")
+        problemas.append("falta tasks (lista no vacia): el resultado no trajo "
+                         "tareas, probablemente el objetivo es demasiado corto "
+                         "o no es accionable")
     else:
         for i, t in enumerate(tareas):
             if not isinstance(t, dict):

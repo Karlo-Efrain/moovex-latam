@@ -127,6 +127,26 @@ def _perfil_cerebro(d, puerto):
     }
 
 
+def _puerto_desde_config(carpeta):
+    """Lee el puerto de config.yaml del cerebro (fallback del regex en main.py).
+
+    Soporta el formato simple `puerto: 5107` (y `port:`). Devuelve int o None.
+    """
+    for nombre in ("config.yaml", "config.yml"):
+        cfg = carpeta / nombre
+        if not cfg.is_file():
+            continue
+        try:
+            texto = cfg.read_text(encoding="utf-8", errors="ignore")
+        except Exception:
+            continue
+        mm = re.search(r"^\s*(?:puerto|port)\s*:\s*(\d{4,5})\s*$",
+                       texto, re.MULTILINE)
+        if mm:
+            return int(mm.group(1))
+    return None
+
+
 def descubrir_cerebros():
     """Lista los cerebros en 02-AGENTES (excluye shared y harness).
 
@@ -149,6 +169,10 @@ def descubrir_cerebros():
         m = re.search(r"^(?:PUERTO|PORT)\s*=\s*(\d{4,5})", texto, re.MULTILINE)
         if m:
             puerto = int(m.group(1))
+        if puerto is None:
+            # Algunos cerebros declaran el puerto en config.yaml
+            # (ej. PUERTO = int(_CONFIG.get("puerto", 5107))).
+            puerto = _puerto_desde_config(d)
         salida.append(_perfil_cerebro(d, puerto))
     return salida
 
