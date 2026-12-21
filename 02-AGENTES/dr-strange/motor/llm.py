@@ -1,6 +1,6 @@
 """Cliente LLM de DR-STRANGE — cadena con fallback.
 
-Cadena: Gemini (primary) -> OpenAI -> DeepSeek -> Groq.
+Cadena: Gemini (primary) -> OpenAI -> Groq (sin DeepSeek: de pago).
 La API key se lee de la variable de entorno (nunca del codigo ni de config).
 Cada proveedor puede fallar; si uno falla se pasa al siguiente.
 Si un 400 es por un parametro NO soportado por ese modelo, NO corta la cadena.
@@ -28,9 +28,6 @@ CADENA = [
     {"proveedor": "openai", "modelo": "gpt-6-luna",
      "base_url": "https://api.openai.com/v1",
      "api_key_env": "OPENAI_API_KEY"},
-    {"proveedor": "deepseek", "modelo": "deepseek-flash",
-     "base_url": "https://api.deepseek.com/v1",
-     "api_key_env": "DEEPSEEK_API_KEY"},
     {"proveedor": "groq", "modelo": "openai/gpt-oss-120b",
      "base_url": "https://api.groq.com/openai/v1",
      "api_key_env": "GROQ_API_KEY"},
@@ -151,7 +148,7 @@ def chat(messages: list[dict], tools: list[dict] | None = None,
          temperature: float = 1.0, max_tokens: int | None = None,
          timeout_s: float = 300,
          intentos: int | None = None) -> dict:
-    """Llama al LLM con fallback: Gemini -> OpenAI -> DeepSeek -> Groq.
+    """Llama al LLM con fallback: Gemini -> OpenAI -> Groq.
 
     `intentos` = intentos por proveedor (default 1). Reintenta 429/5xx/timeout.
     Devuelve:
