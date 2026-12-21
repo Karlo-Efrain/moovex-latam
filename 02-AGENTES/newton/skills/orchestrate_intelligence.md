@@ -59,6 +59,12 @@ lista), `workflow_id` (reutiliza uno existente), `usar_cache` (default true).
    con `aplicar=true` (LLM propone el reparto de todas las tareas listas; las
    reglas deterministas validan y aplican). Si `planificar` falla, cae a
    `asignar` determinista de la primera tarea (fallback).
+7. **Retry por etapa**: las etapas LLM (`task_decomposition`, `agent_selection`,
+   `routing_orchestration`) reintentan hasta `reintentos` (default 2, max 5)
+   con backoff exponencial (0.5s, 1s, 2s) cuando el error es una respuesta
+   LLM inválida/transitoria (`E_PARSE`, `E_VALIDATION`, `E_INTERNAL`, `E_LLM`,
+   `E_TIMEOUT`, `E_UPSTREAM`). Los reintentos van **sin cache** y cada etapa
+   reporta `intentos`.
 
 ## 4. Relación con los otros skills
 

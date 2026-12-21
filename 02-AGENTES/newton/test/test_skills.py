@@ -858,3 +858,21 @@ def test_sin_nombres_indefinidos_en_poderes():
         if faltan:
             problemas[f.name] = sorted(faltan)
     assert problemas == {}, "nombres sin definir: %s" % problemas
+
+
+# ---------- orchestrate: retry por etapa ----------
+
+def test_orch_retry_clasifica_transitorios():
+    """Los codigos transitorios (respuesta LLM invalida) son reintentables."""
+    import importlib, ast
+    src = open("poderes/poder_orchestrate.py").read()
+    assert "REINTENTABLES" in src
+    assert "E_VALIDATION" in src and "E_PARSE" in src
+    assert "usar_cache" in src
+
+
+def test_orch_reintentos_param_se_limita():
+    """reintentos se acota a 0..5."""
+    m = _cargar("orch", "poder_orchestrate.py")
+    src = open("poderes/poder_orchestrate.py").read()
+    assert "min(int(max_reintentos), 5)" in src

@@ -16,6 +16,9 @@ Garantias:
   - No ejecuta tareas (delegar): solo planifica y asigna. `ejecutar=true`
     delega la primera tarea lista al final.
   - Idempotente por objetivo si se pasa workflow_id existente.
+  - Retry por etapa: si una etapa LLM devuelve una respuesta invalida
+    (E_PARSE/E_VALIDATION/E_INTERNAL), se reintenta hasta `reintentos`
+    veces con backoff, sin cache, registrando los intentos en la etapa.
 
 Log: logs/orchestrate.jsonl
 """
@@ -69,6 +72,7 @@ def poder_orchestrate(params):
       - ejecutar (bool, opcional): delegar la primera tarea lista.
       - workflow_id (str, opcional): si ya existe, lo usa.
       - usar_cache (bool, opcional, default True)
+      - reintentos (int, opcional, default 2, max 5): retry por etapa LLM
     """
     t0 = time.monotonic()
     if not isinstance(params, dict):
@@ -89,47 +93,82 @@ def poder_orchestrate(params):
 
     etapas = {}
 
-    def _fallo(etapa, res):
+    # Codigos que indican una respuesta LLM invalida/transitoria: la etapa
+    # puede reintentarse (el LLM pudo devolver JSON incompleto o sin campo).
+    REINTENTABLES = {"E_PARSE", "E_VALIDATION", "E_INTERNAL", "E_LLM",
+                     "E_TIMEOUT", "E_UPSTREAM"}
+    max_reintentos = params.get("reintentos", 2)
+    try:
+        max_reintentos = max(0, min(int(max_reintentos), 5))
+    except (TypeError, ValueError):
+        max_reintentos = 2
+
+    def _ejecutar_etapa(etapa, nombre_poder, params_etapa):
+        """Llama a una etapa; si el fallo es transitorio, reintenta.
+
+        Devuelve (resultado, intentos). Sin cache en los reintentos: la
+        respuesta invalida pudo haberse cacheado y hay que pedir una nueva.
+        """
+        intentos = 0
+        while True:
+            intentos += 1
+            res = _llamar_poder(nombre_poder, dict(params_etapa))
+            if res.get("status") == "ok":
+                return res, intentos
+            err = res.get("error") or {}
+            codigo = err.get("code")
+            if codigo not in REINTENTABLES or intentos > max_reintentos:
+                return res, intentos
+            # backoff exponencial corto (0.5s, 1s, ...)
+            time.sleep(min(0.5 * (2 ** (intentos - 1)), 3.0))
+            params_etapa = dict(params_etapa)
+            params_etapa["usar_cache"] = False
+
+    def _fallo(etapa, res, intentos=None):
         err = res.get("error") or {}
         _log("error", {"etapa": etapa, "error": err.get("code"),
-                       "detalle": str(err.get("detail"))[:200]})
+                       "detalle": str(err.get("detail"))[:200],
+                       "intentos": intentos})
         return _error(err.get("code") or "E_INTERNAL",
                       "fallo en %s: %s" % (etapa, err.get("detail") or "sin detalle"),
                       err.get("reintentable"))
 
     # --- 1. task_decomposition ---
-    r = _llamar_poder("task_decomposition",
-                      {"objetivo": objetivo, "contexto": contexto,
-                       "usar_cache": usar_cache})
+    r, _intentos = _ejecutar_etapa(
+        "task_decomposition", "task_decomposition",
+        {"objetivo": objetivo, "contexto": contexto, "usar_cache": usar_cache})
     if r.get("status") != "ok":
-        return _fallo("task_decomposition", r)
+        return _fallo("task_decomposition", r, _intentos)
     plan_td = (r.get("data") or {}).get("plan") or {}
     etapas["task_decomposition"] = {
         "ok": True, "cache": (r.get("data") or {}).get("cache"),
-        "n_fases": len(plan_td.get("main_phases") or [])}
+        "n_fases": len(plan_td.get("main_phases") or []),
+        "intentos": _intentos}
 
     # --- 2. agent_selection ---
-    r = _llamar_poder("agent_selection",
-                      {"objetivo": objetivo, "contexto": contexto,
-                       "usar_cache": usar_cache})
+    r, _intentos = _ejecutar_etapa(
+        "agent_selection", "agent_selection",
+        {"objetivo": objetivo, "contexto": contexto, "usar_cache": usar_cache})
     if r.get("status") != "ok":
-        return _fallo("agent_selection", r)
+        return _fallo("agent_selection", r, _intentos)
     plan_as = (r.get("data") or {}).get("plan") or {}
     etapas["agent_selection"] = {
         "ok": True, "cache": (r.get("data") or {}).get("cache"),
-        "primary": plan_as.get("primary_candidate")}
+        "primary": plan_as.get("primary_candidate"),
+        "intentos": _intentos}
 
     # --- 3. routing_orchestration ---
-    r = _llamar_poder("routing_orchestration",
-                      {"objetivo": objetivo, "contexto": contexto,
-                       "usar_cache": usar_cache})
+    r, _intentos = _ejecutar_etapa(
+        "routing_orchestration", "routing_orchestration",
+        {"objetivo": objetivo, "contexto": contexto, "usar_cache": usar_cache})
     if r.get("status") != "ok":
-        return _fallo("routing_orchestration", r)
+        return _fallo("routing_orchestration", r, _intentos)
     plan_ro = (r.get("data") or {}).get("plan") or {}
     etapas["routing_orchestration"] = {
         "ok": True, "cache": (r.get("data") or {}).get("cache"),
         "workflow_id": plan_ro.get("workflow_id"),
-        "n_tareas": len(plan_ro.get("tasks") or [])}
+        "n_tareas": len(plan_ro.get("tasks") or []),
+        "intentos": _intentos}
 
     # --- 4. workflow_management ---
     wf_id = params.get("workflow_id") or plan_ro.get("workflow_id")
