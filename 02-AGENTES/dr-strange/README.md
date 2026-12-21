@@ -49,5 +49,9 @@ REPORTS/         DAILY, WEEKLY, MONTHLY, EVENT_BASED
 TESTS/           UNIT, INTEGRATION, BACKTESTING, STRESS_TESTING, VALIDATION
 ```
 
+Otros directorios: `prompts/` (prompts que cargan los poderes), `data/`
+(con `llm_cache/`), `memoria/` (corto/largo plazo), `snapshots/` (backups),
+`config/` (configuración adicional), `manuales/` (manuales de uso).
+
 Registros globales: `DR_STRANGE_FOUNDATIONS_REGISTRY.json`,
 `DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json`, `DR_STRANGE_CORE_REGISTRY.json`.

@@ -252,3 +252,17 @@
 - **Audit Engine** — Trazabilidad y verificacion. `(SECURITY/AUDIT_LOGS)`
 - **Security Engine** — Proteccion de credenciales y permisos. `(SHARED_SERVICES/SECURITY_ENGINE)`
 - **Report Engine** — Generacion de informes. `(SHARED_SERVICES/REPORT_ENGINE)`
+
+## Directorios operativos
+
+| Directorio | Contenido |
+|-----------|-----------|
+| `prompts/` | `system_dr_strange.txt` (prompt de sistema de `consultar_llm`) |
+| `data/llm_cache/` | cache 24h de respuestas Gemini (JSON por hash) |
+| `memoria/` | memoria financiera (corto_plazo / largo_plazo) |
+| `snapshots/` | backups de config y estado |
+| `config/` | configuración adicional |
+| `manuales/` | `USO.md`, `FUNDAMENTOS.md` |
+| `logs/` | `poderes.jsonl`, `llm.jsonl` (audit trail) |
+| `motor/` | `llm.py` (Gemini), `registro.py` (logging) |
+| `poderes/` | 4 poderes + `_comun.py` |
