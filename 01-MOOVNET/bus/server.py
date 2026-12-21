@@ -302,6 +302,12 @@ class Handler(BaseHTTPRequestHandler):
                 return
         # --- fin verificacion ---
         length = int(self.headers.get("Content-Length", "0"))
+        # Limite de body en /task (antes no tenia limite: un body gigante
+        # agotaba memoria). Mismo tope que /upload.
+        if length > MAX_UPLOAD_BYTES:
+            self._send(413, {"error": "E_PAYLOAD_TOO_LARGE",
+                             "detail": f"max {MAX_UPLOAD_BYTES} bytes"})
+            return
         raw = self.rfile.read(length) if length else b"{}"
         try:
             req = json.loads(raw)
