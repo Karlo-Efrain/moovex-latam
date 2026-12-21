@@ -18,5 +18,12 @@ memoria:
 logs:
   ordenes: logs/ordenes.jsonl
   audit: logs/audit.jsonl
+llm:
+  proveedor: gemini
+  modelo: gemini-3.5-flash-lite
+  base_url: https://generativelanguage.googleapis.com/v1beta/openai
+  api_key_env: GEMINI_API_KEY
+  real_execution: false
+
 fundamentos: 14
 skills: 152

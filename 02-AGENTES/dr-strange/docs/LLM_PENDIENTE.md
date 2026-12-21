@@ -1,35 +1,35 @@
-# LLM de DR-STRANGE — pendiente de activar
+# LLM de DR-STRANGE — Gemini (ACTIVO)
 
-**Estado:** la clave de Gemini está guardada en `.env` (600, fuera de git),
-pero **no hay configuración LLM activa** porque el motor está pendiente de
-definición (`docs/MOTOR_PENDIENTE.md`).
+**Estado:** activo. Proveedor **Gemini**, modelo **`gemini-3.5-flash-lite`**.
 
 ## Datos
 
 | Campo | Valor |
 |-------|-------|
-| Proveedor previsto | Gemini |
-| Modelo verificado | `gemini-3.5-flash-lite` |
-| Endpoint OpenAI-compatible | `https://generativelanguage.googleapis.com/v1beta/openai` |
-| Variable de entorno | `GEMINI_API_KEY` (en `.env`, no versionado) |
-| Estado de la clave | activa (verificada: HTTP 200, responde) |
+| Proveedor | Gemini |
+| Modelo | `gemini-3.5-flash-lite` |
+| Endpoint | `https://generativelanguage.googleapis.com/v1beta/openai` (OpenAI-compatible) |
+| Variable | `GEMINI_API_KEY` |
+| Archivo del servicio | `/etc/moovex-dr-strange.env` (root:opc, 640, SELinux etc_t) |
+| Cliente | `motor/llm.py` |
+| Poder | `consultar_llm` |
+| Permisos | analysis/simulation; `real_execution: false` |
 
 ## Modelos que responden con esta clave
 
-- `gemini-3.5-flash-lite` ✅ (recomendado)
+- `gemini-3.5-flash-lite` ✅ (elegido)
 - `gemini-3.1-flash-lite` ✅
 - `gemini-3.5-flash` (satura en horas pico → 503)
 - `gemini-2.5-*` / `gemini-2.0-*` → 404 retirados para cuentas nuevas
 
-## Cuándo se activa
+## Verificación
 
-Cuando se defina el motor de DR-STRANGE. Hasta entonces:
-- `moovex-dr-strange.service` detenido y deshabilitado
-- solo poderes de consulta habilitados (`listar_fundamentos`,
-  `estado_fundamento`, `listar_skills`)
-- `real_execution: false`
+```
+curl -s -X POST localhost:5108/invocar -H 'Content-Type: application/json' \
+  -d '{"nombre":"consultar_llm","args":{"pregunta":"responde solo: activo"}}'
+```
 
 ## Nota
 
-Gemini **no** está en la cadena LLM de Einstein ni de Newton. La clave es
+Gemini **no** está en la cadena LLM de Einstein ni de Newton: la clave es
 exclusiva de DR-STRANGE.

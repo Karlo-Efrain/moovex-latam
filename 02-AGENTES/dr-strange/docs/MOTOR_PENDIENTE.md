@@ -1,33 +1,40 @@
-# Motor de DR-STRANGE — PENDIENTE DE DEFINICIÓN
+# Motor de DR-STRANGE — DEFINIDO (Gemini)
 
-**Estado:** el motor NO se ha implementado. Queda pendiente de verificar cuál se utilizará.
+**Estado:** motor **definido**. Proveedor: **Gemini** (`gemini-3.5-flash-lite`),
+endpoint OpenAI-compatible. Ver `motor/llm.py` y `docs/LLM_PENDIENTE.md`.
 
-## Qué existe ahora
+## Qué existe
 
 - Estructura completa del cerebro (carpetas, subcarpetas, contratos).
 - Registries: fundamentos (14), skills (152), core (12 servicios).
 - Guardarraíles: gobernanza, permisos, límites de riesgo, validador.
+- **Motor LLM**: `motor/llm.py` (Gemini) + poder `consultar_llm`.
+- Servicio `moovex-dr-strange.service` **activo** (:5108).
 
-## Qué NO existe (pendiente)
+## Poderes
 
-- Motor de razonamiento/ejecución de los 14 fundamentos.
+| Poder | Descripción |
+|-------|-------------|
+| `listar_fundamentos` | Los 14 fundamentos |
+| `estado_fundamento` | Detalle de un fundamento |
+| `listar_skills` | Skills (todos o por fundamento) |
+| `consultar_llm` | Consulta al motor Gemini (solo análisis) |
+
+## Permisos
+
+`real_execution: false` — el motor analiza y simula; no ejecuta operaciones
+financieras reales. La clave `GEMINI_API_KEY` se lee del entorno
+(`/etc/moovex-dr-strange.env`, contexto SELinux etc_t), nunca del código.
+
+## Pendiente (no es el motor)
+
 - Integración con fuentes de datos reales.
-- Ejecución de skills.
+- Ejecución de skills de los 14 fundamentos.
 - Persistencia de memoria financiera.
 - Informes automáticos.
-
-## Servicio
-
-`moovex-dr-strange.service` queda detenido y deshabilitado hasta que se
-decida el motor. El `main.py` existe como esqueleto (solo health y consulta
-de registries) y no ejecuta lógica de negocio.
 
 ## Validador de guardarraíles
 
 ```
 python3 TESTS/VALIDATION/validar_guardarrailes.py
 ```
-
-Comprueba: 14 fundamentos, 152 skills con SKILL.json/SKILL.md,
-`real_execution: false` en todos, estructura de la sección VII,
-gobernanza con Einstein como autoridad superior y permisos seguros.

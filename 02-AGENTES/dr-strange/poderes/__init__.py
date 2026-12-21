@@ -11,20 +11,13 @@ def listar():
     return sorted(_REGISTRO.keys())
 
 
-# SIN_MOTOR: con el motor pendiente solo se permiten poderes de CONSULTA.
-# Cualquier poder de ejecucion/analisis queda fuera hasta definirlo.
-PODERES_PERMITIDOS_CON_MOTOR_PENDIENTE = {
-    "listar_fundamentos", "estado_fundamento", "listar_skills",
-}
+# Motor DEFINIDO: Gemini (ver motor/llm.py y docs/LLM_PENDIENTE.md).
+# Siguen prohibidas las ejecuciones financieras reales (real_execution=false).
 
 
 def invocar(nombre, params=None):
     if params is None:
         params = {}
-    if nombre not in PODERES_PERMITIDOS_CON_MOTOR_PENDIENTE:
-        return {"status": "error", "cerebro": "dr-strange",
-                "error": {"code": "E_MOTOR_PENDIENTE",
-                          "detail": "motor pendiente de definicion: poder '%s' no habilitado" % nombre}}
     fn = _REGISTRO.get(nombre)
     if fn is None:
         return {"status": "error", "cerebro": "dr-strange",
@@ -45,3 +38,7 @@ _registrar("estado_fundamento", _ef.poder_estado_fundamento)
 
 from . import poder_listar_skills as _ls
 _registrar("listar_skills", _ls.poder_listar_skills)
+
+
+from . import poder_consultar_llm as _cl
+_registrar("consultar_llm", _cl.poder_consultar_llm)

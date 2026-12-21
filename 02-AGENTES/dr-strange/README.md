@@ -2,8 +2,8 @@
 
 Cerebro especializado de inteligencia financiera de MOOVEX LATAM.
 
-> **Motor pendiente de definición** (`docs/MOTOR_PENDIENTE.md`). Solo estructura,
-> registries y guardarraíles; el servicio está detenido y deshabilitado.
+> **Motor definido: Gemini** (`gemini-3.5-flash-lite`). Servicio activo en
+> :5108 con poder `consultar_llm`. Ver `docs/LLM_PENDIENTE.md`.
 Subordinado a la gobernanza de **Einstein**.
 
 - Puerto: **5108**
