@@ -68,3 +68,13 @@ Cada skill tiene cache determinista (`data/<skill>_cache/`) y log JSONL
 | Logs | `logs.py` + `logs/` | órdenes y auditoría (JSON Lines) |
 | Config | `config.yaml` | nombre, rol, puerto, descubrimiento, memoria, logs |
 | Prompt sistema | `prompts/system/orquestador.md` | identidad y reglas |
+
+## Observabilidad
+
+- `GET /health` — estado ligero.
+- `GET /health/detalle` — health profundo (poderes, dirs, LLM, cerebros,
+  escritura); 200 ok / 503 degradado.
+- `GET /metrics` — actividad por log, caches, workflows y `etapas`:
+  por cada etapa del pipeline: `llamadas`, `ok`, `error`, `tasa_exito`,
+  `latencia_promedio_s`, `latencia_max_s`, `errores_esperados` y
+  `fallos_reales` (error de validacion de entrada vs error interno).

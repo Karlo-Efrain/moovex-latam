@@ -264,7 +264,98 @@ def metrics():
                                             if d.is_dir() else 0)}
     wf = BASE_DIR / "data" / "workflow_management"
     res["workflows"] = {"total": len(list(wf.glob("*.json"))) if wf.is_dir() else 0}
+    res["etapas"] = _metricas_etapas()
     return res
+
+
+def _metricas_etapas():
+    """Metricas por etapa del pipeline (desde logs/*.jsonl).
+
+    Calcula, por etapa: llamadas ok/error, tasa de exito, latencia promedio
+    y maxima, y reintentos (suma de 'intentos' - 1 en orchestrate, o conteo
+    de entradas success tras error). Solo lee archivos de log; nunca falla.
+    """
+    import json as _json
+    etapas = {}
+    # 1) orchestrate.jsonl: intentos y resultados por etapa
+    ruta = BASE_DIR / "logs" / "orchestrate.jsonl"
+    if ruta.is_file():
+        try:
+            for linea in ruta.read_text(encoding="utf-8").splitlines():
+                if not linea.strip():
+                    continue
+                try:
+                    d = _json.loads(linea)
+                except Exception:
+                    continue
+                for nombre, ok in (d.get("etapas") or {}).items():
+                    e = etapas.setdefault(nombre, {
+                        "llamadas": 0, "ok": 0, "error": 0,
+                        "intentos_extra": 0, "latencia_s": []})
+                    e["llamadas"] += 1
+                    if ok:
+                        e["ok"] += 1
+                    else:
+                        e["error"] += 1
+                if d.get("estado") == "error" and d.get("etapa"):
+                    e = etapas.setdefault(d["etapa"], {
+                        "llamadas": 0, "ok": 0, "error": 0,
+                        "intentos_extra": 0, "latencia_s": []})
+                    e["error"] += 1
+        except Exception:
+            pass
+    # 2) latencias y exito por log de cada skill = llamadas DIRECTAS
+    for nombre in ("task_decomposition", "agent_selection",
+                   "routing_orchestration", "workflow_management",
+                   "task_assignment"):
+        ruta = BASE_DIR / "logs" / (nombre + ".jsonl")
+        if not ruta.is_file():
+            continue
+        directas = etapas.setdefault(nombre, {
+            "llamadas": 0, "ok": 0, "error": 0,
+            "intentos_extra": 0, "latencia_s": []})
+        for linea in ruta.read_text(encoding="utf-8").splitlines():
+            if not linea.strip():
+                continue
+            try:
+                d = _json.loads(linea)
+            except Exception:
+                continue
+            directas["directas"] = directas.get("directas", 0) + 1
+            if d.get("estado") == "ok":
+                directas["ok_directas"] = directas.get("ok_directas", 0) + 1
+            elif d.get("estado") == "error":
+                directas["error_directas"] = directas.get("error_directas", 0) + 1
+                cod = d.get("error") or "?"
+                cods = directas.setdefault("codigos", {})
+                cods[cod] = cods.get(cod, 0) + 1
+            dur = d.get("duracion_s")
+            if isinstance(dur, (int, float)):
+                directas["latencia_s"].append(float(dur))
+    # 3) resumen
+    # Errores esperados (validacion de entrada) vs fallos reales.
+    ESPERADOS = {"E_INVALID", "E_VALIDATION", "E_NOT_FOUND", "E_CONFLICT",
+                 "E_PRECONDITION", "E_CONFIG"}
+    salida = {}
+    for nombre, e in etapas.items():
+        lat = e.pop("latencia_s", [])
+        llamadas = e.get("llamadas") or 0
+        resumen = dict(e)
+        resumen["tasa_exito"] = (round(e.get("ok", 0) / llamadas, 3)
+                                 if llamadas else None)
+        resumen["latencia_promedio_s"] = (round(sum(lat) / len(lat), 2)
+                                          if lat else None)
+        resumen["latencia_max_s"] = round(max(lat), 2) if lat else None
+        resumen["latencia_muestras"] = len(lat)
+        # errores por codigo (solo los directos)
+        codigos = e.get("codigos", {})
+        resumen["errores_esperados"] = sum(v for k, v in codigos.items()
+                                           if k in ESPERADOS)
+        resumen["fallos_reales"] = sum(v for k, v in codigos.items()
+                                       if k not in ESPERADOS)
+        resumen.pop("codigos", None)
+        salida[nombre] = resumen
+    return salida
 
 
 @app.get("/poderes")

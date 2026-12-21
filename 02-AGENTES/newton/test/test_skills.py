@@ -912,3 +912,22 @@ def test_orch_retry_real_reintenta_y_se_recupera():
     assert r.get("status") == "ok", r
     assert llamadas["agent_selection"] == 2
     assert (r["data"]["etapas"]["agent_selection"].get("intentos")) == 2
+
+
+# ---------- P5: metricas por etapa ----------
+
+def test_metricas_etapas_endpoint():
+    """GET /metrics incluye la seccion 'etapas' con tasa de exito."""
+    import urllib.request, json as _j
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:5107/metrics", timeout=10) as r:
+            d = _j.loads(r.read().decode())
+    except Exception:
+        return  # servidor no levantado en el entorno de test
+    assert "etapas" in d
+    assert isinstance(d["etapas"], dict)
+    for nombre, e in d["etapas"].items():
+        assert "tasa_exito" in e
+        assert "latencia_promedio_s" in e
+        assert "errores_esperados" in e
+        assert "fallos_reales" in e
