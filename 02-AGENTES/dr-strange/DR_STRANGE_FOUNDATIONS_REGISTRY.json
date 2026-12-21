@@ -1,0 +1,640 @@
+{
+  "schema": "moovex.dr-strange.foundations-registry.v1",
+  "cerebro": "dr-strange",
+  "nombre_oficial": "DR-STRANGE GLOBAL FINANCIAL INTELLIGENCE",
+  "nature": "cerebro especializado de inteligencia financiera global",
+  "gobernanza": "subordinado a Einstein",
+  "principio": "inteligencia antes que ejecucion; evidencia antes que conclusiones; proteccion del capital antes que busqueda de rentabilidad",
+  "total": 14,
+  "fundamentos": [
+    {
+      "id": "DRS-01",
+      "slug": "GLOBAL_FINANCIAL_INTELLIGENCE",
+      "titulo": "Inteligencia Financiera Global",
+      "objetivo": "Convertir a DR-STRANGE en un centro de monitoreo e interpretacion de los mercados financieros internacionales.",
+      "responsabilidades": [
+        "Monitorear mercados financieros internacionales",
+        "Analizar tendencias de inversion",
+        "Identificar movimientos relevantes en activos",
+        "Comparar el comportamiento de mercados regionales",
+        "Detectar cambios de tendencia y volatilidad",
+        "Identificar oportunidades entre clases de activos",
+        "Evaluar condiciones de liquidez global",
+        "Mantener una vision consolidada de los mercados",
+        "Generar informes de apertura, seguimiento y cierre de mercados"
+      ],
+      "skills": [
+        "global_market_monitor",
+        "global_market_analysis",
+        "market_trend_detector",
+        "market_volatility_monitor",
+        "market_session_analyzer",
+        "global_market_report_generator"
+      ],
+      "n_skills": 6,
+      "directorio": "FOUNDATIONS/DRS-01_GLOBAL_FINANCIAL_INTELLIGENCE",
+      "reportes": [
+        "DRS-R01"
+      ],
+      "dependencias": [],
+      "validacion": {
+        "requiere_datos": true,
+        "requiere_evidencia": true,
+        "declarar_confianza": true,
+        "declarar_limitaciones": true
+      },
+      "permisos": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      }
+    },
+    {
+      "id": "DRS-02",
+      "slug": "MACROECONOMIC_INTELLIGENCE",
+      "titulo": "Analisis Economico y Macroeconomico",
+      "objetivo": "Comprender el comportamiento de la economia mundial y evaluar como las politicas economicas, los indicadores y los ciclos financieros afectan los mercados.",
+      "responsabilidades": [
+        "Comparacion de datos reales contra expectativas",
+        "Evaluacion de sorpresas economicas",
+        "Analisis de ciclos expansivos y contractivos",
+        "Evaluacion de decisiones de bancos centrales",
+        "Identificacion de presiones inflacionarias",
+        "Estimacion de probabilidades de recesion",
+        "Evaluacion del impacto de las tasas sobre bonos, divisas, metales y criptomonedas",
+        "Analisis de endeudamiento y sostenibilidad fiscal"
+      ],
+      "skills": [
+        "inflation_analysis",
+        "economic_indicator_analysis",
+        "central_bank_policy_monitor",
+        "interest_rate_analysis",
+        "monetary_policy_analysis",
+        "fiscal_policy_analysis",
+        "economic_cycle_detection",
+        "yield_curve_analysis",
+        "recession_probability_analysis"
+      ],
+      "n_skills": 9,
+      "directorio": "FOUNDATIONS/DRS-02_MACROECONOMIC_INTELLIGENCE",
+      "reportes": [
+        "DRS-R02"
+      ],
+      "dependencias": [],
+      "validacion": {
+        "requiere_datos": true,
+        "requiere_evidencia": true,
+        "declarar_confianza": true,
+        "declarar_limitaciones": true
+      },
+      "permisos": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      }
+    },
+    {
+      "id": "DRS-03",
+      "slug": "INSTITUTIONAL_INTELLIGENCE",
+      "titulo": "Inteligencia Institucional y Seguimiento de Grandes Capitales",
+      "objetivo": "Investigar y analizar los movimientos de capital de instituciones financieras, fondos de inversion, bancos centrales, fondos soberanos y grandes tenedores.",
+      "responsabilidades": [
+        "Analizar compras y ventas declaradas",
+        "Analizar posiciones institucionales divulgadas",
+        "Analizar flujos de ETFs",
+        "Analizar informes regulatorios y COT",
+        "Detectar cambios en exposicion",
+        "Detectar movimientos de grandes wallets",
+        "Analizar reservas de bancos centrales",
+        "Clasificar participantes (Whale, Mega Whale, Institutional, Sovereign Fund, Exchange Wallet, Fund Wallet, Treasury, Unknown)"
+      ],
+      "skills": [
+        "institutional_flow_analysis",
+        "whale_tracking",
+        "sovereign_fund_monitor",
+        "central_bank_reserve_analysis",
+        "etf_flow_analysis",
+        "hedge_fund_position_analysis",
+        "cot_report_analysis",
+        "large_transaction_classifier",
+        "institutional_activity_report"
+      ],
+      "n_skills": 9,
+      "directorio": "FOUNDATIONS/DRS-03_INSTITUTIONAL_INTELLIGENCE",
+      "reportes": [
+        "DRS-R03"
+      ],
+      "dependencias": [],
+      "validacion": {
+        "requiere_datos": true,
+        "requiere_evidencia": true,
+        "declarar_confianza": true,
+        "declarar_limitaciones": true
+      },
+      "permisos": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      }
+    },
+    {
+      "id": "DRS-04",
+      "slug": "PORTFOLIO_MANAGEMENT",
+      "titulo": "Administracion de Carteras Independientes y Consolidadas",
+      "objetivo": "Administrar, supervisar, evaluar y optimizar diferentes carteras de inversion, manteniendo su independencia contable y una vision global del capital.",
+      "responsabilidades": [
+        "Registrar activos y posiciones",
+        "Calcular costo promedio",
+        "Calcular P&L realizado y no realizado",
+        "Analizar rendimiento por periodo",
+        "Medir exposicion y evaluar concentracion",
+        "Analizar correlacion",
+        "Detectar posiciones duplicadas o riesgos correlacionados",
+        "Proponer rebalanceos",
+        "Comparar resultados contra benchmarks",
+        "Mantener historial de operaciones"
+      ],
+      "skills": [
+        "spot_portfolio_manager",
+        "futures_portfolio_manager",
+        "forex_portfolio_manager",
+        "commodities_portfolio_manager",
+        "global_portfolio_consolidator",
+        "portfolio_rebalancing",
+        "portfolio_performance_analysis",
+        "portfolio_correlation",
+        "portfolio_allocation_optimizer",
+        "portfolio_transaction_ledger"
+      ],
+      "n_skills": 10,
+      "directorio": "FOUNDATIONS/DRS-04_PORTFOLIO_MANAGEMENT",
+      "reportes": [
+        "DRS-R04"
+      ],
+      "dependencias": [],
+      "validacion": {
+        "requiere_datos": true,
+        "requiere_evidencia": true,
+        "declarar_confianza": true,
+        "declarar_limitaciones": true
+      },
+      "permisos": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      }
+    },
+    {
+      "id": "DRS-05",
+      "slug": "TRADING_STRATEGIES",
+      "titulo": "Diseno, Evaluacion y Optimizacion de Estrategias de Trading",
+      "objetivo": "Desarrollar, probar, comparar y optimizar estrategias de trading para distintos mercados, activos y horizontes temporales.",
+      "responsabilidades": [
+        "Investigar hipotesis",
+        "Definir reglas",
+        "Seleccionar activos y temporalidades",
+        "Backtesting con comisiones y slippage",
+        "Evaluar drawdown",
+        "Pruebas fuera de muestra y walk-forward",
+        "Stress testing",
+        "Paper trading",
+        "Aprobacion, seguimiento de resultados y retiro cuando pierda validez"
+      ],
+      "skills": [
+        "trading_strategy_generator",
+        "trading_strategy_selector",
+        "algorithmic_strategy_builder",
+        "scalping_strategy_analyzer",
+        "swing_trading_analyzer",
+        "trend_following_engine",
+        "arbitrage_strategy_analyzer",
+        "hedging_strategy_engine",
+        "backtesting_engine",
+        "walk_forward_analysis",
+        "paper_trading_engine",
+        "strategy_performance_optimizer"
+      ],
+      "n_skills": 12,
+      "directorio": "FOUNDATIONS/DRS-05_TRADING_STRATEGIES",
+      "reportes": [
+        "DRS-R05"
+      ],
+      "dependencias": [],
+      "validacion": {
+        "requiere_datos": true,
+        "requiere_evidencia": true,
+        "declarar_confianza": true,
+        "declarar_limitaciones": true
+      },
+      "permisos": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      }
+    },
+    {
+      "id": "DRS-06",
+      "slug": "OPPORTUNITY_THREAT_INTELLIGENCE",
+      "titulo": "Deteccion de Oportunidades y Amenazas Financieras",
+      "objetivo": "Identificar oportunidades de inversion, ineficiencias de mercado y amenazas emergentes mediante el analisis combinado de informacion financiera, tecnica, institucional y cuantitativa.",
+      "responsabilidades": [
+        "Detectar activos infravalorados segun modelos",
+        "Detectar tendencias emergentes y rupturas tecnicas",
+        "Detectar divergencias",
+        "Detectar acumulacion institucional verificable",
+        "Detectar arbitraje y diferenciales de precios",
+        "Detectar sobrevaloracion, burbujas y apalancamiento excesivo",
+        "Detectar baja liquidez, manipulacion potencial y riesgo de contraparte",
+        "Clasificar cada hallazgo (Oportunidad, Amenaza, Alerta, Riesgo confirmado, Observacion, Descartada)"
+      ],
+      "skills": [
+        "opportunity_scanner",
+        "financial_threat_detector",
+        "market_anomaly_detection",
+        "undervalued_asset_analyzer",
+        "breakout_opportunity_detector",
+        "market_divergence_detector",
+        "arbitrage_detection",
+        "investment_alert_manager",
+        "opportunity_scoring_engine"
+      ],
+      "n_skills": 9,
+      "directorio": "FOUNDATIONS/DRS-06_OPPORTUNITY_THREAT_INTELLIGENCE",
+      "reportes": [
+        "DRS-R06"
+      ],
+      "dependencias": [],
+      "validacion": {
+        "requiere_datos": true,
+        "requiere_evidencia": true,
+        "declarar_confianza": true,
+        "declarar_limitaciones": true
+      },
+      "permisos": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      }
+    },
+    {
+      "id": "DRS-07",
+      "slug": "SCENARIO_INTELLIGENCE",
+      "titulo": "Simulacion de Escenarios Economicos y Financieros",
+      "objetivo": "Construir y evaluar multiples escenarios economicos y financieros, estudiar sus consecuencias y preparar respuestas estrategicas ante posibles cambios del entorno.",
+      "responsabilidades": [
+        "Construir escenarios economicos (inflacion, deflacion, estanflacion, recesion, expansion, crisis)",
+        "Simular Cisne Blanco (previsibles)",
+        "Simular Cisne Negro (extraordinarios)",
+        "Simular escenarios tecnicos y de mercado (soportes, resistencias, squeeze, liquidaciones)",
+        "Multiverse Scenario Simulation (universos A-F)",
+        "Incluir hipotesis, variables, probabilidad estimada, impacto, horizonte, sensibilidad y propagacion",
+        "Identificar activos favorecidos/perjudicados y senales de activacion/invalidacion"
+      ],
+      "skills": [
+        "inflation_scenario_simulator",
+        "economic_crisis_detection",
+        "white_swan_scenario_analysis",
+        "black_swan_stress_testing",
+        "death_cross_golden_cross_detection",
+        "stagflation_scenario_analysis",
+        "recession_scenario_simulator",
+        "banking_crisis_simulator",
+        "liquidity_crisis_simulator",
+        "geopolitical_scenario_simulator",
+        "market_regime_scenario_engine",
+        "multiverse_scenario_simulator",
+        "portfolio_stress_testing",
+        "crisis_early_warning_system"
+      ],
+      "n_skills": 14,
+      "directorio": "FOUNDATIONS/DRS-07_SCENARIO_INTELLIGENCE",
+      "reportes": [
+        "DRS-R07"
+      ],
+      "dependencias": [],
+      "validacion": {
+        "requiere_datos": true,
+        "requiere_evidencia": true,
+        "declarar_confianza": true,
+        "declarar_limitaciones": true
+      },
+      "permisos": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      }
+    },
+    {
+      "id": "DRS-08",
+      "slug": "RISK_MANAGEMENT",
+      "titulo": "Proteccion del Capital y Gestion Integral del Riesgo",
+      "objetivo": "Proteger el capital mediante controles cuantitativos, limites de exposicion, evaluacion de riesgos y mecanismos de prevencion de perdidas.",
+      "responsabilidades": [
+        "Evaluar riesgo de mercado, liquidez, credito, contraparte, apalancamiento, concentracion, correlacion, cambiario, operacional, regulatorio, tecnologico, geopolitico y de ejecucion",
+        "Medir VaR, CVaR, volatilidad, beta, drawdown, exposicion neta y bruta",
+        "Aplicar position sizing, stop loss, take profit, cobertura y diversificacion",
+        "Aplicar limites por activo/cartera/estrategia y perdida maxima diaria/semanal",
+        "Aplicar circuit breaker, kill switch y bloqueo por datos desactualizados"
+      ],
+      "skills": [
+        "financial_risk_assessment",
+        "trade_position_sizing",
+        "portfolio_var_analysis",
+        "expected_shortfall_analysis",
+        "drawdown_monitor",
+        "volatility_risk_analyzer",
+        "liquidity_risk_monitor",
+        "counterparty_risk_assessment",
+        "leverage_control",
+        "stop_loss_manager",
+        "take_profit_manager",
+        "risk_limit_validator",
+        "circuit_breaker_manager",
+        "emergency_kill_switch"
+      ],
+      "n_skills": 14,
+      "directorio": "FOUNDATIONS/DRS-08_RISK_MANAGEMENT",
+      "reportes": [
+        "DRS-R08"
+      ],
+      "dependencias": [],
+      "validacion": {
+        "requiere_datos": true,
+        "requiere_evidencia": true,
+        "declarar_confianza": true,
+        "declarar_limitaciones": true
+      },
+      "permisos": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      }
+    },
+    {
+      "id": "DRS-09",
+      "slug": "ASSET_MARKET_INTELLIGENCE",
+      "titulo": "Inteligencia de Mercados y Analisis de Activos Financieros",
+      "objetivo": "Investigar a profundidad los activos financieros disponibles en los mercados globales, comprender sus caracteristicas, identificar sus factores de valoracion y evaluar su comportamiento como instrumentos de inversion.",
+      "responsabilidades": [
+        "Analisis fundamental, tecnico y de valoracion",
+        "Estudio de estados financieros, ingresos, margenes, flujo de caja y endeudamiento",
+        "Tokenomics, oferta, demanda, liquidez y volatilidad",
+        "Comparacion entre activos similares",
+        "Mantener ficha normalizada de inteligencia de cada activo"
+      ],
+      "skills": [
+        "financial_asset_research",
+        "stock_fundamental_analysis",
+        "equity_valuation_engine",
+        "bond_market_analysis",
+        "fixed_income_analyzer",
+        "crypto_asset_research",
+        "forex_asset_analyzer",
+        "commodities_asset_research",
+        "etf_research_analyzer",
+        "derivatives_instrument_analyzer",
+        "asset_comparison_engine",
+        "asset_risk_profile_generator"
+      ],
+      "n_skills": 12,
+      "directorio": "FOUNDATIONS/DRS-09_ASSET_MARKET_INTELLIGENCE",
+      "reportes": [
+        "DRS-R09"
+      ],
+      "dependencias": [],
+      "validacion": {
+        "requiere_datos": true,
+        "requiere_evidencia": true,
+        "declarar_confianza": true,
+        "declarar_limitaciones": true
+      },
+      "permisos": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      }
+    },
+    {
+      "id": "DRS-10",
+      "slug": "QUANTITATIVE_INTELLIGENCE",
+      "titulo": "Inteligencia Predictiva y Modelado Cuantitativo",
+      "objetivo": "Utilizar matematicas, estadistica, econometria, algoritmos y aprendizaje automatico para identificar patrones, estimar probabilidades y construir modelos de comportamiento financiero.",
+      "responsabilidades": [
+        "Estadistica financiera (regresion, correlacion, pruebas de hipotesis)",
+        "Econometria (series temporales, ARIMA, VAR, cointegracion, GARCH, factores)",
+        "Modelos cuantitativos (Monte Carlo, valoracion, optimizacion, riesgo, escenarios)",
+        "Inteligencia artificial (ML, DL, clasificacion, regresion, clustering, NLP financiero)",
+        "Validacion: separacion train/test, validacion temporal, walk-forward, data leakage, overfitting, comparacion con baseline, monitoreo de drift y reentrenamiento controlado"
+      ],
+      "skills": [
+        "quantitative_analysis_engine",
+        "financial_time_series_model",
+        "monte_carlo_simulator",
+        "econometric_model_engine",
+        "volatility_forecasting",
+        "price_range_estimator",
+        "machine_learning_finance",
+        "financial_anomaly_detection",
+        "market_regime_classifier",
+        "predictive_model_validator",
+        "model_drift_monitor",
+        "portfolio_optimization_engine"
+      ],
+      "n_skills": 12,
+      "directorio": "FOUNDATIONS/DRS-10_QUANTITATIVE_INTELLIGENCE",
+      "reportes": [
+        "DRS-R10"
+      ],
+      "dependencias": [],
+      "validacion": {
+        "requiere_datos": true,
+        "requiere_evidencia": true,
+        "declarar_confianza": true,
+        "declarar_limitaciones": true
+      },
+      "permisos": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      }
+    },
+    {
+      "id": "DRS-11",
+      "slug": "MARKET_MICROSTRUCTURE",
+      "titulo": "Analisis de Liquidez, Flujos de Capital y Microestructura de Mercado",
+      "objetivo": "Estudiar como se forman los precios, como se distribuyen las ordenes, donde se concentra la liquidez y como se desplaza el capital entre los participantes del mercado.",
+      "responsabilidades": [
+        "Analizar order book, bid/ask, spread, market depth y VWAP",
+        "Analizar ordenes limitadas y de mercado, volumen comprador/vendedor, taker buy/sell y order flow",
+        "Analizar slippage, liquidez disponible y desequilibrios de ordenes",
+        "Analizar entradas/salidas de exchanges, flujos de ETFs y movimientos institucionales",
+        "Analizar Open Interest, funding rates, basis y flujo de opciones",
+        "Identificar concentracion de posiciones apalancadas, zonas de liquidacion y cascadas",
+        "Diferenciar datos observados, estimaciones de proveedores y calculos propios"
+      ],
+      "skills": [
+        "orderbook_analyzer",
+        "market_depth_analyzer",
+        "spread_monitor",
+        "order_flow_analysis",
+        "market_liquidity_analysis",
+        "capital_flow_tracker",
+        "exchange_flow_analysis",
+        "open_interest_analysis",
+        "funding_rate_analysis",
+        "liquidation_analysis",
+        "liquidation_heatmap_analysis",
+        "market_impact_estimator",
+        "execution_slippage_analyzer",
+        "derivatives_flow_analyzer"
+      ],
+      "n_skills": 14,
+      "directorio": "FOUNDATIONS/DRS-11_MARKET_MICROSTRUCTURE",
+      "reportes": [
+        "DRS-R11"
+      ],
+      "dependencias": [],
+      "validacion": {
+        "requiere_datos": true,
+        "requiere_evidencia": true,
+        "declarar_confianza": true,
+        "declarar_limitaciones": true
+      },
+      "permisos": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      }
+    },
+    {
+      "id": "DRS-12",
+      "slug": "GEOPOLITICAL_INTELLIGENCE",
+      "titulo": "Inteligencia Geopolitica y Evaluacion de Riesgos Sistemicos",
+      "objetivo": "Interpretar acontecimientos politicos, geopoliticos, comerciales y estrategicos que puedan modificar el funcionamiento de los mercados financieros internacionales.",
+      "responsabilidades": [
+        "Monitorear conflictos, tensiones, sanciones, guerras comerciales, aranceles y elecciones",
+        "Monitorear restricciones regulatorias, tratados, nacionalizaciones y bloqueos de rutas",
+        "Evaluar seguridad energetica, cadenas de suministro, reservas estrategicas y riesgo soberano",
+        "Evaluar infraestructura de pagos, contagio financiero y riesgo de contraparte",
+        "Relacionar cada acontecimiento con impactos potenciales en oro, petroleo, divisas, inflacion, empresas y monedas"
+      ],
+      "skills": [
+        "geopolitical_intelligence_monitor",
+        "international_conflict_analyzer",
+        "economic_sanctions_monitor",
+        "trade_war_analyzer",
+        "global_supply_chain_risk",
+        "energy_security_analyzer",
+        "sovereign_risk_assessment",
+        "systemic_risk_detector",
+        "geopolitical_market_impact",
+        "geopolitical_scenario_simulator"
+      ],
+      "n_skills": 10,
+      "directorio": "FOUNDATIONS/DRS-12_GEOPOLITICAL_INTELLIGENCE",
+      "reportes": [
+        "DRS-R12"
+      ],
+      "dependencias": [],
+      "validacion": {
+        "requiere_datos": true,
+        "requiere_evidencia": true,
+        "declarar_confianza": true,
+        "declarar_limitaciones": true
+      },
+      "permisos": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      }
+    },
+    {
+      "id": "DRS-13",
+      "slug": "FINANCIAL_AUDIT",
+      "titulo": "Auditoria Financiera, Evaluacion de Desempeno y Atribucion de Resultados",
+      "objetivo": "Verificar la integridad de los registros financieros, medir el rendimiento real y determinar de donde provienen las ganancias y perdidas.",
+      "responsabilidades": [
+        "Auditar entradas y salidas, ordenes, ejecuciones, comisiones y slippage",
+        "Conciliar saldos y revisar posiciones",
+        "Comparar ordenes y resultados",
+        "Detectar errores, operaciones canceladas y duplicadas",
+        "Calcular rentabilidad diaria/semanal/mensual/anual, P&L realizado y no realizado",
+        "Calcular drawdown, Sharpe, Sortino, Profit Factor, Win Rate, Expectancy y Recovery Factor",
+        "Atribuir resultados (Bitcoin, futuros, comisiones, apalancamiento, variacion cambiaria, asignacion de activos, correlacion, rebalanceo)",
+        "Comparar carteras contra indices relevantes y estrategias entre si"
+      ],
+      "skills": [
+        "financial_transaction_auditor",
+        "trade_execution_auditor",
+        "portfolio_reconciliation",
+        "profit_loss_attribution",
+        "trading_performance_analysis",
+        "risk_adjusted_performance",
+        "benchmark_comparison_engine",
+        "strategy_efficiency_auditor",
+        "financial_anomaly_auditor",
+        "portfolio_audit_report",
+        "trading_ledger_validator"
+      ],
+      "n_skills": 11,
+      "directorio": "FOUNDATIONS/DRS-13_FINANCIAL_AUDIT",
+      "reportes": [
+        "DRS-R13"
+      ],
+      "dependencias": [],
+      "validacion": {
+        "requiere_datos": true,
+        "requiere_evidencia": true,
+        "declarar_confianza": true,
+        "declarar_limitaciones": true
+      },
+      "permisos": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      }
+    },
+    {
+      "id": "DRS-14",
+      "slug": "INVESTMENT_DECISION_INTELLIGENCE",
+      "titulo": "Inteligencia de Inversion y Optimizacion de Decisiones Financieras",
+      "objetivo": "Integrar los resultados de los otros 13 fundamentos para construir evaluaciones y recomendaciones financieras fundamentadas, comparar alternativas y mejorar la toma de decisiones de inversion.",
+      "responsabilidades": [
+        "Integrar informacion de los 13 fundamentos",
+        "Ejecutar el proceso de decision (pregunta, fundamentos, datos, contexto, alternativas, escenarios, riesgos, comparacion, invalidacion, recomendacion, limitaciones, autorizacion, registro)",
+        "Construir motor de decision comparativa (varias alternativas, no solo una)",
+        "Definir objetivos, horizonte, exposicion, riesgo, escenario favorable/adverso y condicion de invalidacion",
+        "Solicitar autorizacion a Einstein cuando corresponda"
+      ],
+      "skills": [
+        "investment_decision_engine",
+        "investment_recommendation_builder",
+        "capital_allocation_optimizer",
+        "strategic_asset_allocation",
+        "investment_alternative_comparator",
+        "financial_decision_validator",
+        "investment_horizon_analyzer",
+        "risk_reward_decision_engine",
+        "financial_strategy_integrator",
+        "investment_decision_report"
+      ],
+      "n_skills": 10,
+      "directorio": "FOUNDATIONS/DRS-14_INVESTMENT_DECISION_INTELLIGENCE",
+      "reportes": [
+        "DRS-R14"
+      ],
+      "dependencias": [],
+      "validacion": {
+        "requiere_datos": true,
+        "requiere_evidencia": true,
+        "declarar_confianza": true,
+        "declarar_limitaciones": true
+      },
+      "permisos": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      }
+    }
+  ]
+}

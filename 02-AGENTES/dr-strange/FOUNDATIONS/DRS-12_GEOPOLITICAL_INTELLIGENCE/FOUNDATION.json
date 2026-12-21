@@ -1,0 +1,42 @@
+{
+  "id": "DRS-12",
+  "slug": "GEOPOLITICAL_INTELLIGENCE",
+  "titulo": "Inteligencia Geopolitica y Evaluacion de Riesgos Sistemicos",
+  "objetivo": "Interpretar acontecimientos politicos, geopoliticos, comerciales y estrategicos que puedan modificar el funcionamiento de los mercados financieros internacionales.",
+  "responsabilidades": [
+    "Monitorear conflictos, tensiones, sanciones, guerras comerciales, aranceles y elecciones",
+    "Monitorear restricciones regulatorias, tratados, nacionalizaciones y bloqueos de rutas",
+    "Evaluar seguridad energetica, cadenas de suministro, reservas estrategicas y riesgo soberano",
+    "Evaluar infraestructura de pagos, contagio financiero y riesgo de contraparte",
+    "Relacionar cada acontecimiento con impactos potenciales en oro, petroleo, divisas, inflacion, empresas y monedas"
+  ],
+  "skills": [
+    "geopolitical_intelligence_monitor",
+    "international_conflict_analyzer",
+    "economic_sanctions_monitor",
+    "trade_war_analyzer",
+    "global_supply_chain_risk",
+    "energy_security_analyzer",
+    "sovereign_risk_assessment",
+    "systemic_risk_detector",
+    "geopolitical_market_impact",
+    "geopolitical_scenario_simulator"
+  ],
+  "n_skills": 10,
+  "directorio": "FOUNDATIONS/DRS-12_GEOPOLITICAL_INTELLIGENCE",
+  "reportes": [
+    "DRS-R12"
+  ],
+  "dependencias": [],
+  "validacion": {
+    "requiere_datos": true,
+    "requiere_evidencia": true,
+    "declarar_confianza": true,
+    "declarar_limitaciones": true
+  },
+  "permisos": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  }
+}

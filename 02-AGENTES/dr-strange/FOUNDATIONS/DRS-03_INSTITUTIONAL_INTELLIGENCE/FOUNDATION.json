@@ -1,0 +1,44 @@
+{
+  "id": "DRS-03",
+  "slug": "INSTITUTIONAL_INTELLIGENCE",
+  "titulo": "Inteligencia Institucional y Seguimiento de Grandes Capitales",
+  "objetivo": "Investigar y analizar los movimientos de capital de instituciones financieras, fondos de inversion, bancos centrales, fondos soberanos y grandes tenedores.",
+  "responsabilidades": [
+    "Analizar compras y ventas declaradas",
+    "Analizar posiciones institucionales divulgadas",
+    "Analizar flujos de ETFs",
+    "Analizar informes regulatorios y COT",
+    "Detectar cambios en exposicion",
+    "Detectar movimientos de grandes wallets",
+    "Analizar reservas de bancos centrales",
+    "Clasificar participantes (Whale, Mega Whale, Institutional, Sovereign Fund, Exchange Wallet, Fund Wallet, Treasury, Unknown)"
+  ],
+  "skills": [
+    "institutional_flow_analysis",
+    "whale_tracking",
+    "sovereign_fund_monitor",
+    "central_bank_reserve_analysis",
+    "etf_flow_analysis",
+    "hedge_fund_position_analysis",
+    "cot_report_analysis",
+    "large_transaction_classifier",
+    "institutional_activity_report"
+  ],
+  "n_skills": 9,
+  "directorio": "FOUNDATIONS/DRS-03_INSTITUTIONAL_INTELLIGENCE",
+  "reportes": [
+    "DRS-R03"
+  ],
+  "dependencias": [],
+  "validacion": {
+    "requiere_datos": true,
+    "requiere_evidencia": true,
+    "declarar_confianza": true,
+    "declarar_limitaciones": true
+  },
+  "permisos": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  }
+}

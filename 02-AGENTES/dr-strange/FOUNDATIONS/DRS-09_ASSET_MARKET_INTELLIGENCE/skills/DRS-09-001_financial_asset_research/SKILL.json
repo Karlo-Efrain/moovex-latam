@@ -1,0 +1,26 @@
+{
+  "skill_id": "DRS-09-001",
+  "name": "financial_asset_research",
+  "foundation_id": "DRS-09",
+  "foundation": "ASSET_MARKET_INTELLIGENCE",
+  "purpose": "financial_asset_research (fundamento DRS-09: Inteligencia de Mercados y Analisis de Activos Financieros)",
+  "inputs": [
+    "datos_de_mercado",
+    "datos_de_fundamento"
+  ],
+  "dependencies": [],
+  "outputs": [
+    "resultado_estructurado",
+    "nivel_confianza",
+    "fuentes_utilizadas",
+    "limitaciones"
+  ],
+  "validation_required": true,
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  },
+  "logging": true,
+  "version": "1.0.0"
+}

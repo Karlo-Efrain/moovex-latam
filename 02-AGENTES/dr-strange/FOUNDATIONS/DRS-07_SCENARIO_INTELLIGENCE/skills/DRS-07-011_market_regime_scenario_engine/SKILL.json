@@ -1,0 +1,26 @@
+{
+  "skill_id": "DRS-07-011",
+  "name": "market_regime_scenario_engine",
+  "foundation_id": "DRS-07",
+  "foundation": "SCENARIO_INTELLIGENCE",
+  "purpose": "market_regime_scenario_engine (fundamento DRS-07: Simulacion de Escenarios Economicos y Financieros)",
+  "inputs": [
+    "datos_de_mercado",
+    "datos_de_fundamento"
+  ],
+  "dependencies": [],
+  "outputs": [
+    "resultado_estructurado",
+    "nivel_confianza",
+    "fuentes_utilizadas",
+    "limitaciones"
+  ],
+  "validation_required": true,
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  },
+  "logging": true,
+  "version": "1.0.0"
+}

@@ -1,0 +1,44 @@
+{
+  "id": "DRS-02",
+  "slug": "MACROECONOMIC_INTELLIGENCE",
+  "titulo": "Analisis Economico y Macroeconomico",
+  "objetivo": "Comprender el comportamiento de la economia mundial y evaluar como las politicas economicas, los indicadores y los ciclos financieros afectan los mercados.",
+  "responsabilidades": [
+    "Comparacion de datos reales contra expectativas",
+    "Evaluacion de sorpresas economicas",
+    "Analisis de ciclos expansivos y contractivos",
+    "Evaluacion de decisiones de bancos centrales",
+    "Identificacion de presiones inflacionarias",
+    "Estimacion de probabilidades de recesion",
+    "Evaluacion del impacto de las tasas sobre bonos, divisas, metales y criptomonedas",
+    "Analisis de endeudamiento y sostenibilidad fiscal"
+  ],
+  "skills": [
+    "inflation_analysis",
+    "economic_indicator_analysis",
+    "central_bank_policy_monitor",
+    "interest_rate_analysis",
+    "monetary_policy_analysis",
+    "fiscal_policy_analysis",
+    "economic_cycle_detection",
+    "yield_curve_analysis",
+    "recession_probability_analysis"
+  ],
+  "n_skills": 9,
+  "directorio": "FOUNDATIONS/DRS-02_MACROECONOMIC_INTELLIGENCE",
+  "reportes": [
+    "DRS-R02"
+  ],
+  "dependencias": [],
+  "validacion": {
+    "requiere_datos": true,
+    "requiere_evidencia": true,
+    "declarar_confianza": true,
+    "declarar_limitaciones": true
+  },
+  "permisos": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  }
+}

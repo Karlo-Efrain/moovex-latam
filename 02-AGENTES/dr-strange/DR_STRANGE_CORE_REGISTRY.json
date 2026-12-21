@@ -1,0 +1,155 @@
+{
+  "schema": "moovex.dr-strange.core-registry.v1",
+  "cerebro": "dr-strange",
+  "servicios_transversales": [
+    {
+      "nombre": "Financial Memory",
+      "responsabilidad": "Historial de analisis, escenarios y decisiones (NO almacena claves privadas ni credenciales).",
+      "directorio": "CORE/FINANCIAL_MEMORY"
+    },
+    {
+      "nombre": "Knowledge Engine",
+      "responsabilidad": "Base de conocimiento financiero.",
+      "directorio": "CORE/KNOWLEDGE_ENGINE"
+    },
+    {
+      "nombre": "Data Quality Engine",
+      "responsabilidad": "Verificacion de datos y fuentes.",
+      "directorio": "SHARED_SERVICES/DATA_QUALITY"
+    },
+    {
+      "nombre": "Reasoning Engine",
+      "responsabilidad": "Integracion y evaluacion de hallazgos.",
+      "directorio": "CORE/REASONING_ENGINE"
+    },
+    {
+      "nombre": "Correlation Engine",
+      "responsabilidad": "Relaciones entre mercados y activos.",
+      "directorio": "SHARED_SERVICES/CORRELATION_ENGINE"
+    },
+    {
+      "nombre": "Alert Engine",
+      "responsabilidad": "Alertas y notificaciones.",
+      "directorio": "SHARED_SERVICES/ALERT_ENGINE"
+    },
+    {
+      "nombre": "Decision Logger",
+      "responsabilidad": "Registro de recomendaciones y autorizaciones.",
+      "directorio": "CORE/DECISION_ENGINE"
+    },
+    {
+      "nombre": "Model Registry",
+      "responsabilidad": "Versiones de modelos cuantitativos.",
+      "directorio": "SHARED_SERVICES/MODEL_REGISTRY"
+    },
+    {
+      "nombre": "Skill Registry",
+      "responsabilidad": "Inventario y dependencias de skills.",
+      "directorio": "SHARED_SERVICES/SKILL_REGISTRY"
+    },
+    {
+      "nombre": "Audit Engine",
+      "responsabilidad": "Trazabilidad y verificacion.",
+      "directorio": "SECURITY/AUDIT_LOGS"
+    },
+    {
+      "nombre": "Security Engine",
+      "responsabilidad": "Proteccion de credenciales y permisos.",
+      "directorio": "SHARED_SERVICES/SECURITY_ENGINE"
+    },
+    {
+      "nombre": "Report Engine",
+      "responsabilidad": "Generacion de informes.",
+      "directorio": "SHARED_SERVICES/REPORT_ENGINE"
+    }
+  ],
+  "fundamentos": [
+    "DRS-01",
+    "DRS-02",
+    "DRS-03",
+    "DRS-04",
+    "DRS-05",
+    "DRS-06",
+    "DRS-07",
+    "DRS-08",
+    "DRS-09",
+    "DRS-10",
+    "DRS-11",
+    "DRS-12",
+    "DRS-13",
+    "DRS-14"
+  ],
+  "regla_seguridad": "La memoria financiera no almacena contrasenas, claves privadas ni credenciales de exchanges; las credenciales permanecen en un gestor seguro de secretos (/etc/moovex-einstein.env).",
+  "informes": [
+    {
+      "codigo": "DRS-R01",
+      "nombre": "Global Financial Intelligence Report",
+      "periodicidad": "Diario"
+    },
+    {
+      "codigo": "DRS-R02",
+      "nombre": "Macroeconomic Intelligence Report",
+      "periodicidad": "Diario / eventos"
+    },
+    {
+      "codigo": "DRS-R03",
+      "nombre": "Institutional Capital Flow Report",
+      "periodicidad": "Diario"
+    },
+    {
+      "codigo": "DRS-R04",
+      "nombre": "Portfolio Management Report",
+      "periodicidad": "Diario"
+    },
+    {
+      "codigo": "DRS-R05",
+      "nombre": "Trading Strategy Performance Report",
+      "periodicidad": "Diario / semanal"
+    },
+    {
+      "codigo": "DRS-R06",
+      "nombre": "Opportunity & Threat Report",
+      "periodicidad": "Continuo"
+    },
+    {
+      "codigo": "DRS-R07",
+      "nombre": "Multiverse Scenario Report",
+      "periodicidad": "Semanal / eventos"
+    },
+    {
+      "codigo": "DRS-R08",
+      "nombre": "Global Risk Exposure Report",
+      "periodicidad": "Continuo"
+    },
+    {
+      "codigo": "DRS-R09",
+      "nombre": "Financial Asset Research Report",
+      "periodicidad": "Bajo solicitud"
+    },
+    {
+      "codigo": "DRS-R10",
+      "nombre": "Quantitative Intelligence Report",
+      "periodicidad": "Segun modelo"
+    },
+    {
+      "codigo": "DRS-R11",
+      "nombre": "Liquidity & Liquidation Report",
+      "periodicidad": "Continuo"
+    },
+    {
+      "codigo": "DRS-R12",
+      "nombre": "Geopolitical Risk Report",
+      "periodicidad": "Eventos"
+    },
+    {
+      "codigo": "DRS-R13",
+      "nombre": "Financial Audit Report",
+      "periodicidad": "Diario / mensual"
+    },
+    {
+      "codigo": "DRS-R14",
+      "nombre": "Investment Decision Report",
+      "periodicidad": "Bajo solicitud"
+    }
+  ]
+}

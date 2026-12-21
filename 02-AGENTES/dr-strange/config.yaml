@@ -1,0 +1,22 @@
+# Configuración de DR-STRANGE — cerebro de inteligencia financiera global
+nombre: dr-strange
+rol: inteligencia_financiera
+puerto: 5108
+servicio: moovex-dr-strange.service
+base: /home/opc/moovex-latam-v3
+descubrimiento:
+  carpeta_agentes: 02-AGENTES
+  excluir: [shared, harness, dr-strange]
+gobernanza:
+  superior: einstein
+  autoridad: central
+  puede_ejecutar_acciones_financieras: false
+memoria:
+  corto_plazo: memoria/corto_plazo
+  largo_plazo: memoria/largo_plazo
+  ttl_corto_s: 86400
+logs:
+  ordenes: logs/ordenes.jsonl
+  audit: logs/audit.jsonl
+fundamentos: 14
+skills: 152

@@ -1,0 +1,46 @@
+{
+  "id": "DRS-08",
+  "slug": "RISK_MANAGEMENT",
+  "titulo": "Proteccion del Capital y Gestion Integral del Riesgo",
+  "objetivo": "Proteger el capital mediante controles cuantitativos, limites de exposicion, evaluacion de riesgos y mecanismos de prevencion de perdidas.",
+  "responsabilidades": [
+    "Evaluar riesgo de mercado, liquidez, credito, contraparte, apalancamiento, concentracion, correlacion, cambiario, operacional, regulatorio, tecnologico, geopolitico y de ejecucion",
+    "Medir VaR, CVaR, volatilidad, beta, drawdown, exposicion neta y bruta",
+    "Aplicar position sizing, stop loss, take profit, cobertura y diversificacion",
+    "Aplicar limites por activo/cartera/estrategia y perdida maxima diaria/semanal",
+    "Aplicar circuit breaker, kill switch y bloqueo por datos desactualizados"
+  ],
+  "skills": [
+    "financial_risk_assessment",
+    "trade_position_sizing",
+    "portfolio_var_analysis",
+    "expected_shortfall_analysis",
+    "drawdown_monitor",
+    "volatility_risk_analyzer",
+    "liquidity_risk_monitor",
+    "counterparty_risk_assessment",
+    "leverage_control",
+    "stop_loss_manager",
+    "take_profit_manager",
+    "risk_limit_validator",
+    "circuit_breaker_manager",
+    "emergency_kill_switch"
+  ],
+  "n_skills": 14,
+  "directorio": "FOUNDATIONS/DRS-08_RISK_MANAGEMENT",
+  "reportes": [
+    "DRS-R08"
+  ],
+  "dependencias": [],
+  "validacion": {
+    "requiere_datos": true,
+    "requiere_evidencia": true,
+    "declarar_confianza": true,
+    "declarar_limitaciones": true
+  },
+  "permisos": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  }
+}

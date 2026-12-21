@@ -1,0 +1,26 @@
+{
+  "skill_id": "DRS-01-002",
+  "name": "global_market_analysis",
+  "foundation_id": "DRS-01",
+  "foundation": "GLOBAL_FINANCIAL_INTELLIGENCE",
+  "purpose": "global_market_analysis (fundamento DRS-01: Inteligencia Financiera Global)",
+  "inputs": [
+    "datos_de_mercado",
+    "datos_de_fundamento"
+  ],
+  "dependencies": [],
+  "outputs": [
+    "resultado_estructurado",
+    "nivel_confianza",
+    "fuentes_utilizadas",
+    "limitaciones"
+  ],
+  "validation_required": true,
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  },
+  "logging": true,
+  "version": "1.0.0"
+}

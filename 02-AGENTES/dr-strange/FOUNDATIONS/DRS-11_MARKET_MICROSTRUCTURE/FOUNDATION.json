@@ -1,0 +1,48 @@
+{
+  "id": "DRS-11",
+  "slug": "MARKET_MICROSTRUCTURE",
+  "titulo": "Analisis de Liquidez, Flujos de Capital y Microestructura de Mercado",
+  "objetivo": "Estudiar como se forman los precios, como se distribuyen las ordenes, donde se concentra la liquidez y como se desplaza el capital entre los participantes del mercado.",
+  "responsabilidades": [
+    "Analizar order book, bid/ask, spread, market depth y VWAP",
+    "Analizar ordenes limitadas y de mercado, volumen comprador/vendedor, taker buy/sell y order flow",
+    "Analizar slippage, liquidez disponible y desequilibrios de ordenes",
+    "Analizar entradas/salidas de exchanges, flujos de ETFs y movimientos institucionales",
+    "Analizar Open Interest, funding rates, basis y flujo de opciones",
+    "Identificar concentracion de posiciones apalancadas, zonas de liquidacion y cascadas",
+    "Diferenciar datos observados, estimaciones de proveedores y calculos propios"
+  ],
+  "skills": [
+    "orderbook_analyzer",
+    "market_depth_analyzer",
+    "spread_monitor",
+    "order_flow_analysis",
+    "market_liquidity_analysis",
+    "capital_flow_tracker",
+    "exchange_flow_analysis",
+    "open_interest_analysis",
+    "funding_rate_analysis",
+    "liquidation_analysis",
+    "liquidation_heatmap_analysis",
+    "market_impact_estimator",
+    "execution_slippage_analyzer",
+    "derivatives_flow_analyzer"
+  ],
+  "n_skills": 14,
+  "directorio": "FOUNDATIONS/DRS-11_MARKET_MICROSTRUCTURE",
+  "reportes": [
+    "DRS-R11"
+  ],
+  "dependencias": [],
+  "validacion": {
+    "requiere_datos": true,
+    "requiere_evidencia": true,
+    "declarar_confianza": true,
+    "declarar_limitaciones": true
+  },
+  "permisos": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  }
+}

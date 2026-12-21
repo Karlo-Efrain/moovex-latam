@@ -1,0 +1,26 @@
+{
+  "skill_id": "DRS-04-002",
+  "name": "futures_portfolio_manager",
+  "foundation_id": "DRS-04",
+  "foundation": "PORTFOLIO_MANAGEMENT",
+  "purpose": "futures_portfolio_manager (fundamento DRS-04: Administracion de Carteras Independientes y Consolidadas)",
+  "inputs": [
+    "datos_de_mercado",
+    "datos_de_fundamento"
+  ],
+  "dependencies": [],
+  "outputs": [
+    "resultado_estructurado",
+    "nivel_confianza",
+    "fuentes_utilizadas",
+    "limitaciones"
+  ],
+  "validation_required": true,
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  },
+  "logging": true,
+  "version": "1.0.0"
+}

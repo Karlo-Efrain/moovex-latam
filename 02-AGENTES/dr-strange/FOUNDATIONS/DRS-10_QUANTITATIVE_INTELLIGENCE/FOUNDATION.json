@@ -1,0 +1,44 @@
+{
+  "id": "DRS-10",
+  "slug": "QUANTITATIVE_INTELLIGENCE",
+  "titulo": "Inteligencia Predictiva y Modelado Cuantitativo",
+  "objetivo": "Utilizar matematicas, estadistica, econometria, algoritmos y aprendizaje automatico para identificar patrones, estimar probabilidades y construir modelos de comportamiento financiero.",
+  "responsabilidades": [
+    "Estadistica financiera (regresion, correlacion, pruebas de hipotesis)",
+    "Econometria (series temporales, ARIMA, VAR, cointegracion, GARCH, factores)",
+    "Modelos cuantitativos (Monte Carlo, valoracion, optimizacion, riesgo, escenarios)",
+    "Inteligencia artificial (ML, DL, clasificacion, regresion, clustering, NLP financiero)",
+    "Validacion: separacion train/test, validacion temporal, walk-forward, data leakage, overfitting, comparacion con baseline, monitoreo de drift y reentrenamiento controlado"
+  ],
+  "skills": [
+    "quantitative_analysis_engine",
+    "financial_time_series_model",
+    "monte_carlo_simulator",
+    "econometric_model_engine",
+    "volatility_forecasting",
+    "price_range_estimator",
+    "machine_learning_finance",
+    "financial_anomaly_detection",
+    "market_regime_classifier",
+    "predictive_model_validator",
+    "model_drift_monitor",
+    "portfolio_optimization_engine"
+  ],
+  "n_skills": 12,
+  "directorio": "FOUNDATIONS/DRS-10_QUANTITATIVE_INTELLIGENCE",
+  "reportes": [
+    "DRS-R10"
+  ],
+  "dependencias": [],
+  "validacion": {
+    "requiere_datos": true,
+    "requiere_evidencia": true,
+    "declarar_confianza": true,
+    "declarar_limitaciones": true
+  },
+  "permisos": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  }
+}

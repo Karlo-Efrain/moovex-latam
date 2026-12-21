@@ -1,0 +1,46 @@
+{
+  "id": "DRS-13",
+  "slug": "FINANCIAL_AUDIT",
+  "titulo": "Auditoria Financiera, Evaluacion de Desempeno y Atribucion de Resultados",
+  "objetivo": "Verificar la integridad de los registros financieros, medir el rendimiento real y determinar de donde provienen las ganancias y perdidas.",
+  "responsabilidades": [
+    "Auditar entradas y salidas, ordenes, ejecuciones, comisiones y slippage",
+    "Conciliar saldos y revisar posiciones",
+    "Comparar ordenes y resultados",
+    "Detectar errores, operaciones canceladas y duplicadas",
+    "Calcular rentabilidad diaria/semanal/mensual/anual, P&L realizado y no realizado",
+    "Calcular drawdown, Sharpe, Sortino, Profit Factor, Win Rate, Expectancy y Recovery Factor",
+    "Atribuir resultados (Bitcoin, futuros, comisiones, apalancamiento, variacion cambiaria, asignacion de activos, correlacion, rebalanceo)",
+    "Comparar carteras contra indices relevantes y estrategias entre si"
+  ],
+  "skills": [
+    "financial_transaction_auditor",
+    "trade_execution_auditor",
+    "portfolio_reconciliation",
+    "profit_loss_attribution",
+    "trading_performance_analysis",
+    "risk_adjusted_performance",
+    "benchmark_comparison_engine",
+    "strategy_efficiency_auditor",
+    "financial_anomaly_auditor",
+    "portfolio_audit_report",
+    "trading_ledger_validator"
+  ],
+  "n_skills": 11,
+  "directorio": "FOUNDATIONS/DRS-13_FINANCIAL_AUDIT",
+  "reportes": [
+    "DRS-R13"
+  ],
+  "dependencias": [],
+  "validacion": {
+    "requiere_datos": true,
+    "requiere_evidencia": true,
+    "declarar_confianza": true,
+    "declarar_limitaciones": true
+  },
+  "permisos": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  }
+}

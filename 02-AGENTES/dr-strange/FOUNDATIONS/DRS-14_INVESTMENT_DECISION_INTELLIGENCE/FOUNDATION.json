@@ -1,0 +1,42 @@
+{
+  "id": "DRS-14",
+  "slug": "INVESTMENT_DECISION_INTELLIGENCE",
+  "titulo": "Inteligencia de Inversion y Optimizacion de Decisiones Financieras",
+  "objetivo": "Integrar los resultados de los otros 13 fundamentos para construir evaluaciones y recomendaciones financieras fundamentadas, comparar alternativas y mejorar la toma de decisiones de inversion.",
+  "responsabilidades": [
+    "Integrar informacion de los 13 fundamentos",
+    "Ejecutar el proceso de decision (pregunta, fundamentos, datos, contexto, alternativas, escenarios, riesgos, comparacion, invalidacion, recomendacion, limitaciones, autorizacion, registro)",
+    "Construir motor de decision comparativa (varias alternativas, no solo una)",
+    "Definir objetivos, horizonte, exposicion, riesgo, escenario favorable/adverso y condicion de invalidacion",
+    "Solicitar autorizacion a Einstein cuando corresponda"
+  ],
+  "skills": [
+    "investment_decision_engine",
+    "investment_recommendation_builder",
+    "capital_allocation_optimizer",
+    "strategic_asset_allocation",
+    "investment_alternative_comparator",
+    "financial_decision_validator",
+    "investment_horizon_analyzer",
+    "risk_reward_decision_engine",
+    "financial_strategy_integrator",
+    "investment_decision_report"
+  ],
+  "n_skills": 10,
+  "directorio": "FOUNDATIONS/DRS-14_INVESTMENT_DECISION_INTELLIGENCE",
+  "reportes": [
+    "DRS-R14"
+  ],
+  "dependencias": [],
+  "validacion": {
+    "requiere_datos": true,
+    "requiere_evidencia": true,
+    "declarar_confianza": true,
+    "declarar_limitaciones": true
+  },
+  "permisos": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  }
+}

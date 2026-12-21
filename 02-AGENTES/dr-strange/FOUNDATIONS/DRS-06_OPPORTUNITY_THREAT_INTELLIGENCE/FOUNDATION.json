@@ -1,0 +1,44 @@
+{
+  "id": "DRS-06",
+  "slug": "OPPORTUNITY_THREAT_INTELLIGENCE",
+  "titulo": "Deteccion de Oportunidades y Amenazas Financieras",
+  "objetivo": "Identificar oportunidades de inversion, ineficiencias de mercado y amenazas emergentes mediante el analisis combinado de informacion financiera, tecnica, institucional y cuantitativa.",
+  "responsabilidades": [
+    "Detectar activos infravalorados segun modelos",
+    "Detectar tendencias emergentes y rupturas tecnicas",
+    "Detectar divergencias",
+    "Detectar acumulacion institucional verificable",
+    "Detectar arbitraje y diferenciales de precios",
+    "Detectar sobrevaloracion, burbujas y apalancamiento excesivo",
+    "Detectar baja liquidez, manipulacion potencial y riesgo de contraparte",
+    "Clasificar cada hallazgo (Oportunidad, Amenaza, Alerta, Riesgo confirmado, Observacion, Descartada)"
+  ],
+  "skills": [
+    "opportunity_scanner",
+    "financial_threat_detector",
+    "market_anomaly_detection",
+    "undervalued_asset_analyzer",
+    "breakout_opportunity_detector",
+    "market_divergence_detector",
+    "arbitrage_detection",
+    "investment_alert_manager",
+    "opportunity_scoring_engine"
+  ],
+  "n_skills": 9,
+  "directorio": "FOUNDATIONS/DRS-06_OPPORTUNITY_THREAT_INTELLIGENCE",
+  "reportes": [
+    "DRS-R06"
+  ],
+  "dependencias": [],
+  "validacion": {
+    "requiere_datos": true,
+    "requiere_evidencia": true,
+    "declarar_confianza": true,
+    "declarar_limitaciones": true
+  },
+  "permisos": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  }
+}

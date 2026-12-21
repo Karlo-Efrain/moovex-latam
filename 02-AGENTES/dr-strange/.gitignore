@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+logs/*.jsonl
+logs/*.bak
+logs/server.log
+data/**/tmp*
+memoria/**/*.json

@@ -1,0 +1,3971 @@
+{
+  "schema": "moovex.dr-strange.skills-registry.v1",
+  "cerebro": "dr-strange",
+  "total": 152,
+  "reglas_modularidad": [
+    "Un skill resuelve una funcion especializada.",
+    "No asume responsabilidades de otro fundamento.",
+    "Recibe informacion mediante contratos definidos.",
+    "Devuelve resultados estructurados.",
+    "Identifica datos faltantes.",
+    "Informa su nivel de confianza.",
+    "Registra las fuentes utilizadas.",
+    "Puede probarse independientemente.",
+    "Puede actualizarse sin alterar otros skills.",
+    "No ejecuta acciones financieras fuera de sus permisos."
+  ],
+  "skills": [
+    {
+      "skill_id": "DRS-01-001",
+      "name": "global_market_monitor",
+      "foundation_id": "DRS-01",
+      "foundation": "GLOBAL_FINANCIAL_INTELLIGENCE",
+      "purpose": "global_market_monitor (fundamento DRS-01: Inteligencia Financiera Global)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-01-002",
+      "name": "global_market_analysis",
+      "foundation_id": "DRS-01",
+      "foundation": "GLOBAL_FINANCIAL_INTELLIGENCE",
+      "purpose": "global_market_analysis (fundamento DRS-01: Inteligencia Financiera Global)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-01-003",
+      "name": "market_trend_detector",
+      "foundation_id": "DRS-01",
+      "foundation": "GLOBAL_FINANCIAL_INTELLIGENCE",
+      "purpose": "market_trend_detector (fundamento DRS-01: Inteligencia Financiera Global)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-01-004",
+      "name": "market_volatility_monitor",
+      "foundation_id": "DRS-01",
+      "foundation": "GLOBAL_FINANCIAL_INTELLIGENCE",
+      "purpose": "market_volatility_monitor (fundamento DRS-01: Inteligencia Financiera Global)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-01-005",
+      "name": "market_session_analyzer",
+      "foundation_id": "DRS-01",
+      "foundation": "GLOBAL_FINANCIAL_INTELLIGENCE",
+      "purpose": "market_session_analyzer (fundamento DRS-01: Inteligencia Financiera Global)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-01-006",
+      "name": "global_market_report_generator",
+      "foundation_id": "DRS-01",
+      "foundation": "GLOBAL_FINANCIAL_INTELLIGENCE",
+      "purpose": "global_market_report_generator (fundamento DRS-01: Inteligencia Financiera Global)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-02-001",
+      "name": "inflation_analysis",
+      "foundation_id": "DRS-02",
+      "foundation": "MACROECONOMIC_INTELLIGENCE",
+      "purpose": "inflation_analysis (fundamento DRS-02: Analisis Economico y Macroeconomico)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-02-002",
+      "name": "economic_indicator_analysis",
+      "foundation_id": "DRS-02",
+      "foundation": "MACROECONOMIC_INTELLIGENCE",
+      "purpose": "economic_indicator_analysis (fundamento DRS-02: Analisis Economico y Macroeconomico)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-02-003",
+      "name": "central_bank_policy_monitor",
+      "foundation_id": "DRS-02",
+      "foundation": "MACROECONOMIC_INTELLIGENCE",
+      "purpose": "central_bank_policy_monitor (fundamento DRS-02: Analisis Economico y Macroeconomico)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-02-004",
+      "name": "interest_rate_analysis",
+      "foundation_id": "DRS-02",
+      "foundation": "MACROECONOMIC_INTELLIGENCE",
+      "purpose": "interest_rate_analysis (fundamento DRS-02: Analisis Economico y Macroeconomico)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-02-005",
+      "name": "monetary_policy_analysis",
+      "foundation_id": "DRS-02",
+      "foundation": "MACROECONOMIC_INTELLIGENCE",
+      "purpose": "monetary_policy_analysis (fundamento DRS-02: Analisis Economico y Macroeconomico)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-02-006",
+      "name": "fiscal_policy_analysis",
+      "foundation_id": "DRS-02",
+      "foundation": "MACROECONOMIC_INTELLIGENCE",
+      "purpose": "fiscal_policy_analysis (fundamento DRS-02: Analisis Economico y Macroeconomico)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-02-007",
+      "name": "economic_cycle_detection",
+      "foundation_id": "DRS-02",
+      "foundation": "MACROECONOMIC_INTELLIGENCE",
+      "purpose": "economic_cycle_detection (fundamento DRS-02: Analisis Economico y Macroeconomico)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-02-008",
+      "name": "yield_curve_analysis",
+      "foundation_id": "DRS-02",
+      "foundation": "MACROECONOMIC_INTELLIGENCE",
+      "purpose": "yield_curve_analysis (fundamento DRS-02: Analisis Economico y Macroeconomico)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-02-009",
+      "name": "recession_probability_analysis",
+      "foundation_id": "DRS-02",
+      "foundation": "MACROECONOMIC_INTELLIGENCE",
+      "purpose": "recession_probability_analysis (fundamento DRS-02: Analisis Economico y Macroeconomico)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-03-001",
+      "name": "institutional_flow_analysis",
+      "foundation_id": "DRS-03",
+      "foundation": "INSTITUTIONAL_INTELLIGENCE",
+      "purpose": "institutional_flow_analysis (fundamento DRS-03: Inteligencia Institucional y Seguimiento de Grandes Capitales)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-03-002",
+      "name": "whale_tracking",
+      "foundation_id": "DRS-03",
+      "foundation": "INSTITUTIONAL_INTELLIGENCE",
+      "purpose": "whale_tracking (fundamento DRS-03: Inteligencia Institucional y Seguimiento de Grandes Capitales)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-03-003",
+      "name": "sovereign_fund_monitor",
+      "foundation_id": "DRS-03",
+      "foundation": "INSTITUTIONAL_INTELLIGENCE",
+      "purpose": "sovereign_fund_monitor (fundamento DRS-03: Inteligencia Institucional y Seguimiento de Grandes Capitales)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-03-004",
+      "name": "central_bank_reserve_analysis",
+      "foundation_id": "DRS-03",
+      "foundation": "INSTITUTIONAL_INTELLIGENCE",
+      "purpose": "central_bank_reserve_analysis (fundamento DRS-03: Inteligencia Institucional y Seguimiento de Grandes Capitales)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-03-005",
+      "name": "etf_flow_analysis",
+      "foundation_id": "DRS-03",
+      "foundation": "INSTITUTIONAL_INTELLIGENCE",
+      "purpose": "etf_flow_analysis (fundamento DRS-03: Inteligencia Institucional y Seguimiento de Grandes Capitales)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-03-006",
+      "name": "hedge_fund_position_analysis",
+      "foundation_id": "DRS-03",
+      "foundation": "INSTITUTIONAL_INTELLIGENCE",
+      "purpose": "hedge_fund_position_analysis (fundamento DRS-03: Inteligencia Institucional y Seguimiento de Grandes Capitales)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-03-007",
+      "name": "cot_report_analysis",
+      "foundation_id": "DRS-03",
+      "foundation": "INSTITUTIONAL_INTELLIGENCE",
+      "purpose": "cot_report_analysis (fundamento DRS-03: Inteligencia Institucional y Seguimiento de Grandes Capitales)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-03-008",
+      "name": "large_transaction_classifier",
+      "foundation_id": "DRS-03",
+      "foundation": "INSTITUTIONAL_INTELLIGENCE",
+      "purpose": "large_transaction_classifier (fundamento DRS-03: Inteligencia Institucional y Seguimiento de Grandes Capitales)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-03-009",
+      "name": "institutional_activity_report",
+      "foundation_id": "DRS-03",
+      "foundation": "INSTITUTIONAL_INTELLIGENCE",
+      "purpose": "institutional_activity_report (fundamento DRS-03: Inteligencia Institucional y Seguimiento de Grandes Capitales)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-04-001",
+      "name": "spot_portfolio_manager",
+      "foundation_id": "DRS-04",
+      "foundation": "PORTFOLIO_MANAGEMENT",
+      "purpose": "spot_portfolio_manager (fundamento DRS-04: Administracion de Carteras Independientes y Consolidadas)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-04-002",
+      "name": "futures_portfolio_manager",
+      "foundation_id": "DRS-04",
+      "foundation": "PORTFOLIO_MANAGEMENT",
+      "purpose": "futures_portfolio_manager (fundamento DRS-04: Administracion de Carteras Independientes y Consolidadas)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-04-003",
+      "name": "forex_portfolio_manager",
+      "foundation_id": "DRS-04",
+      "foundation": "PORTFOLIO_MANAGEMENT",
+      "purpose": "forex_portfolio_manager (fundamento DRS-04: Administracion de Carteras Independientes y Consolidadas)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-04-004",
+      "name": "commodities_portfolio_manager",
+      "foundation_id": "DRS-04",
+      "foundation": "PORTFOLIO_MANAGEMENT",
+      "purpose": "commodities_portfolio_manager (fundamento DRS-04: Administracion de Carteras Independientes y Consolidadas)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-04-005",
+      "name": "global_portfolio_consolidator",
+      "foundation_id": "DRS-04",
+      "foundation": "PORTFOLIO_MANAGEMENT",
+      "purpose": "global_portfolio_consolidator (fundamento DRS-04: Administracion de Carteras Independientes y Consolidadas)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-04-006",
+      "name": "portfolio_rebalancing",
+      "foundation_id": "DRS-04",
+      "foundation": "PORTFOLIO_MANAGEMENT",
+      "purpose": "portfolio_rebalancing (fundamento DRS-04: Administracion de Carteras Independientes y Consolidadas)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-04-007",
+      "name": "portfolio_performance_analysis",
+      "foundation_id": "DRS-04",
+      "foundation": "PORTFOLIO_MANAGEMENT",
+      "purpose": "portfolio_performance_analysis (fundamento DRS-04: Administracion de Carteras Independientes y Consolidadas)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-04-008",
+      "name": "portfolio_correlation",
+      "foundation_id": "DRS-04",
+      "foundation": "PORTFOLIO_MANAGEMENT",
+      "purpose": "portfolio_correlation (fundamento DRS-04: Administracion de Carteras Independientes y Consolidadas)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-04-009",
+      "name": "portfolio_allocation_optimizer",
+      "foundation_id": "DRS-04",
+      "foundation": "PORTFOLIO_MANAGEMENT",
+      "purpose": "portfolio_allocation_optimizer (fundamento DRS-04: Administracion de Carteras Independientes y Consolidadas)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-04-010",
+      "name": "portfolio_transaction_ledger",
+      "foundation_id": "DRS-04",
+      "foundation": "PORTFOLIO_MANAGEMENT",
+      "purpose": "portfolio_transaction_ledger (fundamento DRS-04: Administracion de Carteras Independientes y Consolidadas)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-05-001",
+      "name": "trading_strategy_generator",
+      "foundation_id": "DRS-05",
+      "foundation": "TRADING_STRATEGIES",
+      "purpose": "trading_strategy_generator (fundamento DRS-05: Diseno, Evaluacion y Optimizacion de Estrategias de Trading)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-05-002",
+      "name": "trading_strategy_selector",
+      "foundation_id": "DRS-05",
+      "foundation": "TRADING_STRATEGIES",
+      "purpose": "trading_strategy_selector (fundamento DRS-05: Diseno, Evaluacion y Optimizacion de Estrategias de Trading)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-05-003",
+      "name": "algorithmic_strategy_builder",
+      "foundation_id": "DRS-05",
+      "foundation": "TRADING_STRATEGIES",
+      "purpose": "algorithmic_strategy_builder (fundamento DRS-05: Diseno, Evaluacion y Optimizacion de Estrategias de Trading)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-05-004",
+      "name": "scalping_strategy_analyzer",
+      "foundation_id": "DRS-05",
+      "foundation": "TRADING_STRATEGIES",
+      "purpose": "scalping_strategy_analyzer (fundamento DRS-05: Diseno, Evaluacion y Optimizacion de Estrategias de Trading)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-05-005",
+      "name": "swing_trading_analyzer",
+      "foundation_id": "DRS-05",
+      "foundation": "TRADING_STRATEGIES",
+      "purpose": "swing_trading_analyzer (fundamento DRS-05: Diseno, Evaluacion y Optimizacion de Estrategias de Trading)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-05-006",
+      "name": "trend_following_engine",
+      "foundation_id": "DRS-05",
+      "foundation": "TRADING_STRATEGIES",
+      "purpose": "trend_following_engine (fundamento DRS-05: Diseno, Evaluacion y Optimizacion de Estrategias de Trading)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-05-007",
+      "name": "arbitrage_strategy_analyzer",
+      "foundation_id": "DRS-05",
+      "foundation": "TRADING_STRATEGIES",
+      "purpose": "arbitrage_strategy_analyzer (fundamento DRS-05: Diseno, Evaluacion y Optimizacion de Estrategias de Trading)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-05-008",
+      "name": "hedging_strategy_engine",
+      "foundation_id": "DRS-05",
+      "foundation": "TRADING_STRATEGIES",
+      "purpose": "hedging_strategy_engine (fundamento DRS-05: Diseno, Evaluacion y Optimizacion de Estrategias de Trading)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-05-009",
+      "name": "backtesting_engine",
+      "foundation_id": "DRS-05",
+      "foundation": "TRADING_STRATEGIES",
+      "purpose": "backtesting_engine (fundamento DRS-05: Diseno, Evaluacion y Optimizacion de Estrategias de Trading)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-05-010",
+      "name": "walk_forward_analysis",
+      "foundation_id": "DRS-05",
+      "foundation": "TRADING_STRATEGIES",
+      "purpose": "walk_forward_analysis (fundamento DRS-05: Diseno, Evaluacion y Optimizacion de Estrategias de Trading)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-05-011",
+      "name": "paper_trading_engine",
+      "foundation_id": "DRS-05",
+      "foundation": "TRADING_STRATEGIES",
+      "purpose": "paper_trading_engine (fundamento DRS-05: Diseno, Evaluacion y Optimizacion de Estrategias de Trading)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-05-012",
+      "name": "strategy_performance_optimizer",
+      "foundation_id": "DRS-05",
+      "foundation": "TRADING_STRATEGIES",
+      "purpose": "strategy_performance_optimizer (fundamento DRS-05: Diseno, Evaluacion y Optimizacion de Estrategias de Trading)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-06-001",
+      "name": "opportunity_scanner",
+      "foundation_id": "DRS-06",
+      "foundation": "OPPORTUNITY_THREAT_INTELLIGENCE",
+      "purpose": "opportunity_scanner (fundamento DRS-06: Deteccion de Oportunidades y Amenazas Financieras)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-06-002",
+      "name": "financial_threat_detector",
+      "foundation_id": "DRS-06",
+      "foundation": "OPPORTUNITY_THREAT_INTELLIGENCE",
+      "purpose": "financial_threat_detector (fundamento DRS-06: Deteccion de Oportunidades y Amenazas Financieras)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-06-003",
+      "name": "market_anomaly_detection",
+      "foundation_id": "DRS-06",
+      "foundation": "OPPORTUNITY_THREAT_INTELLIGENCE",
+      "purpose": "market_anomaly_detection (fundamento DRS-06: Deteccion de Oportunidades y Amenazas Financieras)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-06-004",
+      "name": "undervalued_asset_analyzer",
+      "foundation_id": "DRS-06",
+      "foundation": "OPPORTUNITY_THREAT_INTELLIGENCE",
+      "purpose": "undervalued_asset_analyzer (fundamento DRS-06: Deteccion de Oportunidades y Amenazas Financieras)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-06-005",
+      "name": "breakout_opportunity_detector",
+      "foundation_id": "DRS-06",
+      "foundation": "OPPORTUNITY_THREAT_INTELLIGENCE",
+      "purpose": "breakout_opportunity_detector (fundamento DRS-06: Deteccion de Oportunidades y Amenazas Financieras)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-06-006",
+      "name": "market_divergence_detector",
+      "foundation_id": "DRS-06",
+      "foundation": "OPPORTUNITY_THREAT_INTELLIGENCE",
+      "purpose": "market_divergence_detector (fundamento DRS-06: Deteccion de Oportunidades y Amenazas Financieras)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-06-007",
+      "name": "arbitrage_detection",
+      "foundation_id": "DRS-06",
+      "foundation": "OPPORTUNITY_THREAT_INTELLIGENCE",
+      "purpose": "arbitrage_detection (fundamento DRS-06: Deteccion de Oportunidades y Amenazas Financieras)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-06-008",
+      "name": "investment_alert_manager",
+      "foundation_id": "DRS-06",
+      "foundation": "OPPORTUNITY_THREAT_INTELLIGENCE",
+      "purpose": "investment_alert_manager (fundamento DRS-06: Deteccion de Oportunidades y Amenazas Financieras)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-06-009",
+      "name": "opportunity_scoring_engine",
+      "foundation_id": "DRS-06",
+      "foundation": "OPPORTUNITY_THREAT_INTELLIGENCE",
+      "purpose": "opportunity_scoring_engine (fundamento DRS-06: Deteccion de Oportunidades y Amenazas Financieras)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-07-001",
+      "name": "inflation_scenario_simulator",
+      "foundation_id": "DRS-07",
+      "foundation": "SCENARIO_INTELLIGENCE",
+      "purpose": "inflation_scenario_simulator (fundamento DRS-07: Simulacion de Escenarios Economicos y Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-07-002",
+      "name": "economic_crisis_detection",
+      "foundation_id": "DRS-07",
+      "foundation": "SCENARIO_INTELLIGENCE",
+      "purpose": "economic_crisis_detection (fundamento DRS-07: Simulacion de Escenarios Economicos y Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-07-003",
+      "name": "white_swan_scenario_analysis",
+      "foundation_id": "DRS-07",
+      "foundation": "SCENARIO_INTELLIGENCE",
+      "purpose": "white_swan_scenario_analysis (fundamento DRS-07: Simulacion de Escenarios Economicos y Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-07-004",
+      "name": "black_swan_stress_testing",
+      "foundation_id": "DRS-07",
+      "foundation": "SCENARIO_INTELLIGENCE",
+      "purpose": "black_swan_stress_testing (fundamento DRS-07: Simulacion de Escenarios Economicos y Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-07-005",
+      "name": "death_cross_golden_cross_detection",
+      "foundation_id": "DRS-07",
+      "foundation": "SCENARIO_INTELLIGENCE",
+      "purpose": "death_cross_golden_cross_detection (fundamento DRS-07: Simulacion de Escenarios Economicos y Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-07-006",
+      "name": "stagflation_scenario_analysis",
+      "foundation_id": "DRS-07",
+      "foundation": "SCENARIO_INTELLIGENCE",
+      "purpose": "stagflation_scenario_analysis (fundamento DRS-07: Simulacion de Escenarios Economicos y Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-07-007",
+      "name": "recession_scenario_simulator",
+      "foundation_id": "DRS-07",
+      "foundation": "SCENARIO_INTELLIGENCE",
+      "purpose": "recession_scenario_simulator (fundamento DRS-07: Simulacion de Escenarios Economicos y Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-07-008",
+      "name": "banking_crisis_simulator",
+      "foundation_id": "DRS-07",
+      "foundation": "SCENARIO_INTELLIGENCE",
+      "purpose": "banking_crisis_simulator (fundamento DRS-07: Simulacion de Escenarios Economicos y Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-07-009",
+      "name": "liquidity_crisis_simulator",
+      "foundation_id": "DRS-07",
+      "foundation": "SCENARIO_INTELLIGENCE",
+      "purpose": "liquidity_crisis_simulator (fundamento DRS-07: Simulacion de Escenarios Economicos y Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-07-010",
+      "name": "geopolitical_scenario_simulator",
+      "foundation_id": "DRS-07",
+      "foundation": "SCENARIO_INTELLIGENCE",
+      "purpose": "geopolitical_scenario_simulator (fundamento DRS-07: Simulacion de Escenarios Economicos y Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-07-011",
+      "name": "market_regime_scenario_engine",
+      "foundation_id": "DRS-07",
+      "foundation": "SCENARIO_INTELLIGENCE",
+      "purpose": "market_regime_scenario_engine (fundamento DRS-07: Simulacion de Escenarios Economicos y Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-07-012",
+      "name": "multiverse_scenario_simulator",
+      "foundation_id": "DRS-07",
+      "foundation": "SCENARIO_INTELLIGENCE",
+      "purpose": "multiverse_scenario_simulator (fundamento DRS-07: Simulacion de Escenarios Economicos y Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-07-013",
+      "name": "portfolio_stress_testing",
+      "foundation_id": "DRS-07",
+      "foundation": "SCENARIO_INTELLIGENCE",
+      "purpose": "portfolio_stress_testing (fundamento DRS-07: Simulacion de Escenarios Economicos y Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-07-014",
+      "name": "crisis_early_warning_system",
+      "foundation_id": "DRS-07",
+      "foundation": "SCENARIO_INTELLIGENCE",
+      "purpose": "crisis_early_warning_system (fundamento DRS-07: Simulacion de Escenarios Economicos y Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-08-001",
+      "name": "financial_risk_assessment",
+      "foundation_id": "DRS-08",
+      "foundation": "RISK_MANAGEMENT",
+      "purpose": "financial_risk_assessment (fundamento DRS-08: Proteccion del Capital y Gestion Integral del Riesgo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-08-002",
+      "name": "trade_position_sizing",
+      "foundation_id": "DRS-08",
+      "foundation": "RISK_MANAGEMENT",
+      "purpose": "trade_position_sizing (fundamento DRS-08: Proteccion del Capital y Gestion Integral del Riesgo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-08-003",
+      "name": "portfolio_var_analysis",
+      "foundation_id": "DRS-08",
+      "foundation": "RISK_MANAGEMENT",
+      "purpose": "portfolio_var_analysis (fundamento DRS-08: Proteccion del Capital y Gestion Integral del Riesgo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-08-004",
+      "name": "expected_shortfall_analysis",
+      "foundation_id": "DRS-08",
+      "foundation": "RISK_MANAGEMENT",
+      "purpose": "expected_shortfall_analysis (fundamento DRS-08: Proteccion del Capital y Gestion Integral del Riesgo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-08-005",
+      "name": "drawdown_monitor",
+      "foundation_id": "DRS-08",
+      "foundation": "RISK_MANAGEMENT",
+      "purpose": "drawdown_monitor (fundamento DRS-08: Proteccion del Capital y Gestion Integral del Riesgo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-08-006",
+      "name": "volatility_risk_analyzer",
+      "foundation_id": "DRS-08",
+      "foundation": "RISK_MANAGEMENT",
+      "purpose": "volatility_risk_analyzer (fundamento DRS-08: Proteccion del Capital y Gestion Integral del Riesgo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-08-007",
+      "name": "liquidity_risk_monitor",
+      "foundation_id": "DRS-08",
+      "foundation": "RISK_MANAGEMENT",
+      "purpose": "liquidity_risk_monitor (fundamento DRS-08: Proteccion del Capital y Gestion Integral del Riesgo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-08-008",
+      "name": "counterparty_risk_assessment",
+      "foundation_id": "DRS-08",
+      "foundation": "RISK_MANAGEMENT",
+      "purpose": "counterparty_risk_assessment (fundamento DRS-08: Proteccion del Capital y Gestion Integral del Riesgo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-08-009",
+      "name": "leverage_control",
+      "foundation_id": "DRS-08",
+      "foundation": "RISK_MANAGEMENT",
+      "purpose": "leverage_control (fundamento DRS-08: Proteccion del Capital y Gestion Integral del Riesgo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-08-010",
+      "name": "stop_loss_manager",
+      "foundation_id": "DRS-08",
+      "foundation": "RISK_MANAGEMENT",
+      "purpose": "stop_loss_manager (fundamento DRS-08: Proteccion del Capital y Gestion Integral del Riesgo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-08-011",
+      "name": "take_profit_manager",
+      "foundation_id": "DRS-08",
+      "foundation": "RISK_MANAGEMENT",
+      "purpose": "take_profit_manager (fundamento DRS-08: Proteccion del Capital y Gestion Integral del Riesgo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-08-012",
+      "name": "risk_limit_validator",
+      "foundation_id": "DRS-08",
+      "foundation": "RISK_MANAGEMENT",
+      "purpose": "risk_limit_validator (fundamento DRS-08: Proteccion del Capital y Gestion Integral del Riesgo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-08-013",
+      "name": "circuit_breaker_manager",
+      "foundation_id": "DRS-08",
+      "foundation": "RISK_MANAGEMENT",
+      "purpose": "circuit_breaker_manager (fundamento DRS-08: Proteccion del Capital y Gestion Integral del Riesgo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-08-014",
+      "name": "emergency_kill_switch",
+      "foundation_id": "DRS-08",
+      "foundation": "RISK_MANAGEMENT",
+      "purpose": "emergency_kill_switch (fundamento DRS-08: Proteccion del Capital y Gestion Integral del Riesgo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-09-001",
+      "name": "financial_asset_research",
+      "foundation_id": "DRS-09",
+      "foundation": "ASSET_MARKET_INTELLIGENCE",
+      "purpose": "financial_asset_research (fundamento DRS-09: Inteligencia de Mercados y Analisis de Activos Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-09-002",
+      "name": "stock_fundamental_analysis",
+      "foundation_id": "DRS-09",
+      "foundation": "ASSET_MARKET_INTELLIGENCE",
+      "purpose": "stock_fundamental_analysis (fundamento DRS-09: Inteligencia de Mercados y Analisis de Activos Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-09-003",
+      "name": "equity_valuation_engine",
+      "foundation_id": "DRS-09",
+      "foundation": "ASSET_MARKET_INTELLIGENCE",
+      "purpose": "equity_valuation_engine (fundamento DRS-09: Inteligencia de Mercados y Analisis de Activos Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-09-004",
+      "name": "bond_market_analysis",
+      "foundation_id": "DRS-09",
+      "foundation": "ASSET_MARKET_INTELLIGENCE",
+      "purpose": "bond_market_analysis (fundamento DRS-09: Inteligencia de Mercados y Analisis de Activos Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-09-005",
+      "name": "fixed_income_analyzer",
+      "foundation_id": "DRS-09",
+      "foundation": "ASSET_MARKET_INTELLIGENCE",
+      "purpose": "fixed_income_analyzer (fundamento DRS-09: Inteligencia de Mercados y Analisis de Activos Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-09-006",
+      "name": "crypto_asset_research",
+      "foundation_id": "DRS-09",
+      "foundation": "ASSET_MARKET_INTELLIGENCE",
+      "purpose": "crypto_asset_research (fundamento DRS-09: Inteligencia de Mercados y Analisis de Activos Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-09-007",
+      "name": "forex_asset_analyzer",
+      "foundation_id": "DRS-09",
+      "foundation": "ASSET_MARKET_INTELLIGENCE",
+      "purpose": "forex_asset_analyzer (fundamento DRS-09: Inteligencia de Mercados y Analisis de Activos Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-09-008",
+      "name": "commodities_asset_research",
+      "foundation_id": "DRS-09",
+      "foundation": "ASSET_MARKET_INTELLIGENCE",
+      "purpose": "commodities_asset_research (fundamento DRS-09: Inteligencia de Mercados y Analisis de Activos Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-09-009",
+      "name": "etf_research_analyzer",
+      "foundation_id": "DRS-09",
+      "foundation": "ASSET_MARKET_INTELLIGENCE",
+      "purpose": "etf_research_analyzer (fundamento DRS-09: Inteligencia de Mercados y Analisis de Activos Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-09-010",
+      "name": "derivatives_instrument_analyzer",
+      "foundation_id": "DRS-09",
+      "foundation": "ASSET_MARKET_INTELLIGENCE",
+      "purpose": "derivatives_instrument_analyzer (fundamento DRS-09: Inteligencia de Mercados y Analisis de Activos Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-09-011",
+      "name": "asset_comparison_engine",
+      "foundation_id": "DRS-09",
+      "foundation": "ASSET_MARKET_INTELLIGENCE",
+      "purpose": "asset_comparison_engine (fundamento DRS-09: Inteligencia de Mercados y Analisis de Activos Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-09-012",
+      "name": "asset_risk_profile_generator",
+      "foundation_id": "DRS-09",
+      "foundation": "ASSET_MARKET_INTELLIGENCE",
+      "purpose": "asset_risk_profile_generator (fundamento DRS-09: Inteligencia de Mercados y Analisis de Activos Financieros)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-10-001",
+      "name": "quantitative_analysis_engine",
+      "foundation_id": "DRS-10",
+      "foundation": "QUANTITATIVE_INTELLIGENCE",
+      "purpose": "quantitative_analysis_engine (fundamento DRS-10: Inteligencia Predictiva y Modelado Cuantitativo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-10-002",
+      "name": "financial_time_series_model",
+      "foundation_id": "DRS-10",
+      "foundation": "QUANTITATIVE_INTELLIGENCE",
+      "purpose": "financial_time_series_model (fundamento DRS-10: Inteligencia Predictiva y Modelado Cuantitativo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-10-003",
+      "name": "monte_carlo_simulator",
+      "foundation_id": "DRS-10",
+      "foundation": "QUANTITATIVE_INTELLIGENCE",
+      "purpose": "monte_carlo_simulator (fundamento DRS-10: Inteligencia Predictiva y Modelado Cuantitativo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-10-004",
+      "name": "econometric_model_engine",
+      "foundation_id": "DRS-10",
+      "foundation": "QUANTITATIVE_INTELLIGENCE",
+      "purpose": "econometric_model_engine (fundamento DRS-10: Inteligencia Predictiva y Modelado Cuantitativo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-10-005",
+      "name": "volatility_forecasting",
+      "foundation_id": "DRS-10",
+      "foundation": "QUANTITATIVE_INTELLIGENCE",
+      "purpose": "volatility_forecasting (fundamento DRS-10: Inteligencia Predictiva y Modelado Cuantitativo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-10-006",
+      "name": "price_range_estimator",
+      "foundation_id": "DRS-10",
+      "foundation": "QUANTITATIVE_INTELLIGENCE",
+      "purpose": "price_range_estimator (fundamento DRS-10: Inteligencia Predictiva y Modelado Cuantitativo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-10-007",
+      "name": "machine_learning_finance",
+      "foundation_id": "DRS-10",
+      "foundation": "QUANTITATIVE_INTELLIGENCE",
+      "purpose": "machine_learning_finance (fundamento DRS-10: Inteligencia Predictiva y Modelado Cuantitativo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-10-008",
+      "name": "financial_anomaly_detection",
+      "foundation_id": "DRS-10",
+      "foundation": "QUANTITATIVE_INTELLIGENCE",
+      "purpose": "financial_anomaly_detection (fundamento DRS-10: Inteligencia Predictiva y Modelado Cuantitativo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-10-009",
+      "name": "market_regime_classifier",
+      "foundation_id": "DRS-10",
+      "foundation": "QUANTITATIVE_INTELLIGENCE",
+      "purpose": "market_regime_classifier (fundamento DRS-10: Inteligencia Predictiva y Modelado Cuantitativo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-10-010",
+      "name": "predictive_model_validator",
+      "foundation_id": "DRS-10",
+      "foundation": "QUANTITATIVE_INTELLIGENCE",
+      "purpose": "predictive_model_validator (fundamento DRS-10: Inteligencia Predictiva y Modelado Cuantitativo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-10-011",
+      "name": "model_drift_monitor",
+      "foundation_id": "DRS-10",
+      "foundation": "QUANTITATIVE_INTELLIGENCE",
+      "purpose": "model_drift_monitor (fundamento DRS-10: Inteligencia Predictiva y Modelado Cuantitativo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-10-012",
+      "name": "portfolio_optimization_engine",
+      "foundation_id": "DRS-10",
+      "foundation": "QUANTITATIVE_INTELLIGENCE",
+      "purpose": "portfolio_optimization_engine (fundamento DRS-10: Inteligencia Predictiva y Modelado Cuantitativo)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-11-001",
+      "name": "orderbook_analyzer",
+      "foundation_id": "DRS-11",
+      "foundation": "MARKET_MICROSTRUCTURE",
+      "purpose": "orderbook_analyzer (fundamento DRS-11: Analisis de Liquidez, Flujos de Capital y Microestructura de Mercado)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-11-002",
+      "name": "market_depth_analyzer",
+      "foundation_id": "DRS-11",
+      "foundation": "MARKET_MICROSTRUCTURE",
+      "purpose": "market_depth_analyzer (fundamento DRS-11: Analisis de Liquidez, Flujos de Capital y Microestructura de Mercado)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-11-003",
+      "name": "spread_monitor",
+      "foundation_id": "DRS-11",
+      "foundation": "MARKET_MICROSTRUCTURE",
+      "purpose": "spread_monitor (fundamento DRS-11: Analisis de Liquidez, Flujos de Capital y Microestructura de Mercado)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-11-004",
+      "name": "order_flow_analysis",
+      "foundation_id": "DRS-11",
+      "foundation": "MARKET_MICROSTRUCTURE",
+      "purpose": "order_flow_analysis (fundamento DRS-11: Analisis de Liquidez, Flujos de Capital y Microestructura de Mercado)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-11-005",
+      "name": "market_liquidity_analysis",
+      "foundation_id": "DRS-11",
+      "foundation": "MARKET_MICROSTRUCTURE",
+      "purpose": "market_liquidity_analysis (fundamento DRS-11: Analisis de Liquidez, Flujos de Capital y Microestructura de Mercado)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-11-006",
+      "name": "capital_flow_tracker",
+      "foundation_id": "DRS-11",
+      "foundation": "MARKET_MICROSTRUCTURE",
+      "purpose": "capital_flow_tracker (fundamento DRS-11: Analisis de Liquidez, Flujos de Capital y Microestructura de Mercado)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-11-007",
+      "name": "exchange_flow_analysis",
+      "foundation_id": "DRS-11",
+      "foundation": "MARKET_MICROSTRUCTURE",
+      "purpose": "exchange_flow_analysis (fundamento DRS-11: Analisis de Liquidez, Flujos de Capital y Microestructura de Mercado)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-11-008",
+      "name": "open_interest_analysis",
+      "foundation_id": "DRS-11",
+      "foundation": "MARKET_MICROSTRUCTURE",
+      "purpose": "open_interest_analysis (fundamento DRS-11: Analisis de Liquidez, Flujos de Capital y Microestructura de Mercado)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-11-009",
+      "name": "funding_rate_analysis",
+      "foundation_id": "DRS-11",
+      "foundation": "MARKET_MICROSTRUCTURE",
+      "purpose": "funding_rate_analysis (fundamento DRS-11: Analisis de Liquidez, Flujos de Capital y Microestructura de Mercado)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-11-010",
+      "name": "liquidation_analysis",
+      "foundation_id": "DRS-11",
+      "foundation": "MARKET_MICROSTRUCTURE",
+      "purpose": "liquidation_analysis (fundamento DRS-11: Analisis de Liquidez, Flujos de Capital y Microestructura de Mercado)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-11-011",
+      "name": "liquidation_heatmap_analysis",
+      "foundation_id": "DRS-11",
+      "foundation": "MARKET_MICROSTRUCTURE",
+      "purpose": "liquidation_heatmap_analysis (fundamento DRS-11: Analisis de Liquidez, Flujos de Capital y Microestructura de Mercado)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-11-012",
+      "name": "market_impact_estimator",
+      "foundation_id": "DRS-11",
+      "foundation": "MARKET_MICROSTRUCTURE",
+      "purpose": "market_impact_estimator (fundamento DRS-11: Analisis de Liquidez, Flujos de Capital y Microestructura de Mercado)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-11-013",
+      "name": "execution_slippage_analyzer",
+      "foundation_id": "DRS-11",
+      "foundation": "MARKET_MICROSTRUCTURE",
+      "purpose": "execution_slippage_analyzer (fundamento DRS-11: Analisis de Liquidez, Flujos de Capital y Microestructura de Mercado)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-11-014",
+      "name": "derivatives_flow_analyzer",
+      "foundation_id": "DRS-11",
+      "foundation": "MARKET_MICROSTRUCTURE",
+      "purpose": "derivatives_flow_analyzer (fundamento DRS-11: Analisis de Liquidez, Flujos de Capital y Microestructura de Mercado)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-12-001",
+      "name": "geopolitical_intelligence_monitor",
+      "foundation_id": "DRS-12",
+      "foundation": "GEOPOLITICAL_INTELLIGENCE",
+      "purpose": "geopolitical_intelligence_monitor (fundamento DRS-12: Inteligencia Geopolitica y Evaluacion de Riesgos Sistemicos)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-12-002",
+      "name": "international_conflict_analyzer",
+      "foundation_id": "DRS-12",
+      "foundation": "GEOPOLITICAL_INTELLIGENCE",
+      "purpose": "international_conflict_analyzer (fundamento DRS-12: Inteligencia Geopolitica y Evaluacion de Riesgos Sistemicos)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-12-003",
+      "name": "economic_sanctions_monitor",
+      "foundation_id": "DRS-12",
+      "foundation": "GEOPOLITICAL_INTELLIGENCE",
+      "purpose": "economic_sanctions_monitor (fundamento DRS-12: Inteligencia Geopolitica y Evaluacion de Riesgos Sistemicos)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-12-004",
+      "name": "trade_war_analyzer",
+      "foundation_id": "DRS-12",
+      "foundation": "GEOPOLITICAL_INTELLIGENCE",
+      "purpose": "trade_war_analyzer (fundamento DRS-12: Inteligencia Geopolitica y Evaluacion de Riesgos Sistemicos)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-12-005",
+      "name": "global_supply_chain_risk",
+      "foundation_id": "DRS-12",
+      "foundation": "GEOPOLITICAL_INTELLIGENCE",
+      "purpose": "global_supply_chain_risk (fundamento DRS-12: Inteligencia Geopolitica y Evaluacion de Riesgos Sistemicos)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-12-006",
+      "name": "energy_security_analyzer",
+      "foundation_id": "DRS-12",
+      "foundation": "GEOPOLITICAL_INTELLIGENCE",
+      "purpose": "energy_security_analyzer (fundamento DRS-12: Inteligencia Geopolitica y Evaluacion de Riesgos Sistemicos)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-12-007",
+      "name": "sovereign_risk_assessment",
+      "foundation_id": "DRS-12",
+      "foundation": "GEOPOLITICAL_INTELLIGENCE",
+      "purpose": "sovereign_risk_assessment (fundamento DRS-12: Inteligencia Geopolitica y Evaluacion de Riesgos Sistemicos)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-12-008",
+      "name": "systemic_risk_detector",
+      "foundation_id": "DRS-12",
+      "foundation": "GEOPOLITICAL_INTELLIGENCE",
+      "purpose": "systemic_risk_detector (fundamento DRS-12: Inteligencia Geopolitica y Evaluacion de Riesgos Sistemicos)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-12-009",
+      "name": "geopolitical_market_impact",
+      "foundation_id": "DRS-12",
+      "foundation": "GEOPOLITICAL_INTELLIGENCE",
+      "purpose": "geopolitical_market_impact (fundamento DRS-12: Inteligencia Geopolitica y Evaluacion de Riesgos Sistemicos)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-12-010",
+      "name": "geopolitical_scenario_simulator",
+      "foundation_id": "DRS-12",
+      "foundation": "GEOPOLITICAL_INTELLIGENCE",
+      "purpose": "geopolitical_scenario_simulator (fundamento DRS-12: Inteligencia Geopolitica y Evaluacion de Riesgos Sistemicos)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-13-001",
+      "name": "financial_transaction_auditor",
+      "foundation_id": "DRS-13",
+      "foundation": "FINANCIAL_AUDIT",
+      "purpose": "financial_transaction_auditor (fundamento DRS-13: Auditoria Financiera, Evaluacion de Desempeno y Atribucion de Resultados)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-13-002",
+      "name": "trade_execution_auditor",
+      "foundation_id": "DRS-13",
+      "foundation": "FINANCIAL_AUDIT",
+      "purpose": "trade_execution_auditor (fundamento DRS-13: Auditoria Financiera, Evaluacion de Desempeno y Atribucion de Resultados)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-13-003",
+      "name": "portfolio_reconciliation",
+      "foundation_id": "DRS-13",
+      "foundation": "FINANCIAL_AUDIT",
+      "purpose": "portfolio_reconciliation (fundamento DRS-13: Auditoria Financiera, Evaluacion de Desempeno y Atribucion de Resultados)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-13-004",
+      "name": "profit_loss_attribution",
+      "foundation_id": "DRS-13",
+      "foundation": "FINANCIAL_AUDIT",
+      "purpose": "profit_loss_attribution (fundamento DRS-13: Auditoria Financiera, Evaluacion de Desempeno y Atribucion de Resultados)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-13-005",
+      "name": "trading_performance_analysis",
+      "foundation_id": "DRS-13",
+      "foundation": "FINANCIAL_AUDIT",
+      "purpose": "trading_performance_analysis (fundamento DRS-13: Auditoria Financiera, Evaluacion de Desempeno y Atribucion de Resultados)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-13-006",
+      "name": "risk_adjusted_performance",
+      "foundation_id": "DRS-13",
+      "foundation": "FINANCIAL_AUDIT",
+      "purpose": "risk_adjusted_performance (fundamento DRS-13: Auditoria Financiera, Evaluacion de Desempeno y Atribucion de Resultados)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-13-007",
+      "name": "benchmark_comparison_engine",
+      "foundation_id": "DRS-13",
+      "foundation": "FINANCIAL_AUDIT",
+      "purpose": "benchmark_comparison_engine (fundamento DRS-13: Auditoria Financiera, Evaluacion de Desempeno y Atribucion de Resultados)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-13-008",
+      "name": "strategy_efficiency_auditor",
+      "foundation_id": "DRS-13",
+      "foundation": "FINANCIAL_AUDIT",
+      "purpose": "strategy_efficiency_auditor (fundamento DRS-13: Auditoria Financiera, Evaluacion de Desempeno y Atribucion de Resultados)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-13-009",
+      "name": "financial_anomaly_auditor",
+      "foundation_id": "DRS-13",
+      "foundation": "FINANCIAL_AUDIT",
+      "purpose": "financial_anomaly_auditor (fundamento DRS-13: Auditoria Financiera, Evaluacion de Desempeno y Atribucion de Resultados)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-13-010",
+      "name": "portfolio_audit_report",
+      "foundation_id": "DRS-13",
+      "foundation": "FINANCIAL_AUDIT",
+      "purpose": "portfolio_audit_report (fundamento DRS-13: Auditoria Financiera, Evaluacion de Desempeno y Atribucion de Resultados)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-13-011",
+      "name": "trading_ledger_validator",
+      "foundation_id": "DRS-13",
+      "foundation": "FINANCIAL_AUDIT",
+      "purpose": "trading_ledger_validator (fundamento DRS-13: Auditoria Financiera, Evaluacion de Desempeno y Atribucion de Resultados)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-14-001",
+      "name": "investment_decision_engine",
+      "foundation_id": "DRS-14",
+      "foundation": "INVESTMENT_DECISION_INTELLIGENCE",
+      "purpose": "investment_decision_engine (fundamento DRS-14: Inteligencia de Inversion y Optimizacion de Decisiones Financieras)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-14-002",
+      "name": "investment_recommendation_builder",
+      "foundation_id": "DRS-14",
+      "foundation": "INVESTMENT_DECISION_INTELLIGENCE",
+      "purpose": "investment_recommendation_builder (fundamento DRS-14: Inteligencia de Inversion y Optimizacion de Decisiones Financieras)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-14-003",
+      "name": "capital_allocation_optimizer",
+      "foundation_id": "DRS-14",
+      "foundation": "INVESTMENT_DECISION_INTELLIGENCE",
+      "purpose": "capital_allocation_optimizer (fundamento DRS-14: Inteligencia de Inversion y Optimizacion de Decisiones Financieras)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-14-004",
+      "name": "strategic_asset_allocation",
+      "foundation_id": "DRS-14",
+      "foundation": "INVESTMENT_DECISION_INTELLIGENCE",
+      "purpose": "strategic_asset_allocation (fundamento DRS-14: Inteligencia de Inversion y Optimizacion de Decisiones Financieras)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-14-005",
+      "name": "investment_alternative_comparator",
+      "foundation_id": "DRS-14",
+      "foundation": "INVESTMENT_DECISION_INTELLIGENCE",
+      "purpose": "investment_alternative_comparator (fundamento DRS-14: Inteligencia de Inversion y Optimizacion de Decisiones Financieras)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-14-006",
+      "name": "financial_decision_validator",
+      "foundation_id": "DRS-14",
+      "foundation": "INVESTMENT_DECISION_INTELLIGENCE",
+      "purpose": "financial_decision_validator (fundamento DRS-14: Inteligencia de Inversion y Optimizacion de Decisiones Financieras)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-14-007",
+      "name": "investment_horizon_analyzer",
+      "foundation_id": "DRS-14",
+      "foundation": "INVESTMENT_DECISION_INTELLIGENCE",
+      "purpose": "investment_horizon_analyzer (fundamento DRS-14: Inteligencia de Inversion y Optimizacion de Decisiones Financieras)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-14-008",
+      "name": "risk_reward_decision_engine",
+      "foundation_id": "DRS-14",
+      "foundation": "INVESTMENT_DECISION_INTELLIGENCE",
+      "purpose": "risk_reward_decision_engine (fundamento DRS-14: Inteligencia de Inversion y Optimizacion de Decisiones Financieras)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-14-009",
+      "name": "financial_strategy_integrator",
+      "foundation_id": "DRS-14",
+      "foundation": "INVESTMENT_DECISION_INTELLIGENCE",
+      "purpose": "financial_strategy_integrator (fundamento DRS-14: Inteligencia de Inversion y Optimizacion de Decisiones Financieras)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    },
+    {
+      "skill_id": "DRS-14-010",
+      "name": "investment_decision_report",
+      "foundation_id": "DRS-14",
+      "foundation": "INVESTMENT_DECISION_INTELLIGENCE",
+      "purpose": "investment_decision_report (fundamento DRS-14: Inteligencia de Inversion y Optimizacion de Decisiones Financieras)",
+      "inputs": [
+        "datos_de_mercado",
+        "datos_de_fundamento"
+      ],
+      "dependencies": [],
+      "outputs": [
+        "resultado_estructurado",
+        "nivel_confianza",
+        "fuentes_utilizadas",
+        "limitaciones"
+      ],
+      "validation_required": true,
+      "permissions": {
+        "analysis": true,
+        "simulation": true,
+        "real_execution": false
+      },
+      "logging": true,
+      "version": "1.0.0"
+    }
+  ]
+}

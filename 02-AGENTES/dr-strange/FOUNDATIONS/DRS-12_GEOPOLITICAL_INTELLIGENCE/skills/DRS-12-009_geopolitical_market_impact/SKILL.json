@@ -1,0 +1,26 @@
+{
+  "skill_id": "DRS-12-009",
+  "name": "geopolitical_market_impact",
+  "foundation_id": "DRS-12",
+  "foundation": "GEOPOLITICAL_INTELLIGENCE",
+  "purpose": "geopolitical_market_impact (fundamento DRS-12: Inteligencia Geopolitica y Evaluacion de Riesgos Sistemicos)",
+  "inputs": [
+    "datos_de_mercado",
+    "datos_de_fundamento"
+  ],
+  "dependencies": [],
+  "outputs": [
+    "resultado_estructurado",
+    "nivel_confianza",
+    "fuentes_utilizadas",
+    "limitaciones"
+  ],
+  "validation_required": true,
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  },
+  "logging": true,
+  "version": "1.0.0"
+}

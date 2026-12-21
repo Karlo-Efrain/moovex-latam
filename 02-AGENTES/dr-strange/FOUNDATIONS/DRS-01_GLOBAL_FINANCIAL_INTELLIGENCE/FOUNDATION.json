@@ -1,0 +1,42 @@
+{
+  "id": "DRS-01",
+  "slug": "GLOBAL_FINANCIAL_INTELLIGENCE",
+  "titulo": "Inteligencia Financiera Global",
+  "objetivo": "Convertir a DR-STRANGE en un centro de monitoreo e interpretacion de los mercados financieros internacionales.",
+  "responsabilidades": [
+    "Monitorear mercados financieros internacionales",
+    "Analizar tendencias de inversion",
+    "Identificar movimientos relevantes en activos",
+    "Comparar el comportamiento de mercados regionales",
+    "Detectar cambios de tendencia y volatilidad",
+    "Identificar oportunidades entre clases de activos",
+    "Evaluar condiciones de liquidez global",
+    "Mantener una vision consolidada de los mercados",
+    "Generar informes de apertura, seguimiento y cierre de mercados"
+  ],
+  "skills": [
+    "global_market_monitor",
+    "global_market_analysis",
+    "market_trend_detector",
+    "market_volatility_monitor",
+    "market_session_analyzer",
+    "global_market_report_generator"
+  ],
+  "n_skills": 6,
+  "directorio": "FOUNDATIONS/DRS-01_GLOBAL_FINANCIAL_INTELLIGENCE",
+  "reportes": [
+    "DRS-R01"
+  ],
+  "dependencias": [],
+  "validacion": {
+    "requiere_datos": true,
+    "requiere_evidencia": true,
+    "declarar_confianza": true,
+    "declarar_limitaciones": true
+  },
+  "permisos": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "DRS-04",
+  "slug": "PORTFOLIO_MANAGEMENT",
+  "titulo": "Administracion de Carteras Independientes y Consolidadas",
+  "objetivo": "Administrar, supervisar, evaluar y optimizar diferentes carteras de inversion, manteniendo su independencia contable y una vision global del capital.",
+  "responsabilidades": [
+    "Registrar activos y posiciones",
+    "Calcular costo promedio",
+    "Calcular P&L realizado y no realizado",
+    "Analizar rendimiento por periodo",
+    "Medir exposicion y evaluar concentracion",
+    "Analizar correlacion",
+    "Detectar posiciones duplicadas o riesgos correlacionados",
+    "Proponer rebalanceos",
+    "Comparar resultados contra benchmarks",
+    "Mantener historial de operaciones"
+  ],
+  "skills": [
+    "spot_portfolio_manager",
+    "futures_portfolio_manager",
+    "forex_portfolio_manager",
+    "commodities_portfolio_manager",
+    "global_portfolio_consolidator",
+    "portfolio_rebalancing",
+    "portfolio_performance_analysis",
+    "portfolio_correlation",
+    "portfolio_allocation_optimizer",
+    "portfolio_transaction_ledger"
+  ],
+  "n_skills": 10,
+  "directorio": "FOUNDATIONS/DRS-04_PORTFOLIO_MANAGEMENT",
+  "reportes": [
+    "DRS-R04"
+  ],
+  "dependencias": [],
+  "validacion": {
+    "requiere_datos": true,
+    "requiere_evidencia": true,
+    "declarar_confianza": true,
+    "declarar_limitaciones": true
+  },
+  "permisos": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  }
+}
