@@ -113,6 +113,14 @@ def chat(messages: list[dict], tools: list[dict] | None = None,
         return {"ok": False, "error": "sin choices", "tipo": "empty"}
     msg = choices[0].get("message", {})
     usage = data.get("usage") or {}
+    try:
+        from . import registro as _reg
+        _reg.registrar("llm", {"proveedor": PROVEEDOR, "modelo": MODELO,
+                               "ok": True, "latencia_ms": latencia_ms,
+                               "total_tokens": usage.get("total_tokens", 0)},
+                       archivo="llm")
+    except Exception:
+        pass
     return {"ok": True, "proveedor": PROVEEDOR, "modelo": MODELO,
             "content": msg.get("content") or "",
             "tool_calls": msg.get("tool_calls") or [],

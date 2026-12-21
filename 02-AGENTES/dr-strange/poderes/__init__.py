@@ -19,12 +19,30 @@ def invocar(nombre, params=None):
     if params is None:
         params = {}
     fn = _REGISTRO.get(nombre)
+    try:
+        from motor import registro as _reg
+    except Exception:
+        _reg = None
     if fn is None:
+        if _reg:
+            _reg.registrar("invocar", {"poder": nombre, "estado": "E_NOT_IMPLEMENTED"},
+                           archivo="poderes")
         return {"status": "error", "cerebro": "dr-strange",
                 "error": {"code": "E_NOT_IMPLEMENTED", "detail": str(nombre)}}
     try:
-        return fn(params)
+        res = fn(params)
+        if _reg:
+            _reg.registrar("invocar", {
+                "poder": nombre,
+                "estado": "ok" if res.get("status") == "ok" else "error",
+                "codigo": (res.get("error") or {}).get("code"),
+            }, archivo="poderes")
+        return res
     except Exception as e:
+        if _reg:
+            _reg.registrar("invocar", {"poder": nombre, "estado": "E_INTERNAL",
+                                       "detalle": "%s: %s" % (type(e).__name__, e)},
+                           archivo="poderes")
         return {"status": "error", "cerebro": "dr-strange",
                 "error": {"code": "E_INTERNAL", "detail": "%s: %s" % (type(e).__name__, e)}}
 

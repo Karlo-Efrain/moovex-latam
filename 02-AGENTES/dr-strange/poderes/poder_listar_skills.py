@@ -16,7 +16,12 @@ def poder_listar_skills(params):
     fid = params.get("fundamento_id")
     skills = reg.get("skills", [])
     if fid:
-        skills = [s for s in skills if s.get("foundation_id") == str(fid).strip().upper()]
+        fid_n = str(fid).strip().upper()
+        # validar que el fundamento exista (antes devolvia ok con lista vacia)
+        validos = {s.get("foundation_id") for s in skills}
+        if fid_n not in validos:
+            return C._error("E_NOT_FOUND", "fundamento no existe: %s" % fid)
+        skills = [s for s in skills if s.get("foundation_id") == fid_n]
     return C._ok({"total": len(skills),
                   "skills": [{"skill_id": s["skill_id"], "name": s["name"],
                               "foundation_id": s["foundation_id"]} for s in skills]})
