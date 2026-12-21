@@ -169,6 +169,21 @@ def _rate_allowed(handler):
     return True
 
 
+DEFAULT_TENANT_ID = os.environ.get(
+    "MOOVNET_DEFAULT_TENANT", "00000000-0000-0000-0000-000000000001")
+
+
+def _tenant_id(handler):
+    """Resuelve el tenant del request: header X-Tenant-Id > default.
+
+    Antes era una constante hardcodeada en los dos handlers. Ahora el
+    cliente puede mandar X-Tenant-Id y, si no, se usa el tenant default
+    (configurable por MOOVNET_DEFAULT_TENANT).
+    """
+    tid = (handler.headers.get("X-Tenant-Id") or "").strip()
+    return tid or DEFAULT_TENANT_ID
+
+
 def pg_conn():
     return psycopg2.connect(**PG)
 
@@ -407,7 +422,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             length = int(self.headers.get("Content-Length", "0"))
             body = json.loads(self.rfile.read(length).decode("utf-8"))
-            tenant_id = "00000000-0000-0000-0000-000000000001"
+            tenant_id = _tenant_id(self)
             res = business_api.crear_cliente(tenant_id, body)
             if res.get("status") == "ok":
                 self._send(201, res)
@@ -418,7 +433,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _handle_clientes_get(self):
         try:
-            tenant_id = "00000000-0000-0000-0000-000000000001"
+            tenant_id = _tenant_id(self)
             res = business_api.listar_clientes(tenant_id)
             self._send(200, res)
         except Exception as e:
