@@ -1049,3 +1049,41 @@ def test_find_skills_acciones_registradas():
     m = _cargar("fs", "poder_find_skills.py")
     src = open("poderes/poder_find_skills.py").read()
     assert "accion" in src
+
+
+# ---------- rotacion de logs y log_append ----------
+
+def test_rotar_log_no_colisiona_en_mismo_segundo():
+    """3 rotaciones seguidas no se pisan: debe haber 3 backups."""
+    import tempfile, pathlib
+    C = importlib.import_module("poderes._llm_comun")
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix="newton_rot_"))
+    r = tmp / "t.jsonl"
+    for i in range(3):
+        r.write_text("linea%d\n" % i)
+        C.rotar_log(r, max_bytes=1)
+    backs = [f for f in tmp.iterdir() if f.suffix == ".bak"]
+    assert len(backs) == 3, backs
+
+
+def test_rotar_log_limita_backups():
+    """No acumula backups infinitos (conserva MAX_BACKUPS_LOG)."""
+    import tempfile, pathlib
+    C = importlib.import_module("poderes._llm_comun")
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix="newton_rot2_"))
+    r = tmp / "t.jsonl"
+    for i in range(C.MAX_BACKUPS_LOG + 4):
+        r.write_text("x" * 5)
+        C.rotar_log(r, max_bytes=1)
+    backs = [f for f in tmp.iterdir() if f.suffix == ".bak"]
+    assert len(backs) <= C.MAX_BACKUPS_LOG
+
+
+def test_log_append_crea_directorio_padre():
+    import tempfile, pathlib
+    C = importlib.import_module("poderes._llm_comun")
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix="newton_log_"))
+    C.LOGS_DIR = tmp
+    ruta = tmp / "sub" / "x.jsonl"
+    C.log_append(ruta, {"a": 1})
+    assert ruta.is_file()

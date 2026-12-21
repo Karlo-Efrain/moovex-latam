@@ -102,12 +102,34 @@ def safe(s):
 
 # -------------------------------------------------------------------- logs
 
+MAX_BACKUPS_LOG = 10  # maximo de .bak por log (rota los mas viejos)
+
+
 def rotar_log(ruta, max_bytes=MAX_LOG_BYTES):
-    """Rota el log si supera max_bytes. Nunca lanza."""
+    """Rota el log si supera max_bytes. Nunca lanza.
+
+    El nombre del backup incluye microsegundos y un sufijo unico: dos
+    rotaciones dentro del mismo segundo no se pisan (antes se perdia el
+    historico anterior). Mantiene como maximo MAX_BACKUPS_LOG backups.
+    """
     try:
-        if ruta.is_file() and ruta.stat().st_size > max_bytes:
-            stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-            ruta.replace(ruta.with_name(ruta.name + "." + stamp + ".bak"))
+        ruta = Path(ruta)
+        if not ruta.is_file() or ruta.stat().st_size <= max_bytes:
+            return
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+        destino = ruta.with_name("%s.%s.bak" % (ruta.name, stamp))
+        n = 1
+        while destino.exists():
+            destino = ruta.with_name("%s.%s-%d.bak" % (ruta.name, stamp, n))
+            n += 1
+        ruta.replace(destino)
+        # limpiar backups viejos (conservar los MAX_BACKUPS_LOG mas recientes)
+        backups = sorted(ruta.parent.glob(ruta.name + ".*.bak"))
+        for viejo in backups[:-MAX_BACKUPS_LOG]:
+            try:
+                viejo.unlink()
+            except Exception:
+                pass
     except Exception:
         pass
 
@@ -115,7 +137,8 @@ def rotar_log(ruta, max_bytes=MAX_LOG_BYTES):
 def log_append(ruta, registro):
     """Escribe una entrada en el log JSONL. Nunca lanza."""
     try:
-        LOGS_DIR.mkdir(parents=True, exist_ok=True)
+        ruta = Path(ruta)
+        ruta.parent.mkdir(parents=True, exist_ok=True)
         rotar_log(ruta)
         with open(ruta, "a", encoding="utf-8") as f:
             f.write(safe(registro) + "\n")
