@@ -54,8 +54,12 @@ moovnet_cerebro_vivo{nombre="dr-strange",puerto="5108"} 1
 ## Límites y seguridad
 
 - Body `POST /task` y `/upload`: máx **10 MB** (`E_PAYLOAD_TOO_LARGE`).
+- `/audit`: `limit` con tope **1000** (`MOOVNET_AUDIT_LIMIT`).
+- `POST/GET` `/task/{id}`: requiere `X-Bus-Token`.
 - Rate limit: **240 req / 60 s por IP** (`MOOVNET_RATE_LIMIT`).
 - Backlog del socket: **64** (`MOOVNET_BACKLOG`).
+- CORS: `Access-Control-Allow-*` + preflight `OPTIONS`
+  (`MOOVNET_CORS_ORIGINS`, default `*`).
 - MIME whitelist en `/upload`.
 - Path traversal bloqueado en nombre de archivo.
 - Headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,

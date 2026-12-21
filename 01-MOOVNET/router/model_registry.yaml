@@ -1,31 +1,31 @@
-# MOOVEX Model Registry
-# Cada modelo logico -> IDs reales en cada proveedor compatible.
+# MOOVEX Model Registry — modelos logicos -> IDs reales por proveedor.
 # Si un proveedor no tiene mapeo, se omite en el fallback.
+# Actualizado: se retiraron gpt-4o-mini / deepseek-chat (obsoletos) y se
+# alinearon los modelos que usan los cerebros (einstein/dr-strange/newton).
 
 models:
+  # modelo por defecto de los cerebros (OpenAI)
+  gpt-6-luna:
+    openai:   gpt-6-luna
+    groq:     openai/gpt-oss-120b
+
+  # alias legacy (compatibilidad con el nombre de configuracion de einstein)
   deepseek-flash:
-    deepseek: deepseek-chat
     groq:     openai/gpt-oss-120b
-    openai:   gpt-4o-mini
+    openai:   gpt-6-luna
 
-  deepseek-chat:
-    deepseek: deepseek-chat
+  # modelos de Groq
+  groq-oss:
     groq:     openai/gpt-oss-120b
-
-  gpt-4o-mini:
-    openai:   gpt-4o-mini
-    deepseek: deepseek-chat
+    openai:   gpt-6-luna
 
   groq-fast:
     groq:     openai/gpt-oss-20b
-    deepseek: deepseek-chat
+    openai:   gpt-6-luna
 
-  groq-oss:
-    groq:     openai/gpt-oss-120b
-    deepseek: deepseek-chat
-
-# Orden de preferencia global (usado como fallback si el modelo no especifica)
+# Orden de preferencia global (fallback si el modelo no especifica).
+# Gemini/DeepSeek no se incluyen: Gemini es del motor de dr-strange y
+# DeepSeek esta fuera por costo.
 fallback_order:
-  - deepseek
   - groq
   - openai

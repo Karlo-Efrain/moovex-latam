@@ -30,3 +30,8 @@ Thumbs.db
 02-AGENTES/einstein/data/*.bak*
 02-AGENTES/einstein/basurero/
 02-AGENTES/einstein/snapshots/
+
+# Backups generados automaticamente (*.bak, *.bak-YYYYMMDD, *.bak.sufijo)
+*.bak
+*.bak-*
+*.bak.*

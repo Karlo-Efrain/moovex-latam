@@ -82,6 +82,7 @@ UPLOAD_DIR = f"{ROOT}/../moovex-runtime/data/uploads"
 
 # FIX OWASP A04: limite de tamano de upload
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
+AUDIT_LIMIT_MAX = int(os.environ.get("MOOVNET_AUDIT_LIMIT", "1000"))
 
 # FIX OWASP A05: lista blanca de MIME types
 ALLOWED_MIME = {
@@ -147,6 +148,12 @@ async function j(u,f){try{const r=await fetch(u);return await r.json()}catch(e){
 
 
 RATE_LIMIT_WINDOW_S = 60
+# CORS: por defecto permitido (lo consumen la UI y clientes locales).
+# En produccion se puede restringir con MOOVNET_CORS_ORIGINS (coma-separado).
+CORS_ORIGINS = [o.strip() for o in os.environ.get(
+    "MOOVNET_CORS_ORIGINS", "*").split(",") if o.strip()]
+
+
 RATE_LIMIT_MAX = int(os.environ.get("MOOVNET_RATE_LIMIT", "240"))
 _rate_buckets = {}
 
@@ -181,7 +188,18 @@ def _tenant_id(handler):
     (configurable por MOOVNET_DEFAULT_TENANT).
     """
     tid = (handler.headers.get("X-Tenant-Id") or "").strip()
-    return tid or DEFAULT_TENANT_ID
+    if not tid:
+        return DEFAULT_TENANT_ID
+    # validar que el tenant existe (evita listas vacias silenciosas)
+    try:
+        with pg_conn() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT 1 FROM tenants WHERE id = %s", (tid,))
+                if cur.rowcount == 0:
+                    return None
+    except Exception:
+        return tid
+    return tid
 
 
 def pg_conn():
@@ -219,6 +237,15 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "no-referrer")
+        origin = self.headers.get("Origin", "")
+        if CORS_ORIGINS and ("*" in CORS_ORIGINS or origin in CORS_ORIGINS):
+            allow = "*" if "*" in CORS_ORIGINS else origin
+            self.send_header("Access-Control-Allow-Origin", allow)
+            self.send_header("Access-Control-Allow-Headers",
+                             "Content-Type, X-Bus-Token, X-Tenant-Id")
+            self.send_header("Access-Control-Allow-Methods",
+                             "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Max-Age", "600")
         self.end_headers()
         self.wfile.write(body)
 
@@ -250,6 +277,9 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, self._metrics_txt(), "text/plain; version=0.0.4")
 
         elif path.startswith("/task/"):
+            # Requiere token: el estado de un job puede contener datos
+            if not _check_bus_token(self):
+                return
             job_id = path[len("/task/"):]
             job = q.get_job(job_id)
             if not job:
@@ -264,12 +294,32 @@ class Handler(BaseHTTPRequestHandler):
             params = parse_qs(urlparse(self.path).query)
             job_id = params.get("job_id", [None])[0]
             status = params.get("status", [None])[0]
-            limit = int(params.get("limit", ["100"])[0])
+            try:
+                limit = int(params.get("limit", ["100"])[0])
+            except (TypeError, ValueError):
+                limit = 100
+            limit = max(1, min(limit, AUDIT_LIMIT_MAX))  # tope
             events = q.query_events(job_id=job_id, status=status, limit=limit)
             self._send(200, events)
 
         else:
             self._send(404, {"error": "not_found"})
+
+    # ---------- OPTIONS (CORS preflight) ----------
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        origin = self.headers.get("Origin", "")
+        if CORS_ORIGINS and ("*" in CORS_ORIGINS or origin in CORS_ORIGINS):
+            allow = "*" if "*" in CORS_ORIGINS else origin
+            self.send_header("Access-Control-Allow-Origin", allow)
+            self.send_header("Access-Control-Allow-Headers",
+                             "Content-Type, X-Bus-Token, X-Tenant-Id")
+            self.send_header("Access-Control-Allow-Methods",
+                             "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Max-Age", "600")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     # ---------- POST ----------
 
@@ -398,13 +448,36 @@ class Handler(BaseHTTPRequestHandler):
         with open(target, "wb") as f:
             f.write(data)
 
+        # --- Pipeline: extraer texto y trocear (pipeline/ + extractors + chunking) ---
+        # Antes solo se guardaba el archivo. Ahora se le pasa del pipeline
+        # para que quede metadata del documento (texto_len, chunks, paginas).
+        meta = {}
+        try:
+            import sys as _sys
+            if f"{ROOT}/01-MOOVNET" not in _sys.path:
+                _sys.path.insert(0, f"{ROOT}/01-MOOVNET")
+            from pipeline import ingestar
+            res = ingestar(target)
+            chunks = res.get("chunks") or []
+            meta = {
+                "texto_len": res.get("texto_len", 0),
+                "chunks": len(chunks),
+                "paginas": res.get("paginas"),
+                "extract_ok": True,
+            }
+            AUDIT.info("upload.pipeline file_id=%s texto_len=%s chunks=%s",
+                       file_id, meta["texto_len"], meta["chunks"])
+        except Exception as e:
+            meta = {"extract_ok": False, "extract_error": str(e)[:300]}
+
         try:
             with pg_conn() as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         "INSERT INTO documents (id, file_id, filename, mime, size_bytes, sha256, metadata) "
                         "VALUES (%s, %s, %s, %s, %s, %s, %s)",
-                        (str(uuid.uuid4()), file_id, filename, item.type, len(data), sha256, "{}"),
+                        (str(uuid.uuid4()), file_id, filename, item.type, len(data),
+                         sha256, json.dumps(meta)),
                     )
         except Exception as e:
             LOG.exception("upload: error insertando en PostgreSQL: %s", e)
@@ -416,6 +489,7 @@ class Handler(BaseHTTPRequestHandler):
             "size_bytes": len(data),
             "sha256": sha256,
             "stored_at": target,
+            "pipeline": meta,
         })
 
     def _handle_clientes_post(self):
@@ -423,6 +497,10 @@ class Handler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", "0"))
             body = json.loads(self.rfile.read(length).decode("utf-8"))
             tenant_id = _tenant_id(self)
+            if tenant_id is None:
+                self._send(400, {"status": "error",
+                                 "detail": "tenant (X-Tenant-Id) no existe"})
+                return
             res = business_api.crear_cliente(tenant_id, body)
             if res.get("status") == "ok":
                 self._send(201, res)
@@ -434,6 +512,10 @@ class Handler(BaseHTTPRequestHandler):
     def _handle_clientes_get(self):
         try:
             tenant_id = _tenant_id(self)
+            if tenant_id is None:
+                self._send(400, {"status": "error",
+                                 "detail": "tenant (X-Tenant-Id) no existe"})
+                return
             res = business_api.listar_clientes(tenant_id)
             self._send(200, res)
         except Exception as e:
