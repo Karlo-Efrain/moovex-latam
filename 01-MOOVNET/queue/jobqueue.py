@@ -205,3 +205,21 @@ def query_events(job_id=None, status=None, limit=100):
 if __name__ == "__main__":
     init()
     print(f"OK: esquema creado en {DB}")
+
+def stats():
+    """Conteos por estado de jobs/eventos (para /metrics)."""
+    out = {"total": 0, "queued": 0, "running": 0, "done": 0, "failed": 0}
+    try:
+        with _conn() as c:
+            rows = c.execute(
+                "SELECT status, COUNT(*) AS n FROM jobs GROUP BY status"
+            ).fetchall()
+            for r in rows:
+                st = r["status"] or "unknown"
+                out[st] = r["n"]
+                out["total"] += r["n"]
+            out["eventos"] = c.execute(
+                "SELECT COUNT(*) AS n FROM events").fetchone()["n"]
+    except Exception:
+        pass
+    return out

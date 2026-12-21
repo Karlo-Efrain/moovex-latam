@@ -28,7 +28,7 @@ import psycopg2
 LOG = logutil.get_logger("moovnet")
 AUDIT = logutil.get_logger("audit")
 START_TIME = time.time()
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 PORT = int(os.environ.get("MOOVNET_PORT", "5100"))
 BIND = os.environ.get("BIND_HOST", "127.0.0.1")
 
@@ -93,6 +93,82 @@ ALLOWED_MIME = {
 }
 
 
+MOOVNET_UI_HTML = r'''<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>MOOVNET Bus</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+ body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:#0f1419;color:#e6e6e6}
+ header{padding:18px 24px;background:#161b22;border-bottom:1px solid #30363d}
+ h1{margin:0;font-size:18px} .muted{color:#8b949e;font-size:12px}
+ main{padding:20px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+ .card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:16px}
+ .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#8b949e;margin:0 0 12px}
+ table{width:100%;border-collapse:collapse;font-size:13px}
+ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #21262d}
+ th{color:#8b949e;font-weight:500;font-size:11px;text-transform:uppercase}
+ .ok{color:#3fb950} .down{color:#f85149} .pill{padding:2px 8px;border-radius:999px;font-size:11px;background:#21262d}
+ code{background:#21262d;padding:1px 6px;border-radius:4px;font-size:12px}
+</style></head><body>
+<header><h1>MOOVNET Bus</h1>
+<div class="muted">v0.3.0 &middot; <span id="up"></span></div></header>
+<main>
+ <div class="card"><h2>Cerebros</h2><table id="ag"><tr><th>Nombre</th><th>Rol</th><th>Puerto</th><th>Estado</th></tr></table></div>
+ <div class="card"><h2>Rutas</h2><table id="rt"><tr><th>Skill</th><th>Agente</th><th>Puerto</th><th>Timeout</th></tr></table></div>
+ <div class="card"><h2>Bus</h2><table id="bm"></table></div>
+</main>
+<script>
+async function j(u,f){try{const r=await fetch(u);return await r.json()}catch(e){return {error:String(e)}}}
+(async()=>{
+ const d=j('/health/detalle');
+ const h=await j('/health/detalle');
+ document.getElementById('up').textContent='uptime '+Math.floor(h.uptime_s||0)+'s';
+ const ag=document.getElementById('ag');
+ for(const c of (h.cerebros||[])){
+   const tr=document.createElement('tr');
+   tr.innerHTML='<td>'+c.nombre+'</td><td>'+(c.rol||'-')+'</td><td>'+c.puerto+
+     '</td><td class="'+(c.vivo?'ok':'down')+'">'+(c.vivo?'vivo':'caido')+'</td>';
+   ag.appendChild(tr);
+ }
+ const rt=document.getElementById('rt');
+ for(const [k,r] of Object.entries(h.rutas||{})){
+   const tr=document.createElement('tr');
+   tr.innerHTML='<td>'+k+'</td><td>'+r.agent+'</td><td>'+r.port+'</td><td>'+r.timeout_s+'s</td>';
+   rt.appendChild(tr);
+ }
+ const bm=document.getElementById('bm');
+ for(const [k,v] of Object.entries(h.bus||{})){
+   const tr=document.createElement('tr');
+   tr.innerHTML='<td>'+k+'</td><td><code>'+JSON.stringify(v)+'</code></td>';
+   bm.appendChild(tr);
+ }
+})();
+</script></body></html>'''
+
+
+RATE_LIMIT_WINDOW_S = 60
+RATE_LIMIT_MAX = int(os.environ.get("MOOVNET_RATE_LIMIT", "240"))
+_rate_buckets = {}
+
+
+def _rate_allowed(handler):
+    """Rate limit basico por IP (ventana fija). Devuelve True si pasa."""
+    if RATE_LIMIT_MAX <= 0:
+        return True
+    ip = handler.client_address[0] if handler.client_address else "?"
+    now = time.time()
+    bucket = _rate_buckets.get(ip)
+    if not bucket or now - bucket[0] > RATE_LIMIT_WINDOW_S:
+        _rate_buckets[ip] = [now, 1]
+        return True
+    bucket[1] += 1
+    if bucket[1] > RATE_LIMIT_MAX:
+        handler._send(429, {"error": "E_RATE_LIMIT",
+                            "detail": "demasiadas peticiones"})
+        return False
+    return True
+
+
 def pg_conn():
     return psycopg2.connect(**PG)
 
@@ -134,6 +210,8 @@ class Handler(BaseHTTPRequestHandler):
     # ---------- GET ----------
 
     def do_GET(self):
+        if not _rate_allowed(self):
+            return
         path = self.path.split("?")[0]
         if path == "/api/clientes":
             if not _check_bus_token(self):
@@ -150,12 +228,11 @@ class Handler(BaseHTTPRequestHandler):
                 "version": VERSION, "uptime_s": int(time.time() - START_TIME),
             })
 
+        elif path == "/health/detalle":
+            self._send(200, self._health_detalle())
+
         elif path == "/metrics":
-            txt = (
-                f"moovnet_uptime_seconds {int(time.time() - START_TIME)}\n"
-                f'moovnet_version{{version="{VERSION}"}} 1\n'
-            )
-            self._send(200, txt, "text/plain; version=0.0.4")
+            self._send(200, self._metrics_txt(), "text/plain; version=0.0.4")
 
         elif path.startswith("/task/"):
             job_id = path[len("/task/"):]
@@ -182,6 +259,8 @@ class Handler(BaseHTTPRequestHandler):
     # ---------- POST ----------
 
     def do_POST(self):
+        if not _rate_allowed(self):
+            return
         path = self.path.split("?")[0]
         if path == "/api/clientes":
             if not _check_bus_token(self):
@@ -195,6 +274,71 @@ class Handler(BaseHTTPRequestHandler):
             self._handle_task()
         else:
             self._send(404, {"error": "not_found"})
+
+    # ---------- observabilidad ----------
+
+    def _cerebros_vivos(self):
+        """Descubre cerebros (02-AGENTES/*) y consulta su /health."""
+        import re as _r
+        out = []
+        base = f"{ROOT}/02-AGENTES"
+        try:
+            names = sorted(os.listdir(base))
+        except OSError:
+            return out
+        for name in names:
+            main = os.path.join(base, name, "main.py")
+            if not os.path.isfile(main):
+                continue
+            try:
+                txt = open(main, encoding="utf-8", errors="ignore").read()
+            except OSError:
+                continue
+            m = _r.search(r"^(?:PUERTO|PORT)\s*=\s*(\d{4,5})", txt, _r.MULTILINE)
+            if not m:
+                continue
+            port = int(m.group(1))
+            item = {"nombre": name, "puerto": port, "vivo": False}
+            try:
+                with urllib.request.urlopen(
+                        f"http://127.0.0.1:{port}/health", timeout=2) as r:
+                    h = json.loads(r.read() or b"{}")
+                item["vivo"] = True
+                item.update({k: h.get(k) for k in ("rol", "version") if h.get(k)})
+            except Exception:
+                pass
+            out.append(item)
+        return out
+
+    def _health_detalle(self):
+        return {
+            "status": "ok", "service": "moovnet", "version": VERSION,
+            "uptime_s": int(time.time() - START_TIME),
+            "cerebros": self._cerebros_vivos(),
+            "rutas": ROUTES,
+            "bus": {"puerto": PORT, "bind": BIND,
+                    "ultimo_error": getattr(self, "_ultimo_error", None)},
+        }
+
+    def _metrics_txt(self):
+        up = int(time.time() - START_TIME)
+        lines = [
+            f"moovnet_uptime_seconds {up}",
+            f'moovnet_version{{version="{VERSION}"}} 1',
+        ]
+        try:
+            stats = q.stats() if hasattr(q, "stats") else None
+        except Exception:
+            stats = None
+        if isinstance(stats, dict):
+            for k, v in stats.items():
+                if isinstance(v, (int, float)):
+                    lines.append(f"moovnet_jobs_{k} {v}")
+        for c in self._cerebros_vivos():
+            lines.append(
+                'moovnet_cerebro_vivo{nombre="%s",puerto="%d"} %d'
+                % (c["nombre"], c["puerto"], 1 if c["vivo"] else 0))
+        return "\n".join(lines) + "\n"
 
     def _handle_upload(self):
         ctype = self.headers.get("Content-Type", "")
@@ -281,16 +425,13 @@ class Handler(BaseHTTPRequestHandler):
             self._send(500, {"status": "error", "detail": str(e)})
 
     def _handle_ui(self):
-        try:
-            with open("/home/opc/moovex-latam-v3/00NACION-Z/ui-clientes.html", "rb") as f:
-                content = f.read()
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(content)))
-            self.end_headers()
-            self.wfile.write(content)
-        except Exception as e:
-            self._send(500, {"error": "ui_no_encontrada", "detail": str(e)})
+        """Panel del bus (HTML propio; ya no depende de 00NACION-Z)."""
+        body = MOOVNET_UI_HTML.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def _handle_task(self):
         # --- Verificacion X-Bus-Token (Fase 2.4) ---
@@ -407,6 +548,9 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     LOG.info("MOOVNET Bus arrancando en %s:%s (v%s)", BIND, PORT, VERSION)
+    # backlog configurable (default 5 de http.server es muy bajo)
+    ThreadingHTTPServer.request_queue_size = int(
+        os.environ.get("MOOVNET_BACKLOG", "64"))
     httpd = ThreadingHTTPServer((BIND, PORT), Handler)
     try:
         httpd.serve_forever()
