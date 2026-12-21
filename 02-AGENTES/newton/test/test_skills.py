@@ -315,10 +315,11 @@ import tempfile as _t2
 
 
 def _wm_tmp():
-    """Carga el poder con WM_WORKFLOWS_DIR temporal."""
+    """Carga el poder con WM_WORKFLOWS_DIR y LOG temporales (no ensucia el log real)."""
     m = _cargar("wm", "poder_workflow_management.py")
     tmp = _t2.mkdtemp(prefix="newton_wf_")
     m.WM_WORKFLOWS_DIR = _Path(tmp)
+    m.LOG = _Path(tmp) / "workflow_management.jsonl"
     return m
 
 
@@ -567,6 +568,7 @@ def _ta_tmp():
     tmpwf = _t2.mkdtemp(prefix="newton_tawf_")
     m.TA_DIR = _Path(tmp)
     m.WF_DIR = _Path(tmpwf)
+    m.LOG = _Path(tmp) / "task_assignment.jsonl"
     m._agentes_reales = lambda: [
         {"nombre": "einstein", "puerto": 5106, "rol": "constructor",
          "skills": ["python", "tests"], "estado": "available"},
@@ -876,3 +878,37 @@ def test_orch_reintentos_param_se_limita():
     m = _cargar("orch", "poder_orchestrate.py")
     src = open("poderes/poder_orchestrate.py").read()
     assert "min(int(max_reintentos), 5)" in src
+
+
+# ---------- P1: retry real de orchestrate (simula fallo LLM) ----------
+
+def test_orch_retry_real_reintenta_y_se_recupera():
+    """Simula que agent_selection falla 1 vez con E_VALIDATION y luego ok.
+
+    Verifica que orchestrate reintenta (intentos=2) y completa el pipeline.
+    """
+    m = _cargar("orch", "poder_orchestrate.py")
+    llamadas = {"agent_selection": 0}
+
+    def fake_poder(nombre, params):
+        if nombre == "agent_selection":
+            llamadas["agent_selection"] += 1
+            if llamadas["agent_selection"] == 1:
+                return {"status": "error",
+                        "error": {"code": "E_VALIDATION",
+                                  "detail": "plan invalido: falta selection_id"}}
+            return {"status": "ok", "data": {"plan": {"primary_candidate": "einstein"}}}
+        return {"status": "ok", "data": {"plan": {"tasks": [
+            {"task_id": "T1", "agent_id": "einstein", "objective": "x"}],
+            "workflow_id": "wf_retry_test"}}}
+
+    orig = m._llamar_poder
+    m._llamar_poder = fake_poder
+    try:
+        r = m.poder_orchestrate({"objetivo": "objetivo de prueba para retry",
+                                 "reintentos": 2})
+    finally:
+        m._llamar_poder = orig
+    assert r.get("status") == "ok", r
+    assert llamadas["agent_selection"] == 2
+    assert (r["data"]["etapas"]["agent_selection"].get("intentos")) == 2

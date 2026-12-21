@@ -8,6 +8,9 @@ de estados que coordina su avance.
 - Código: `poderes/poder_workflow_management.py`
 - Registro: `data/skills_registry.json` → `newton.workflow_management`
 - Persistencia: `data/workflow_management/<workflow_id>.json`
+- **No usa cache**: el estado del workflow es mutable (cambia con cada
+  accion) y vive en `data/workflow_management/`; no hay
+  `workflow_management_cache/`. Por eso `/metrics` no lo reporta.
 - Log: `logs/workflow_management.jsonl`
 
 ## 1. Cuándo usarla
