@@ -1,6 +1,19 @@
-# LLM de DR-STRANGE — Gemini (ACTIVO)
+# LLM de DR-STRANGE — cadena con fallback (ACTIVO)
 
-**Estado:** activo. Proveedor **Gemini**, modelo **`gemini-3.5-flash-lite`**.
+**Estado:** activo. Primario **Gemini** (`gemini-3.5-flash-lite`) con **fallback**
+a OpenAI → DeepSeek → Groq si Gemini falla (401/429/5xx/timeout).
+
+## Cadena (orden de prioridad)
+
+| # | Proveedor | Modelo | Env |
+|---|-----------|--------|-----|
+| 1 | gemini | gemini-3.5-flash-lite | GEMINI_API_KEY |
+| 2 | openai | gpt-6-luna | OPENAI_API_KEY |
+| 3 | deepseek | deepseek-flash | DEEPSEEK_API_KEY |
+| 4 | groq | openai/gpt-oss-120b | GROQ_API_KEY |
+
+`fallback_usado: true` indica que respondió un proveedor no primario.
+Reintenta 429/5xx/timeout (1 intento por proveedor).
 
 ## Datos
 

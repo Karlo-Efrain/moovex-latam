@@ -79,9 +79,18 @@ def poderes():
 def metrics():
     reg = _leer_json("DR_STRANGE_FOUNDATIONS_REGISTRY.json") or {}
     sk = _leer_json("DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json") or {}
+    try:
+        from motor import llm as _llm
+        cadena = [{"proveedor": p["proveedor"], "modelo": p["modelo"],
+                   "clave_presente": p["clave_presente"]}
+                  for p in _llm.config()["cadena"]]
+    except Exception:
+        cadena = []
     return {"cerebro": "dr-strange", "version": VERSION,
             "fundamentos": reg.get("total", 0),
             "skills": sk.get("total", 0),
+            "llm": {"cadena": cadena,
+                    "primario": cadena[0]["proveedor"] if cadena else None},
             "logs": {p.name: p.stat().st_size
                      for p in (BASE_DIR / "logs").glob("*.jsonl")}}
 

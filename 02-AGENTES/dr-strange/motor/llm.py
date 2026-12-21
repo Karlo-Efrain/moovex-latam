@@ -1,16 +1,17 @@
-"""Cliente LLM de DR-STRANGE — motor definido: Gemini.
+"""Cliente LLM de DR-STRANGE — cadena con fallback.
 
-Unico proveedor: Gemini (endpoint OpenAI-compatible).
-La API key se lee de la variable de entorno GEMINI_API_KEY (cargada desde
-.env o del EnvironmentFile del servicio; nunca del codigo ni de config).
+Cadena: Gemini (primary) -> OpenAI -> DeepSeek -> Groq.
+La API key se lee de la variable de entorno (nunca del codigo ni de config).
+Cada proveedor puede fallar; si uno falla se pasa al siguiente.
+Si un 400 es por un parametro NO soportado por ese modelo, NO corta la cadena.
 
 API publica:
-  chat(messages, tools=None, temperature=1.0, max_tokens=None) -> dict
+  chat(messages, tools=None, temperature=1.0, max_tokens=None, reintentos=1) -> dict
+  config() -> dict con la cadena
 """
 
 from __future__ import annotations
 
-import json
 import os
 import time
 from pathlib import Path
@@ -18,10 +19,25 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parents[1]
 ENV_FILE = BASE / ".env"
 
-PROVEEDOR = "gemini"
-MODELO = "gemini-3.5-flash-lite"
-BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
-ENV_KEY = "GEMINI_API_KEY"
+# Cadena de proveedores (orden = prioridad). No se guardan claves aqui:
+# se leen de la variable api_key_env.
+CADENA = [
+    {"proveedor": "gemini", "modelo": "gemini-3.5-flash-lite",
+     "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+     "api_key_env": "GEMINI_API_KEY"},
+    {"proveedor": "openai", "modelo": "gpt-6-luna",
+     "base_url": "https://api.openai.com/v1",
+     "api_key_env": "OPENAI_API_KEY"},
+    {"proveedor": "deepseek", "modelo": "deepseek-flash",
+     "base_url": "https://api.deepseek.com/v1",
+     "api_key_env": "DEEPSEEK_API_KEY"},
+    {"proveedor": "groq", "modelo": "openai/gpt-oss-120b",
+     "base_url": "https://api.groq.com/openai/v1",
+     "api_key_env": "GROQ_API_KEY"},
+]
+
+# Codigos/reintentos: cuantos intentos por proveedor (reintenta 429/5xx/timeout)
+REINTENTOS_POR_PROVEEDOR = 1
 
 
 def _cargar_env() -> None:
@@ -39,39 +55,39 @@ def _cargar_env() -> None:
         pass
 
 
-def _api_key() -> str | None:
+def _api_key(env_name: str) -> str | None:
     _cargar_env()
-    return os.environ.get(ENV_KEY)
+    return os.environ.get(env_name)
 
 
 def config() -> dict:
-    return {"proveedor": PROVEEDOR, "modelo": MODELO,
-            "base_url": BASE_URL, "api_key_env": ENV_KEY,
-            "clave_presente": bool(_api_key())}
+    """Configuración de la cadena (sin exponer las claves)."""
+    return {"cadena": [
+        {"proveedor": p["proveedor"], "modelo": p["modelo"],
+         "base_url": p["base_url"], "api_key_env": p["api_key_env"],
+         "clave_presente": bool(_api_key(p["api_key_env"]))}
+        for p in CADENA
+    ]}
 
 
-def chat(messages: list[dict], tools: list[dict] | None = None,
-         temperature: float = 1.0, max_tokens: int | None = None,
-         timeout_s: float = 300) -> dict:
-    """Llama a Gemini via endpoint OpenAI-compatible.
-
-    Returns OK:   {ok:True, proveedor, modelo, content, tool_calls, usage, latencia_ms}
-    Returns error: {ok:False, error, tipo}
-    """
-    key = _api_key()
+def _llamar_proveedor(prov: dict, messages: list[dict],
+                      tools: list[dict] | None, temperature: float,
+                      max_tokens: int | None, timeout_s: float) -> dict:
+    """POST /chat/completions a un proveedor. Devuelve {ok,...} o {ok:False, tipo}."""
+    key = _api_key(prov["api_key_env"])
     if not key:
-        return {"ok": False, "error": "falta env var %s" % ENV_KEY,
+        return {"ok": False, "error": "falta env var %s" % prov["api_key_env"],
                 "tipo": "auth"}
 
     try:
         import requests
     except ImportError:
-        return {"ok": False, "error": "falta la libreria 'requests'",
-                "tipo": "config"}
+        return {"ok": False, "error": "falta la libreria 'requests'", "tipo": "config"}
 
-    url = BASE_URL.rstrip("/") + "/chat/completions"
-    payload: dict = {"model": MODELO, "messages": messages}
-    if float(temperature) != 1.0:
+    url = prov["base_url"].rstrip("/") + "/chat/completions"
+    payload: dict = {"model": prov["modelo"], "messages": messages}
+    # openai gpt-6-luna solo acepta temperature=1 (default)
+    if not (prov["proveedor"] == "openai" and float(temperature) != 1.0):
         payload["temperature"] = temperature
     if max_tokens is not None:
         payload["max_tokens"] = max_tokens
@@ -99,6 +115,13 @@ def chat(messages: list[dict], tools: list[dict] | None = None,
         return {"ok": False, "error": "server %s" % r.status_code, "tipo": "server"}
     if r.status_code in (401, 403):
         return {"ok": False, "error": "auth %s" % r.status_code, "tipo": "auth"}
+    if r.status_code == 400:
+        texto = r.text[:300]
+        incompatible = any(x in texto.lower() for x in (
+            "unsupported", "not supported", "temperature", "max_tokens",
+            "max_completion_tokens", "invalid_request_error"))
+        return {"ok": False, "error": "bad request 400: %s" % texto,
+                "tipo": "bad_request", "no_fallback": not incompatible}
     if r.status_code != 200:
         return {"ok": False, "error": "http %s: %s" % (r.status_code, r.text[:200]),
                 "tipo": "http"}
@@ -113,18 +136,75 @@ def chat(messages: list[dict], tools: list[dict] | None = None,
         return {"ok": False, "error": "sin choices", "tipo": "empty"}
     msg = choices[0].get("message", {})
     usage = data.get("usage") or {}
-    try:
-        from . import registro as _reg
-        _reg.registrar("llm", {"proveedor": PROVEEDOR, "modelo": MODELO,
-                               "ok": True, "latencia_ms": latencia_ms,
-                               "total_tokens": usage.get("total_tokens", 0)},
-                       archivo="llm")
-    except Exception:
-        pass
-    return {"ok": True, "proveedor": PROVEEDOR, "modelo": MODELO,
+    return {"ok": True,
+            "proveedor": prov["proveedor"],
+            "modelo": prov["modelo"],
             "content": msg.get("content") or "",
             "tool_calls": msg.get("tool_calls") or [],
             "usage": {"prompt_tokens": usage.get("prompt_tokens", 0),
                       "completion_tokens": usage.get("completion_tokens", 0),
                       "total_tokens": usage.get("total_tokens", 0)},
             "latencia_ms": latencia_ms}
+
+
+def chat(messages: list[dict], tools: list[dict] | None = None,
+         temperature: float = 1.0, max_tokens: int | None = None,
+         timeout_s: float = 300,
+         intentos: int | None = None) -> dict:
+    """Llama al LLM con fallback: Gemini -> OpenAI -> DeepSeek -> Groq.
+
+    `intentos` = intentos por proveedor (default 1). Reintenta 429/5xx/timeout.
+    Devuelve:
+      OK:  {ok:True, proveedor, modelo, content, tool_calls, usage,
+            latencia_ms, fallback_usado, errores_previos}
+      error:{ok:False, error, errores_previos}
+    """
+    intentos = max(1, int(intentos or REINTENTOS_POR_PROVEEDOR))
+    errores_previos: list[dict] = []
+
+    for i, prov in enumerate(CADENA):
+        for n in range(intentos):
+            res = _llamar_proveedor(prov, messages, tools, temperature,
+                                    max_tokens, timeout_s)
+            if res.get("ok"):
+                try:
+                    from . import registro as _reg
+                    _reg.registrar("llm", {
+                        "proveedor": prov["proveedor"], "modelo": prov["modelo"],
+                        "ok": True, "latencia_ms": res.get("latencia_ms"),
+                        "total_tokens": res["usage"].get("total_tokens", 0),
+                        "fallback_usado": i > 0, "intentos": n + 1,
+                    }, archivo="llm")
+                except Exception:
+                    pass
+                return {
+                    "ok": True,
+                    "proveedor": prov["proveedor"],
+                    "modelo": prov["modelo"],
+                    "content": res.get("content", ""),
+                    "tool_calls": res.get("tool_calls", []),
+                    "usage": res.get("usage", {}),
+                    "latencia_ms": res.get("latencia_ms"),
+                    "fallback_usado": i > 0,
+                    "errores_previos": errores_previos,
+                }
+            errores_previos.append({
+                "proveedor": prov["proveedor"], "tipo": res.get("tipo", ""),
+                "error": res.get("error", ""), "intento": n + 1})
+            try:
+                from . import registro as _reg
+                _reg.registrar("llm", {
+                    "proveedor": prov["proveedor"], "modelo": prov["modelo"],
+                    "ok": False, "error": res.get("error", ""),
+                    "intento": n + 1,
+                }, archivo="llm")
+            except Exception:
+                pass
+            if res.get("no_fallback"):
+                break
+            # solo reintentar errores transitorios
+            if res.get("tipo") not in ("rate_limit", "server", "timeout"):
+                break
+
+    return {"ok": False, "error": "todos los proveedores fallaron",
+            "errores_previos": errores_previos}
