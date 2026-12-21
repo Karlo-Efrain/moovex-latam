@@ -51,7 +51,13 @@ def _config():
 
 _CONFIG = _config()
 HOST = _CONFIG.get("host", "127.0.0.1")
-PUERTO = int(_CONFIG.get("puerto", 5107))
+# PUERTO literal en su propia linea: el bus MOOVNET descubre el puerto con
+# la regex ^(?:PUERTO|PORT)\s*=\s*(\d{4,5}) sobre main.py. Con
+# `PUERTO = int(_CONFIG.get(...))` el bus NO encontraba a newton y moria al
+# validar routes.yaml ("agent desconocido").
+PUERTO = 5107  # debe coincidir con config.yaml (misma fuente que _CONFIG)
+if _CONFIG.get("puerto") is not None and int(_CONFIG["puerto"]) != PUERTO:
+    PUERTO = int(_CONFIG["puerto"])
 
 # Token de acceso (opcional). Si NEWTON_TOKEN esta definido en el entorno,
 # todos los endpoints salvo /health exigen "X-Newton-Token" o "X-Bus-Token".

@@ -7,3 +7,7 @@ routes:
     agent: newton
     port: 5107
     timeout_s: 60
+  dr_strange:
+    agent: dr-strange
+    port: 5108
+    timeout_s: 60
