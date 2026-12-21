@@ -70,7 +70,7 @@ def _parser_minimo_llm(texto: str) -> dict:
 
 def _proveedores(cfg: dict) -> list[dict]:
     llm = cfg.get("llm", {})
-    orden = ["primary", "fallback", "opcional", "respaldo"]
+    orden = ["primary", "fallback", "opcional"]
     return [llm[k] for k in orden if isinstance(llm.get(k), dict)]
 
 
@@ -102,10 +102,6 @@ def _llamar_proveedor(prov: dict, messages: list[dict], tools: list[dict] | None
         "messages": messages,
         "temperature": temperature,
     }
-    # gpt-6-luna (OpenAI) solo acepta temperature=1 (default). Si no es 1,
-    # se omite para no provocar 400.
-    if prov.get("proveedor") == "openai" and float(temperature) != 1:
-        payload.pop("temperature", None)
     if max_tokens is not None:
         payload["max_tokens"] = max_tokens
     if tools:
@@ -135,17 +131,9 @@ def _llamar_proveedor(prov: dict, messages: list[dict], tools: list[dict] | None
     if r.status_code == 401 or r.status_code == 403:
         return {"ok": False, "error": f"auth {r.status_code}", "tipo": "auth"}
     if r.status_code == 400:
-        # 400 puede ser un bug nuestro (request mal formada) o una
-        # incompatibilidad del MODELO (parametro que ese modelo no soporta).
-        # Solo cortamos la cadena en el primer caso: si el error habla de un
-        # parametro no soportado, otro proveedor puede responder.
-        texto = r.text[:300]
-        incompatible = any(x in texto.lower() for x in (
-            "unsupported", "not supported", "temperature", "max_tokens",
-            "max_completion_tokens", "invalid_request_error"))
-        return {"ok": False, "error": f"bad request 400: {texto}",
-                "tipo": "bad_request",
-                "no_fallback": not incompatible}
+        # request mal formada -> NO fallback (es bug nuestro)
+        return {"ok": False, "error": f"bad request 400: {r.text[:200]}",
+                "tipo": "bad_request", "no_fallback": True}
     if r.status_code != 200:
         return {"ok": False, "error": f"http {r.status_code}: {r.text[:200]}", "tipo": "http"}
 
