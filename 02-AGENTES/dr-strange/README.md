@@ -164,3 +164,7 @@ El workflow `.github/workflows/dr-strange-tests.yml` ejecuta en GitHub Actions l
 ## Memoria estructurada
 
 `gestionar_aprendizaje` ahora registra tesis completas, evidencia congelada con hash SHA-256 y vigencia, incidentes operativos y mandato de inversion. `/objetivo` y `/task` aceptan `request_id` para vincular la tesis con la decision. `consultar_memoria` devuelve `memoria_estructurada`. Ver `docs/MEMORIA_ESTRUCTURADA.md`.
+
+## Alertas operativas
+
+`GET /alertas` consulta alertas persistidas; `/metrics` reporta abiertas por severidad. El scheduler activo ejecuta cada 5 min `scripts/revisar_alertas.py` (seguimientos vencidos, incidentes abiertos, umbral costos, claves LLM, health local). No hay envio Telegram/email todavia. Ver `docs/ALERTAS.md`.

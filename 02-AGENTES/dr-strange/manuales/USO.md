@@ -134,3 +134,7 @@ Antes de una consulta costosa: `POST /presupuesto` con `objetivo` y `herramienta
 ## Memoria estructurada
 
 `registrar_tesis` + `congelar_evidencia` + `programar_seguimiento` forman el expediente de una decisión. `/objetivo`/`/task` aceptan `request_id` para usar el mismo identificador. `consultar_memoria` incluye `memoria_estructurada`. Detalle: `docs/MEMORIA_ESTRUCTURADA.md`.
+
+## Alertas operativas
+
+`curl -sS http://127.0.0.1:5108/alertas?estado=abierta` devuelve alertas automaticas. El scheduler revisa cada 5 min y resuelve las obsoletas. Detalle: `docs/ALERTAS.md`.

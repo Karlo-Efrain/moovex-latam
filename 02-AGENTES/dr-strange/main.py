@@ -120,14 +120,40 @@ def metrics():
         costo = {"limites": costos.configuracion(), "hoy": costos.resumen_diario()}
     except Exception as exc:
         costo = {"error": "%s: %s" % (type(exc).__name__, exc)}
+    try:
+        from motor import alertas as _alertas
+        _al = _alertas.listar(limite=1)
+        alertas_resumen = {"abiertas": sum(_al["abiertas_por_severidad"].values()),
+                           "por_severidad": _al["abiertas_por_severidad"]}
+    except Exception as exc:
+        alertas_resumen = {"error": "%s: %s" % (type(exc).__name__, exc)}
     return {"cerebro": "dr-strange", "version": VERSION,
             "fundamentos": reg.get("total", 0),
             "skills": sk.get("total", 0),
             "llm": {"cadena": cadena,
                     "primario": cadena[0]["proveedor"] if cadena else None},
             "costos": costo,
+            "alertas": alertas_resumen,
             "logs": {p.name: p.stat().st_size
                      for p in (BASE_DIR / "logs").glob("*.jsonl")}}
+
+
+@app.get("/alertas")
+def listar_alertas(estado: Optional[str] = None, limite: int = 100):
+    if estado is not None and estado not in ("abierta", "resuelta"):
+        return JSONResponse(status_code=400,
+                            content={"status": "error",
+                                     "error": {"code": "E_INVALID",
+                                               "detail": "estado debe ser abierta o resuelta"}})
+    try:
+        from motor import alertas as _alertas
+        data = _alertas.listar(estado=estado, limite=limite)
+        return {"status": "ok", **data}
+    except Exception as exc:
+        return JSONResponse(status_code=500,
+                            content={"status": "error",
+                                     "error": {"code": "E_ALERTAS",
+                                               "detail": "%s: %s" % (type(exc).__name__, exc)}})
 
 
 class InvocarBody(BaseModel):

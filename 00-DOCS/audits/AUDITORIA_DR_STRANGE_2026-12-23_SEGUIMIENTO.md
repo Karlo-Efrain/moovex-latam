@@ -140,3 +140,15 @@
 - Valores efectivos verificados: `NoNewPrivileges=yes`, `PrivateTmp=yes`, `ProtectSystem=full`, `ProtectKernelTunables=yes`, `ProtectKernelModules=yes`, `ProtectControlGroups=yes`, `PrivateDevices=yes`, `RestrictSUIDSGID=yes`, `LockPersonality=yes`, `RestrictRealtime=yes`.
 - Tras reiniciar: servicio active, `/health/detalle` OK, lectura/escritura de memoria y logs correcta, sin errores recientes en journal.
 - Sigue pendiente el resto de P1: alertas automáticas, scheduler de seguimientos vencidos, costos monetarios, autenticación/roles reales y formalización CORE.
+
+## Actualización: alertas operativas integradas al scheduler
+
+- **Motor:** `motor/alertas.py`; tabla `alertas` persistente con deduplicación y resolución automática.
+- **Señales:** seguimientos vencidos, incidentes abiertos, costo diario al umbral suave/100%, LLM sin claves o cadena incompleta, service local sin health.
+- **Scheduler:** `scheduler.py` llama `scripts/revisar_alertas.py` cada iteración del timer activo (cada 5 minutos), con timeout y log tolerante a fallos.
+- **API:** `GET /alertas?estado=abierta|resuelta&limite=...`; `/metrics` incluye `alertas.abiertas` y conteo por severidad.
+- **Verificación real:** START del scheduler produjo `drstrange.alertas {"status":"ok",...}` en `scheduler.log`; `/alertas` respondió `ok`; `/metrics` mostró `alertas.abiertas=0`.
+- **Pruebas:** 4 nuevas en `test_alertas.py`; suite completa **69 pruebas**. Se cubrió también la inicialización de tablas en una base nueva.
+- **Límite:** las alertas son internas/persistidas; no hay envío Telegram/email todavía. Si se desea notificación externa, falta conectar un canal autenticado.
+
+Índice estimado tras alertas: **~84,8%** (seguridad/observabilidad 75→85; resto igual). P1 sigue incompleto: faltan costos monetarios, autenticación/roles reales y formalización CORE.
