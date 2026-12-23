@@ -184,6 +184,31 @@ async def invocar(request: Request):
     args = body.get("args", {})
     if not isinstance(args, dict):
         args = {}
+    if nombre == "gestionar_aprendizaje":
+        try:
+            from motor import auth
+        except Exception as exc:
+            return JSONResponse(status_code=500,
+                                content={"status": "error",
+                                         "error": {"code": "E_AUTH_CONFIG",
+                                                   "detail": "%s: %s" % (type(exc).__name__, exc)}})
+        header = request.headers.get("authorization", "")
+        token = header[7:].strip() if header.lower().startswith("bearer ") else ""
+        rol = auth.autenticar(token)
+        if not rol:
+            return JSONResponse(status_code=401,
+                                content={"status": "error",
+                                         "error": {"code": "E_AUTH",
+                                                   "detail": "se requiere Bearer valido para gestionar_aprendizaje"}},
+                                headers={"WWW-Authenticate": "Bearer"})
+        accion = str(args.get("accion") or "").strip().lower()
+        if not auth.autorizar(rol, accion):
+            return JSONResponse(status_code=403,
+                                content={"status": "error",
+                                         "error": {"code": "E_FORBIDDEN",
+                                                   "detail": "el rol autenticado no permite esa accion"}})
+        args = {k: v for k, v in args.items() if k != "_rol_autenticado"}
+        args["_rol_autenticado"] = rol
     return _invocar(nombre, args)
 
 

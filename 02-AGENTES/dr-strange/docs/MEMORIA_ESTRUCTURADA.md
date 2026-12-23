@@ -123,6 +123,12 @@ las decisiones analíticas.
 La respuesta incluye `memoria_estructurada` con:
 `tesis`, `evidencias`, `incidentes`, `mandatos`, `conteos` y `politica`.
 
+## Autenticación
+
+Todas las acciones de escritura de `gestionar_aprendizaje` requieren
+`Authorization: Bearer <token>`: operador para registrar, humano/Einstein solo
+para revisar. Ver `AUTENTICACION.md`.
+
 ## Qué no hace
 
 - No entrena modelos ni modifica skills, prompts o bot.

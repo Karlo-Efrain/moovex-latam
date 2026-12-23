@@ -168,3 +168,7 @@ El workflow `.github/workflows/dr-strange-tests.yml` ejecuta en GitHub Actions l
 ## Alertas operativas
 
 `GET /alertas` consulta alertas persistidas; `/metrics` reporta abiertas por severidad. El scheduler activo ejecuta cada 5 min `scripts/revisar_alertas.py` (seguimientos vencidos, incidentes abiertos, umbral costos, claves LLM, health local). No hay envio Telegram/email todavia. Ver `docs/ALERTAS.md`.
+
+## Autenticación de gobernanza
+
+Las escrituras de `gestionar_aprendizaje` por `/invocar` requieren `Authorization: Bearer <token>` y roles derivados del token: operador, revisor humano o revisor Einstein. Lecturas y consultas normales siguen abiertas. Tokens solo en `/etc/moovex-dr-strange.env`. Ver `docs/AUTENTICACION.md`.

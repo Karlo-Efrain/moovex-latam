@@ -152,3 +152,15 @@
 - **Límite:** las alertas son internas/persistidas; no hay envío Telegram/email todavía. Si se desea notificación externa, falta conectar un canal autenticado.
 
 Índice estimado tras alertas: **~84,8%** (seguridad/observabilidad 75→85; resto igual). P1 sigue incompleto: faltan costos monetarios, autenticación/roles reales y formalización CORE.
+
+## Actualización: autenticación y roles reales de gobernanza
+
+- **Tokens Bearer** en `/etc/moovex-dr-strange.env` (`root:opc 0640`), nunca en repo/documentación: operador, revisor humano y revisor Einstein.
+- **Rol derivado del token** con comparación en tiempo constante; el cliente no puede imponer `revisor`/`actor` al autenticarse.
+- **Separación de poderes:** operador registra tesis/evidencia/resultados/incidentes/mandatos y propuestas; revisor humano/Einstein solo validan evaluaciones y lecciones.
+- **`gestionar_aprendizaje` por HTTP:** sin token 401 `E_AUTH`; token inválido 401; rol sin permiso 403 `E_FORBIDDEN`; token correcto pasa a validación del poder.
+- **Lecturas:** `/health`, `/metrics`, `/alertas`, `consultar_memoria`, `/objetivo`, `consultar_llm`, `ejecutar_skill` siguen abiertas por loopback.
+- **Verificación real:** con tokens de producción, operador escribe (error de validación controlado en llamada de prueba), revisor humano no puede escribir y ambos revisores llegan al poder; servicio sano. Suite: **74 pruebas**.
+- **Límite:** no hay OAuth/login, rotación automática ni auditoría de tokens; el piloto anterior fue revisado antes de esta capa bajo instrucción explícita del usuario. Hay que mantener el servicio en red local/TLS externo.
+
+Índice estimado tras autenticación: **~85,1%** (seguridad/observabilidad 85→90; resto igual). P1 sigue pendiente en costos monetarios y formalización CORE.

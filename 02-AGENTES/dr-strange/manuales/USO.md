@@ -138,3 +138,7 @@ Antes de una consulta costosa: `POST /presupuesto` con `objetivo` y `herramienta
 ## Alertas operativas
 
 `curl -sS http://127.0.0.1:5108/alertas?estado=abierta` devuelve alertas automaticas. El scheduler revisa cada 5 min y resuelve las obsoletas. Detalle: `docs/ALERTAS.md`.
+
+### Autenticación para escritura
+
+Toda llamada a `gestionar_aprendizaje` por `/invocar` requiere header `Authorization: Bearer <token>`. Registro/propuesta/seguimiento con token de operador; revisión con token humano o Einstein. Ver `docs/AUTENTICACION.md`.

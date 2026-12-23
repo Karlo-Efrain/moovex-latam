@@ -27,14 +27,26 @@ def poder_gestionar_aprendizaje(params):
         params = {}
     if not isinstance(params, dict):
         return C._error("E_INVALID", "params debe ser dict")
+    from motor import auth
+    rol_autenticado = params.get("_rol_autenticado")
     accion = str(params.get("accion") or "").strip().lower()
     if accion not in ACCIONES:
         return C._error("E_INVALID", "accion inválida; opciones: %s" % ", ".join(sorted(ACCIONES)))
     payload = params.get("datos")
     if payload is None:
-        payload = {k: v for k, v in params.items() if k not in ("accion",)}
+        payload = {k: v for k, v in params.items() if k not in ("accion", "_rol_autenticado")}
     if not isinstance(payload, dict):
         return C._error("E_INVALID", "datos debe ser un objeto")
+    if rol_autenticado:
+        if accion in auth.ACCIONES_REVISION:
+            revisor = auth.revisor_de_rol(rol_autenticado)
+            if revisor is None:
+                return C._error("E_NOT_ALLOWED", "el rol autenticado no puede revisar")
+            payload = dict(payload)
+            payload["revisor"] = revisor
+        else:
+            payload = dict(payload)
+            payload["actor"] = rol_autenticado
     try:
         return C._ok(ACCIONES[accion](payload))
     except aprendizaje.AprendizajeNoEncontrado as exc:
