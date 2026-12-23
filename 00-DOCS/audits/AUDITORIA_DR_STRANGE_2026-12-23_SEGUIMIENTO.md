@@ -97,3 +97,14 @@
 - **Cobertura de docs:** las nuevas skills declaran límites, metodología, reglas, salidas, relación con DRS-04-011/DRS-05-014 y real_execution=false.
 
 Índice estimado tras cobertura: **~78,3%** (catálogo y cobertura 49→60,3; resto igual). La cobertura por fundamento ya es 100%, pero las 131 fichas mínimas archivadas no equivalen a skills completas y la autonomía/feedback real sigue dependiendo de resultados observados.
+
+## Actualización: suite completa y pruebas nuevas en GitHub Actions
+
+- **Workflow nuevo:** `.github/workflows/dr-strange-tests.yml`, disparado por push/PR que toquen DR-STRANGE y por `workflow_dispatch`.
+- **Runner:** self-hosted Linux ARM64.
+- **Pasos verificados:** suite completa `pytest TESTS/VALIDATION`; `validar_guardarrailes.py`; `test_new_skills_execution.py`; `test_api_endpoints.py`.
+- **Pruebas añadidas:** 9 (de 51 a 60): 4 de ejecución simulada de las tres skills nuevas DRS-12/13/14 y 5 HTTP con `TestClient` para `/objetivo`, `/presupuesto` y `/metrics`.
+- **Aislamiento:** las pruebas de API y skills usan LLM simulado, no consumen tokens reales y heredan la base de costos temporal del `conftest`.
+- **Verificación real en GitHub Actions:** run `51450061077`, job `validation`, conclusión `success` en 11 s, con los cuatro bloques en verde. El mismo commit `8c55b50` pasó Security Scan: run `51450061106`, success en 35 s.
+
+Índice estimado tras CI de validación: **~79,8%** (pruebas/integración 80→95; resto igual). La siguiente ganancia importante sigue en memoria/aprendizaje con resultados reales.
