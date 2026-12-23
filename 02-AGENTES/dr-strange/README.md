@@ -2,7 +2,7 @@
 
 Cerebro especializado de MOOVEX LATAM. **Servicio operativo** en `:5108`. Gobernanza: **Einstein**.
 
-**Estado verificado:** 2026-12-23 · 14 fundamentos · **34 skills activas** · **23 poderes** · motor Gemini operativo.
+**Estado verificado:** 2026-12-23 · 14 fundamentos · **34 skills activas** · **24 poderes** · motor Gemini operativo.
 
 ## Catálogo real de skills
 
@@ -72,7 +72,7 @@ El motor usa Gemini como primario con fallback a OpenAI y Groq. Es solo análisi
 | POST | `/task` | Envelope MOOVNET (`task.request`) |
 | POST | `/objetivo` | Objetivo textual |
 
-## Poderes base (9)
+## Poderes base (10)
 
 - `consultar_llm` — consulta al motor LLM. Con `usar_herramientas=true` permite que el modelo llame a las 9 herramientas de solo lectura; `/objetivo` y `/task` lo activan automáticamente.
 - `ejecutar_skill` — ejecuta las 34 skills activas con especificación completa (`DRS-01-001` a `DRS-01-007`, `DRS-02-007`, `DRS-02-008`, `DRS-03-001`, `DRS-03-006`, `DRS-04-001`, `DRS-04-002`, `DRS-04-005`, `DRS-04-007`, `DRS-04-011`, `DRS-05-001`, `DRS-05-002`, `DRS-05-003`, `DRS-05-006`, `DRS-05-009`, `DRS-05-012`, `DRS-05-013`, `DRS-05-014`, `DRS-06-001`, `DRS-07-015`, `DRS-08-000`, `DRS-09-000`, `DRS-09-013`, `DRS-10-000`, `DRS-11-000`, `DRS-12-000`, `DRS-13-000` y `DRS-14-000`).
@@ -82,6 +82,7 @@ El motor usa Gemini como primario con fallback a OpenAI y Groq. Es solo análisi
 - `consultar_investigacion` — lee `RESEARCH/INDEX.json` y devuelve hipótesis, estado, evidencia y restricciones de uso; solo investigación, nunca hechos validados.
 - `consultar_memoria` — lee la memoria de decisiones v1 (SQLite runtime): últimas consultas, tokens, herramientas y snapshots del bot paper. No es aprendizaje automático.
 - `gestionar_aprendizaje` — registra resultados, evaluaciones causales, lecciones y revisiones. Escribe con gobernanza; no está en tool-calling automático.
+- `gestionar_costos` — registra y concilia facturas reales contra el costo tokenizado; autenticado solo para operador.
 - `historico_activos` — consulta y filtra las series locales de `data/historicos/`.
 
 `ejecutar_skill` acepta `entrada`, y opcionalmente `simbolos`, `cripto_ids`,

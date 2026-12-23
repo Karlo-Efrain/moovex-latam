@@ -8,7 +8,9 @@ from datetime import datetime, timezone
 from fastapi.testclient import TestClient
 
 import main
+import motor.llm as motor_llm
 from motor import costos
+from poderes import poder_consultar_llm as consultar
 
 
 def test_calculo_gemini_con_tokens_cacheados():
@@ -101,3 +103,22 @@ def test_endpoint_costos_y_metrics():
     metrics = client.get("/metrics").json()
     assert metrics["costos"]["tarifa_version"] == "2026-12-23.1"
     assert "hoy" in metrics["costos"]
+
+
+def test_presupuesto_usd_diario_bloquea_nueva_llamada(monkeypatch):
+    monkeypatch.setenv("DR_STRANGE_COST_DAILY_USD", "0.001")
+    p = costos.Presupuesto("req-llena-usd", usar_herramientas=False)
+    p.registrar({"ok": True, "proveedor": "gemini", "modelo": "gemini-3.5-flash-lite",
+                 "usage": {"prompt_tokens": 1000, "completion_tokens": 500,
+                           "total_tokens": 1500}})
+    diario = costos.resumen_diario()
+    assert diario["limite_usd_diario"] == 0.001
+    assert diario["costo_usd_estimado_hoy"] > 0.001
+    assert diario["porcentaje_uso_usd_hoy"] > 100
+    llamado = []
+    monkeypatch.setattr(motor_llm, "chat", lambda *a, **k: llamado.append(1))
+    res = consultar.poder_consultar_llm({"pregunta": "x", "usar_cache": False})
+    assert res["status"] == "error"
+    assert res["error"]["code"] == "E_PRESUPUESTO"
+    assert "USD" in res["error"]["detail"]
+    assert llamado == []

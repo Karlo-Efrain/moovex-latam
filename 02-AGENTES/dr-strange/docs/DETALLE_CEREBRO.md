@@ -65,8 +65,8 @@ Las 131 fichas mínimas restantes se retiraron de `FOUNDATIONS` y del catálogo;
 
 DRS-01 tiene 7 skills activas; DRS-02 tiene 2; DRS-03 tiene 2; DRS-04 tiene 5; DRS-05 tiene 8; DRS-06 tiene 1; DRS-07 tiene 1; DRS-08 tiene 1; DRS-09 tiene 2; DRS-10 tiene 1; DRS-11 tiene 1. Los otros 3 fundamentos son áreas de conocimiento definidas, sin skills ejecutables todavía.
 
-## Poderes (23)
+## Poderes (24)
 
-- Base: `consultar_llm`, `ejecutar_skill`, `historico_activos`, `estado_fundamento`, `listar_fundamentos`, `listar_skills`, `consultar_investigacion`, `consultar_memoria`, `gestionar_aprendizaje`.
+- Base: `consultar_llm`, `ejecutar_skill`, `historico_activos`, `estado_fundamento`, `listar_fundamentos`, `listar_skills`, `consultar_investigacion`, `consultar_memoria`, `gestionar_aprendizaje`, `gestionar_costos`.
 - Datos: 14 conectores públicos en `poderes/datos/`.
 - `listar_skills` devuelve solo las 34 skills reales; las fichas mínimas archivadas no aparecen.

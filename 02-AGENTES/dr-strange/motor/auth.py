@@ -23,6 +23,9 @@ ACCIONES_OPERADOR = {
     "congelar_evidencia", "registrar_incidente", "cerrar_incidente",
     "registrar_mandato", "revocar_mandato",
 }
+ACCIONES_COSTOS = {
+    "registrar_factura", "conciliar_factura", "conciliar_todas", "listar_facturas",
+}
 
 
 def token_de(rol: str):
@@ -44,7 +47,7 @@ def autenticar(token):
 
 def autorizar(rol, accion):
     if rol == "operador":
-        return accion in ACCIONES_OPERADOR
+        return accion in ACCIONES_OPERADOR or accion in ACCIONES_COSTOS
     if rol in ("revisor_humano", "revisor_einstein"):
         return accion in ACCIONES_REVISION
     return False

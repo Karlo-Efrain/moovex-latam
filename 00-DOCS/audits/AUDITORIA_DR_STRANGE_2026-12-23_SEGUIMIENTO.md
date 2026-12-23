@@ -176,3 +176,14 @@
 - **Suite:** 80 pruebas. Migración probada desde esquema antiguo.
 
 Índice estimado tras costos monetarios: **~86,2%** (gobernanza de costos 85→92; resto igual). P1 sigue abierto en presupuesto/conciliación monetaria y formalización CORE.
+
+## Actualización: presupuesto USD y conciliación de facturas
+
+- **Presupuesto diario USD:** límite por defecto $10/día UTC, configurable; bloqueo antes de nueva llamada si el costo estimado acumulado ya alcanzó 100%; alertas automáticas al umbral suave y 100%.
+- **Conciliación:** tabla `costos_facturas`, nuevo poder 24 `gestionar_costos` (registrar/conciliar/listar), autenticado solo para operador. Compara factura vs costo tokenizado del período y reporta diferencia USD/%, tolerancia (5% por defecto) y eventos sin tarifa.
+- **Verificación real:** 86 pruebas; producción con 24 poderes, `/costos` incluye `facturacion`, `/metrics` con límite USD. `facturacion.facturas=[]` porque no hay factura real registrada.
+- **Verificación de auth:** sin token 401, revisor humano 403, operador 200.
+- **Costo actual:** USD 0.0050217 hoy; límite $10 → 0.0502% usado.
+- **Pendiente:** registrar una factura real y conciliarla; ajustes por impuestos/descuentos/recargos y otros modelos.
+
+Índice estimado tras costos completos a nivel de infraestructura: **~86,8%** (costos 92→96; resto igual). P1 queda pendiente solo de datos reales de facturación/conciliación y de formalización CORE.

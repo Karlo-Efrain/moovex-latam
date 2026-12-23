@@ -1,6 +1,6 @@
 # Manual de uso — DR-STRANGE
 
-> El catálogo vigente es el `README.md` de la raíz: 23 poderes (8 base + `historico_activos` + 14 conectores en `poderes/datos/`).
+> El catálogo vigente es el `README.md` de la raíz: 24 poderes (9 base + `historico_activos` + 14 conectores en `poderes/datos/`).
 
 ## Arranque
 
@@ -146,3 +146,7 @@ Toda llamada a `gestionar_aprendizaje` por `/invocar` requiere header `Authoriza
 ## Costos monetarios
 
 `curl -sS http://127.0.0.1:5108/costos` devuelve tarifas, costo estimado diario y por modelo. El costo está en USD, tarifa versionada. Ver docs/COSTOS_MONETARIOS.md.
+
+### `gestionar_costos` (autenticado, solo operador)
+
+Acciones: `registrar_factura`, `conciliar_factura`, `conciliar_todas`, `listar_facturas`. Requiere `Authorization: Bearer $DR_STRANGE_OPERATOR_TOKEN`. Detalle en `COSTOS_MONETARIOS.md`.

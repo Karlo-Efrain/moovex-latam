@@ -162,8 +162,15 @@ def estado_costos():
     """Costo estimado en USD, tarifas versionadas y desglose por modelo."""
     try:
         from motor import costos
+        from motor import facturacion
         data = costos.estado_costos()
         data["limites"] = costos.configuracion()
+        try:
+            data["facturacion"] = {
+                "tolerancia_pct": facturacion._tolerancia(),
+                "facturas": facturacion.listar_facturas(conciliar=True)}
+        except Exception as exc:
+            data["facturacion"] = {"error": "%s: %s" % (type(exc).__name__, exc)}
         return {"status": "ok", "cerebro": "dr-strange", **data}
     except Exception as exc:
         return JSONResponse(status_code=500,
@@ -200,7 +207,7 @@ async def invocar(request: Request):
     args = body.get("args", {})
     if not isinstance(args, dict):
         args = {}
-    if nombre == "gestionar_aprendizaje":
+    if nombre in ("gestionar_aprendizaje", "gestionar_costos"):
         try:
             from motor import auth
         except Exception as exc:
@@ -215,7 +222,7 @@ async def invocar(request: Request):
             return JSONResponse(status_code=401,
                                 content={"status": "error",
                                          "error": {"code": "E_AUTH",
-                                                   "detail": "se requiere Bearer valido para gestionar_aprendizaje"}},
+                                                   "detail": "se requiere Bearer valido para escritura de gobernanza"}},
                                 headers={"WWW-Authenticate": "Bearer"})
         accion = str(args.get("accion") or "").strip().lower()
         if not auth.autorizar(rol, accion):

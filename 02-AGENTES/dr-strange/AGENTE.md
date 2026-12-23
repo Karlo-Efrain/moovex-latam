@@ -21,8 +21,8 @@ que ejecución; evidencia antes que conclusiones; protección del capital**.
 
 ## Poderes
 
-**Base (8):** `consultar_llm`, `ejecutar_skill`, `estado_fundamento`,
-`listar_fundamentos`, `listar_skills`, `consultar_investigacion`, `consultar_memoria`, `gestionar_aprendizaje`.
+**Base (9):** `consultar_llm`, `ejecutar_skill`, `estado_fundamento`,
+`listar_fundamentos`, `listar_skills`, `consultar_investigacion`, `consultar_memoria`, `gestionar_aprendizaje`, `gestionar_costos`.
 **Histórico (1):** `historico_activos`.
 
 **Datos (14):** `datos_tradingview`, `datos_coingecko`, `datos_binance`,

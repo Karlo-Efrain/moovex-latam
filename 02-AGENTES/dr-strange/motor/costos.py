@@ -20,6 +20,7 @@ DEFAULT_DB_PATH = "/home/opc/moovex-runtime/data/dr-strange/costos.sqlite3"
 DEFAULT_POR_SOLICITUD = 120_000
 DEFAULT_MAXIMO = 500_000
 DEFAULT_DIARIO = 2_000_000
+DEFAULT_DIARIO_USD = 10.0
 DEFAULT_ALERTA_PORCENTAJE = 80
 DEFAULT_RESERVA_PORCENTAJE = 25
 CHARS_POR_TOKEN_CONSERVADOR = 3.0
@@ -161,10 +162,19 @@ def _entero_env(nombre: str, predeterminado: int) -> int:
         return predeterminado
 
 
+def _decimal_env(nombre: str, predeterminado: float) -> float:
+    try:
+        valor = float(os.environ.get(nombre, "") or predeterminado)
+        return valor if valor > 0 else predeterminado
+    except Exception:
+        return predeterminado
+
+
 def configuracion() -> Dict[str, Any]:
     default = _entero_env("DR_STRANGE_COST_DEFAULT_TOKENS", DEFAULT_POR_SOLICITUD)
     maximo = max(default, _entero_env("DR_STRANGE_COST_MAX_TOKENS", DEFAULT_MAXIMO))
     diario = _entero_env("DR_STRANGE_COST_DAILY_TOKENS", DEFAULT_DIARIO)
+    diario_usd = _decimal_env("DR_STRANGE_COST_DAILY_USD", DEFAULT_DIARIO_USD)
     try:
         alerta = int(os.environ.get("DR_STRANGE_COST_SOFT_ALERT_PCT", DEFAULT_ALERTA_PORCENTAJE))
     except Exception:
@@ -179,6 +189,7 @@ def configuracion() -> Dict[str, Any]:
         "por_solicitud_por_defecto": default,
         "max_por_solicitud": maximo,
         "limite_diario": diario,
+        "limite_diario_usd": diario_usd,
         "alerta_suave_pct": alerta,
         "reserva_final_pct": reserva,
     }
@@ -219,6 +230,8 @@ def resumen_diario() -> Dict[str, Any]:
         ).fetchone()
         usado = int(row["total_tokens"] or 0)
         limite = cfg["limite_diario"]
+        costo_usd = round(float(row["costo_usd"] or 0), 8)
+        limite_usd = cfg["limite_diario_usd"]
         tarifas = cargar_tarifas()
         return {
             "fecha_utc": datetime.now(timezone.utc).date().isoformat(),
@@ -229,10 +242,13 @@ def resumen_diario() -> Dict[str, Any]:
             "prompt_tokens_hoy": int(row["prompt_tokens"] or 0),
             "completion_tokens_hoy": int(row["completion_tokens"] or 0),
             "porcentaje_uso_hoy": round(usado * 100.0 / limite, 2) if limite else 0.0,
-            "costo_usd_estimado_hoy": round(float(row["costo_usd"] or 0), 6),
             "moneda": tarifas.get("moneda", "USD"),
             "tarifa_version": tarifas.get("version"),
             "llamadas_sin_tarifa_hoy": int(row["sin_tarifa"] or 0),
+            "limite_usd_diario": limite_usd,
+            "costo_usd_estimado_hoy": costo_usd,
+            "restante_usd_estimado_hoy": round(max(0.0, limite_usd - costo_usd), 8),
+            "porcentaje_uso_usd_hoy": round(costo_usd * 100.0 / limite_usd, 4) if limite_usd else 0.0,
         }
     finally:
         conn.close()
@@ -357,6 +373,14 @@ class Presupuesto:
                     "necesita": necesita, "disponible_solicitud": restante_solicitud,
                     "restante_hoy": diario["restante_hoy"],
                     "motivo": "la siguiente llamada no cabe en el límite diario"}
+        if diario.get("porcentaje_uso_usd_hoy", 0.0) >= 100.0:
+            return {"ok": False, "codigo": "PRESUPUESTO_USD_DIARIO",
+                    "estimado_entrada": entrada, "min_salida": int(min_salida),
+                    "necesita": necesita, "disponible_solicitud": restante_solicitud,
+                    "restante_hoy": diario["restante_hoy"],
+                    "costo_usd_estimado_hoy": diario.get("costo_usd_estimado_hoy"),
+                    "limite_usd_diario": diario.get("limite_usd_diario"),
+                    "motivo": "el costo USD estimado del día alcanzo el limite diario"}
         return {"ok": True, "estimado_entrada": entrada, "min_salida": int(min_salida),
                 "necesita": necesita, "disponible_solicitud": restante_solicitud,
                 "restante_hoy": diario["restante_hoy"]}

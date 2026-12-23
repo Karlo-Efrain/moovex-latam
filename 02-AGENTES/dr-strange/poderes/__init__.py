@@ -91,6 +91,9 @@ _registrar("consultar_memoria", _cm.poder_consultar_memoria)
 from . import poder_gestionar_aprendizaje as _ga
 _registrar("gestionar_aprendizaje", _ga.poder_gestionar_aprendizaje)
 
+from . import poder_gestionar_costos as _gc
+_registrar("gestionar_costos", _gc.poder_gestionar_costos)
+
 
 from . import poder_consultar_llm as _cl
 _registrar("consultar_llm", _cl.poder_consultar_llm)

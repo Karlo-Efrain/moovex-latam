@@ -42,6 +42,10 @@ Las lecturas (`/health`, `/metrics`, `/alertas`, `consultar_memoria`) y las
 consultas normales (`/objetivo`, `consultar_llm`, `ejecutar_skill`) no se
 bloquearon con esta capa. Las llamadas internas en proceso están confiadas.
 
+`gestionar_costos` (facturas y conciliación) también exige token; solo el rol
+operador está autorizado. Revisores humano/Einstein no pueden escribir
+facturas.
+
 ## Límites
 
 - No hay login de usuario, sesiones ni OAuth; es autenticación Bearer por token

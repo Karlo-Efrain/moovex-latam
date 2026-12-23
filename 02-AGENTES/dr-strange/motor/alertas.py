@@ -128,6 +128,25 @@ def revisar() -> Dict[str, Any]:
                                 "Límite diario de tokens agotado (%.1f%%)" % pct,
                                 {"limite_diario": daily["limite_diario"],
                                  "consumido_hoy": daily["consumido_hoy"], "porcentaje": pct})
+            pct_usd = daily.get("porcentaje_uso_usd_hoy", 0.0)
+            if pct_usd >= cfg["alerta_suave_pct"]:
+                key = "costo_usd_diario:%s:suave" % daily["fecha_utc"]
+                active_keys.add(key)
+                _abrir_si_falta(
+                    conn, key, "costo_usd_diario", "warning",
+                    "Costo USD estimado del día alcanzó %.1f%% del límite" % pct_usd,
+                    {"limite_usd_diario": daily.get("limite_usd_diario"),
+                     "costo_usd_estimado_hoy": daily.get("costo_usd_estimado_hoy"),
+                     "porcentaje": pct_usd})
+            if pct_usd >= 100:
+                key = "costo_usd_diario:%s:limite" % daily["fecha_utc"]
+                active_keys.add(key)
+                _abrir_si_falta(
+                    conn, key, "costo_usd_diario", "critical",
+                    "Límite diario de costo USD agotado (%.2f%%)" % pct_usd,
+                    {"limite_usd_diario": daily.get("limite_usd_diario"),
+                     "costo_usd_estimado_hoy": daily.get("costo_usd_estimado_hoy"),
+                     "porcentaje": pct_usd})
         except Exception as exc:
             active_keys.add("alerta_lectura_costos")
             _abrir_si_falta(conn, "alerta_lectura_costos", "observabilidad", "warning",
