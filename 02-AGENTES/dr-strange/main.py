@@ -115,11 +115,17 @@ def metrics():
                   for p in _llm.config()["cadena"]]
     except Exception:
         cadena = []
+    try:
+        from motor import costos
+        costo = {"limites": costos.configuracion(), "hoy": costos.resumen_diario()}
+    except Exception as exc:
+        costo = {"error": "%s: %s" % (type(exc).__name__, exc)}
     return {"cerebro": "dr-strange", "version": VERSION,
             "fundamentos": reg.get("total", 0),
             "skills": sk.get("total", 0),
             "llm": {"cadena": cadena,
                     "primario": cadena[0]["proveedor"] if cadena else None},
+            "costos": costo,
             "logs": {p.name: p.stat().st_size
                      for p in (BASE_DIR / "logs").glob("*.jsonl")}}
 
@@ -158,6 +164,16 @@ async def invocar(request: Request):
 class ObjetivoBody(BaseModel):
     objetivo: str = Field(..., min_length=1)
     max_iter: Optional[int] = Field(default=None, ge=1, le=100)
+    usar_herramientas: bool = True
+    herramientas: Optional[list] = None
+    autorizacion_tokens: Optional[int] = Field(default=None, ge=1)
+
+
+class PresupuestoBody(BaseModel):
+    objetivo: str = Field(..., min_length=1)
+    usar_herramientas: bool = True
+    herramientas: Optional[list] = None
+    autorizacion_tokens: Optional[int] = Field(default=None, ge=1)
 
 
 @app.post("/task")
@@ -186,7 +202,47 @@ async def task(request: Request):
 @app.post("/objetivo")
 def objetivo(body: ObjetivoBody):
     """Ejecuta un objetivo textual (via consultar_llm/Gemini)."""
-    return _ejecutar_objetivo(body.objetivo, {})
+    payload = {"usar_herramientas": body.usar_herramientas,
+               "herramientas": body.herramientas,
+               "autorizacion_tokens": body.autorizacion_tokens}
+    return _ejecutar_objetivo(body.objetivo, payload)
+
+
+@app.post("/presupuesto")
+def presupuesto(body: PresupuestoBody):
+    """Previsión de costo y herramientas; no llama al LLM ni consume tokens."""
+    try:
+        from poderes import poder_consultar_llm as _pcl
+        from poderes.herramientas_llm import (
+            catalogo_herramientas, definiciones_de, instruccion_herramientas,
+            normalizar_seleccion,
+        )
+        from motor import costos
+        seleccion = normalizar_seleccion(body.herramientas)
+        usa_loop = body.usar_herramientas and bool(seleccion)
+        sistema = _pcl._prompt_sistema()
+        if body.usar_herramientas:
+            sistema = sistema.rstrip() + "\n" + instruccion_herramientas(seleccion)
+        mensajes = [{"role": "system", "content": sistema},
+                    {"role": "user", "content": body.objetivo}]
+        tools = definiciones_de(seleccion) if usa_loop else None
+        data = costos.previsualizar(mensajes, usa_loop, tools, body.autorizacion_tokens)
+        data.update({
+            "status": "ok",
+            "herramientas_disponibles": catalogo_herramientas(),
+            "herramientas_seleccionadas": seleccion if body.usar_herramientas else [],
+            "usar_herramientas": body.usar_herramientas,
+        })
+        return data
+    except ValueError as exc:
+        return JSONResponse(status_code=400,
+                            content={"status": "error",
+                                     "error": {"code": "E_INVALID", "detail": str(exc)}})
+    except Exception as exc:
+        return JSONResponse(status_code=500,
+                            content={"status": "error",
+                                     "error": {"code": "E_INTERNAL",
+                                               "detail": "%s: %s" % (type(exc).__name__, exc)}})
 
 
 def _ejecutar_objetivo(objetivo: str, payload: dict):
@@ -197,10 +253,16 @@ def _ejecutar_objetivo(objetivo: str, payload: dict):
                                      "error": {"code": "E_NOT_IMPLEMENTED",
                                                "detail": "motor no disponible"}})
     try:
-        res = _invocar("consultar_llm", {"pregunta": objetivo, "usar_herramientas": True})
+        args = {"pregunta": objetivo,
+                "usar_herramientas": payload.get("usar_herramientas", True)}
+        for key in ("herramientas", "autorizacion_tokens"):
+            if payload.get(key) is not None:
+                args[key] = payload[key]
+        res = _invocar("consultar_llm", args)
         if res.get("status") != "ok":
             return {"ok": False, "status": "error", "cerebro": "dr-strange",
                     "objetivo": objetivo, "error": res.get("error"),
+                    "request_id": res.get("request_id"),
                     "resultado": ""}
         data = res.get("data") or {}
         return {"ok": True, "status": "ok", "cerebro": "dr-strange",
@@ -210,7 +272,9 @@ def _ejecutar_objetivo(objetivo: str, payload: dict):
                 "modelo": data.get("modelo"),
                 "usage": data.get("usage", {}),
                 "herramientas_usadas": data.get("herramientas_usadas", []),
+                "herramientas_habilitadas": data.get("herramientas_habilitadas", []),
                 "usage_total": data.get("usage_total", {}),
+                "presupuesto": data.get("presupuesto"),
                 "request_id": data.get("request_id"),
                 "real_execution": False}
     except Exception as e:

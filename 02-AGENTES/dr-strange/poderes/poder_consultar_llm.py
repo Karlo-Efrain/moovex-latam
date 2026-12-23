@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from . import _comun as C
 from .herramientas_llm import (
-    HERRAMIENTAS_DEFINICIONES,
-    INSTRUCCION_HERRAMIENTAS,
+    instruccion_herramientas,
+    normalizar_seleccion,
     resolver_con_herramientas,
 )
 
@@ -38,9 +38,19 @@ def poder_consultar_llm(params):
     usar_herramientas = params.get("usar_herramientas", False)
     if not isinstance(usar_herramientas, bool):
         return C._error("E_INVALID", "usar_herramientas debe ser booleano")
+    try:
+        seleccion = normalizar_seleccion(params.get("herramientas"))
+    except ValueError as exc:
+        return C._error("E_INVALID", str(exc))
+    try:
+        from motor import costos
+        costos.normalizar_autorizacion(params.get("autorizacion_tokens"))
+    except Exception as exc:
+        return C._error("E_PRESUPUESTO", str(exc))
+    usa_loop_herramientas = usar_herramientas and bool(seleccion)
     sistema = params.get("sistema") or _prompt_sistema()
     if usar_herramientas:
-        sistema = sistema.rstrip() + "\n" + INSTRUCCION_HERRAMIENTAS
+        sistema = sistema.rstrip() + "\n" + instruccion_herramientas(seleccion)
 
     try:
         from motor import llm
@@ -74,15 +84,28 @@ def poder_consultar_llm(params):
         except Exception:
             clave = None
 
-    if usar_herramientas:
-        res, traza, usage_total, rondas = resolver_con_herramientas(llm, mensajes)
+    presupuesto = costos.Presupuesto(
+        request_id=params.get("request_id"),
+        autorizacion_tokens=params.get("autorizacion_tokens"),
+        usar_herramientas=usa_loop_herramientas,
+    )
+    if usa_loop_herramientas:
+        res, traza, usage_total, rondas = resolver_con_herramientas(
+            llm, mensajes, herramientas=seleccion, presupuesto=presupuesto)
     else:
+        permiso = presupuesto.permite_final(mensajes)
+        if not permiso.get("ok"):
+            return C._error("E_PRESUPUESTO",
+                            "%s (%s)" % (permiso.get("motivo"), permiso.get("codigo")))
         res = llm.chat(mensajes)
+        if res.get("ok"):
+            presupuesto.registrar(res, fase="directa")
         traza = []
         usage_total = res.get("usage", {}) if res.get("ok") else {}
         rondas = 1
     if not res.get("ok"):
-        return C._error("E_LLM", "%s: %s" % (res.get("tipo", ""), res.get("error", "")))
+        code = "E_PRESUPUESTO" if res.get("tipo") == "presupuesto" else "E_LLM"
+        return C._error(code, "%s: %s" % (res.get("tipo", ""), res.get("error", "")))
     data = {
         "respuesta": res.get("content", ""),
         "proveedor": res.get("proveedor"),
@@ -92,9 +115,11 @@ def poder_consultar_llm(params):
         "real_execution": False,
         "cache": False,
         "usar_herramientas": usar_herramientas,
+        "herramientas_habilitadas": seleccion if usar_herramientas else [],
         "herramientas_usadas": traza,
         "rondas_llm": rondas,
         "usage_total": usage_total,
+        "presupuesto": presupuesto.resumen(),
     }
     if clave:
         try:

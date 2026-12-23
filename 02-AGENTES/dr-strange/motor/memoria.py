@@ -143,7 +143,8 @@ def registrar_invocacion(
     """Persiste una invocación de alto nivel y captura el feedback operativo."""
     try:
         data = resultado.get("data") if isinstance(resultado.get("data"), dict) else {}
-        usage = data.get("usage_total") or data.get("usage") or {}
+        # Un acierto de caché no llama al proveedor ni vuelve a consumir tokens.
+        usage = {} if data.get("cache") else (data.get("usage_total") or data.get("usage") or {})
         err = resultado.get("error") or {}
         status = "ok" if resultado.get("status") == "ok" else "error"
         input_text = (

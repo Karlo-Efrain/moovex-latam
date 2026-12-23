@@ -116,6 +116,39 @@ Cuando uses un dato, cita la herramienta/fuente y sus limitaciones.
 """
 
 
+def normalizar_seleccion(nombres=None):
+    """Devuelve una selección validada de herramientas; None conserva las 9."""
+    if nombres is None:
+        return [t["function"]["name"] for t in HERRAMIENTAS_DEFINICIONES]
+    if not isinstance(nombres, (list, tuple, set)):
+        raise ValueError("herramientas debe ser una lista de nombres")
+    pedidas = set()
+    for nombre in nombres:
+        if not isinstance(nombre, str) or nombre not in PERMITIDAS:
+            raise ValueError("herramienta no permitida: %r" % (nombre,))
+        pedidas.add(nombre)
+    return [t["function"]["name"] for t in HERRAMIENTAS_DEFINICIONES
+            if t["function"]["name"] in pedidas]
+
+
+def definiciones_de(nombres=None):
+    seleccion = set(normalizar_seleccion(nombres))
+    return [t for t in HERRAMIENTAS_DEFINICIONES if t["function"]["name"] in seleccion]
+
+
+def catalogo_herramientas():
+    return [{"nombre": t["function"]["name"], "descripcion": t["function"]["description"]}
+            for t in HERRAMIENTAS_DEFINICIONES]
+
+
+def instruccion_herramientas(nombres=None):
+    seleccion = normalizar_seleccion(nombres)
+    if not seleccion:
+        return "\nNo tenés herramientas habilitadas para esta solicitud."
+    return INSTRUCCION_HERRAMIENTAS + (
+        "\nHERRAMIENTAS HABILITADAS PARA ESTA SOLICITUD: " + ", ".join(seleccion) + ".\n")
+
+
 def es_herramienta_permitida(nombre):
     return nombre in PERMITIDAS
 
@@ -149,18 +182,43 @@ def _sumar_usage(total, usage):
         total[key] = total.get(key, 0) + int(usage.get(key, 0) or 0)
 
 
-def resolver_con_herramientas(llm, mensajes, temperature=1.0):
-    """Bucle acotado de tool-calling. Devuelve (respuesta_llm, traza, usage_total, rondas)."""
+def resolver_con_herramientas(llm, mensajes, temperature=1.0, herramientas=None, presupuesto=None):
+    """Bucle acotado de tool-calling. Devuelve (respuesta_llm, traza, usage_total, rondas).
+
+    Si recibe presupuesto, solo inicia una ronda con herramientas cuando la
+    estimación previa cabe y queda intacta la reserva para la respuesta final.
+    Si ya no cabe otra ronda con tools pero sí una final sin tools, la ejecuta.
+    """
+    seleccion = normalizar_seleccion(herramientas)
+    definiciones = definiciones_de(seleccion)
+    permitidas_seleccion = set(seleccion)
     traza = []
     usage_total = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
     for ronda in range(1, MAX_RONDAS_HERRAMIENTAS + 1):
-        res = llm.chat(mensajes, tools=HERRAMIENTAS_DEFINICIONES, temperature=temperature)
+        if presupuesto is not None:
+            permiso = presupuesto.permite_herramienta(mensajes, definiciones)
+            if not permiso.get("ok"):
+                if ronda > 1 and presupuesto.permite_final(mensajes).get("ok"):
+                    res = llm.chat(mensajes, temperature=temperature)
+                    if res.get("ok"):
+                        presupuesto.registrar(res, fase="final_por_presupuesto")
+                        _sumar_usage(usage_total, res.get("usage", {}))
+                    return res, traza, usage_total, ronda
+                return {
+                    "ok": False, "tipo": "presupuesto",
+                    "error": "%s (%s)" % (permiso.get("motivo"), permiso.get("codigo")),
+                }, traza, usage_total, ronda
+        res = llm.chat(mensajes, tools=definiciones, temperature=temperature)
         if not res.get("ok"):
             return res, traza, usage_total, ronda
+        if presupuesto is not None:
+            presupuesto.registrar(res, fase="herramientas")
         _sumar_usage(usage_total, res.get("usage", {}))
         tool_calls = res.get("tool_calls") or []
         if not tool_calls:
             return res, traza, usage_total, ronda
+        if presupuesto is not None:
+            presupuesto.rondas_herramientas += 1
         mensajes.append({
             "role": "assistant",
             "content": res.get("content") or "",
@@ -171,7 +229,11 @@ def resolver_con_herramientas(llm, mensajes, temperature=1.0):
             nombre = funcion.get("name") or ""
             raw_args = funcion.get("arguments", "{}")
             call_id = call.get("id") or ("call_%s_%s" % (ronda, i))
-            resultado = ejecutar_herramienta(nombre, raw_args)
+            if nombre not in permitidas_seleccion:
+                resultado = C._error("E_TOOL_NOT_FOUND",
+                                     "herramienta no habilitada para esta solicitud: %s" % nombre)
+            else:
+                resultado = ejecutar_herramienta(nombre, raw_args)
             content = json.dumps(resultado, ensure_ascii=False)
             mensajes.append({"role": "tool", "tool_call_id": call_id, "content": content})
             try:

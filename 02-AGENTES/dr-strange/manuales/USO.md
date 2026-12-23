@@ -126,3 +126,7 @@ Respuesta: `{"ok":true,"status":"ok","resultado":"...","proveedor":"gemini",...}
 
 `POST /objetivo` acepta `{"objetivo": "..."}` (+ `max_iter` opcional) y usa el
 mismo motor. Ambos ejecutan solo análisis (`real_execution: false`).
+
+## Gobernanza de costos
+
+Antes de una consulta costosa: `POST /presupuesto` con `objetivo` y `herramientas`. Luego llame `/objetivo` o `/invocar` con `autorizacion_tokens` y la lista `herramientas`. `/metrics` muestra `costos.hoy`. No hay truncamiento de texto: si no cabe otra ronda con tools pero sí la final, se sintetiza sin tools. Detalle en `docs/COSTOS.md`.

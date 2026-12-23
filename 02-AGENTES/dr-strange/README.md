@@ -149,3 +149,7 @@ Referencias: [`AGENTE.md`](AGENTE.md), [`docs/ARQUITECTURA.md`](docs/ARQUITECTUR
 ## Aprendizaje gobernado
 
 `gestionar_aprendizaje` implementa el ciclo resultado → evaluación causal → revisión → lección propuesta → aprobación solo para experimentación. Ver `docs/APRENDIZAJE_GOBERNADO.md`. No aplica cambios automáticamente a skills, prompts ni bot.
+
+## Gobernanza de costos
+
+Presupuesto por solicitud 120.000 tokens (máx. autorizable 500.000), límite diario 2.000.000 UTC, alerta suave al 80% y reserva final del 25% en tool-calling. `POST /presupuesto` da la previsión; `autorizacion_tokens` y `herramientas` permiten autorizar y elegir por solicitud. No se recorta texto ni se modifica `max_tokens`. Ver `docs/COSTOS.md`.

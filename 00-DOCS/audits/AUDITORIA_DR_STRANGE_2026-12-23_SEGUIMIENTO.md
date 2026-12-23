@@ -66,11 +66,23 @@
 ## Actualización: aprendizaje gobernado v1
 
 - **Poder 23:** `gestionar_aprendizaje` (fuera del tool-calling automático).
-- **Tablas:** resultados, evaluaciones_causales, lecciones, aprendizaje_eventos en la memoria SQLite runtime.
+- **Tablas:** resultados, evaluaciones_causales, lecciones, aprendizaje_eventos y seguimientos en la memoria SQLite runtime.
 - **Flujo:** resultado vinculado a request → evaluación con contrafactual/supuestos/confounders → revisión por humano/Einstein → lección propuesta → aprobación solo para experimentación.
 - **Reglas duras:** asociación no validable como causal; validación exige notas; lección solo desde evaluación validada; aprobar NO activa ni aplica cambios a skills/prompts/bot.
+- **Seguimientos:** `programar_seguimiento`/`cerrar_seguimiento`; estados pendiente/atendido/cancelado; vencido se calcula por fecha y no se auto-cierra.
 - **Estado producción:** tablas aprendizaje en cero; el framework está listo, falta ingresar y revisar resultados reales.
-- **Suite:** 41 tests pasan; /health/detalle n=23; /poderes incluye gestionar_aprendizaje.
-- **Corrección scheduler:** timer activo cada5min; servicio oneshot inactivo es normal.
+- **Suite:** 42 tests pasaban al cerrar esta capa; /health/detalle n=23; /poderes incluye gestionar_aprendizaje.
+- **Corrección scheduler:** timer activo cada 5min; servicio oneshot inactivo es normal.
 
-Índice estimado tras esta capa: ~66.9% (memoria 25→45, resto igual). El avance es de infraestructura causal auditable; no de causalidad demostrada.
+## Actualización: gobernanza de costos v1
+
+- **Límites:** 120.000 tokens por solicitud por defecto, máximo autorizable 500.000, diario global 2.000.000 (UTC), alerta suave al 80%, reserva final del 25% para tool-calling. Configurables por variables de entorno.
+- **Previsión:** `POST /presupuesto` estima y recomienda autorización sin llamar al LLM ni consumir tokens.
+- **Selección:** `herramientas` se puede pasar a `/objetivo`, `/task`, `consultar_llm` y `ejecutar_skill`. Sin ese campo se conservan las 9 herramientas.
+- **Control:** `autorizacion_tokens` explícito o valor por defecto; precheck antes de cada llamada; libro SQLite `costos.sqlite3`; `/metrics` muestra consumo diario y límites; cada respuesta incluye desglose `presupuesto`.
+- **Anti-truncado:** no se cambia `max_tokens` ni se recorta texto. Si ya no cabe otra ronda con herramientas pero sí una final sin tools, se sintetiza con lo reunido. Si no cabe ni la final, se devuelve `E_PRESUPUESTO` antes de llamar.
+- **Verificación real:** `listar_skills` habilitada como única herramienta; autorización 60.000; gasto real 3.332 tokens; respuesta correcta 31 skills. Con autorización de 1 token: E_PRESUPUESTO sin llamada y contador sin cambios.
+- **Suite:** 51 tests pasan. Base histórica: pico diario observado ~422.000 tokens y máximo por llamada ~28.500.
+- **Límite:** la estimación previa es heurística; el gasto definitivo es el `usage` reportado por el proveedor. No hay conciliación todavía con facturación monetaria real.
+
+Índice estimado tras costos: **~76,6%** (gobernanza de costos 20→85, resto de dimensiones igual). Ya no queda ninguna de las tres brechas críticas originales: CI activo, salud/métricas corregidas y gobernanza de costos desplegada. Siguen cobertura DRS-12/13/14, servicios CORE planificados, memoria causal con resultados reales, alertas y hardening.

@@ -163,6 +163,17 @@ def poder_ejecutar_skill(params):
     usar_herramientas = params.get("usar_herramientas", True)
     if not isinstance(usar_herramientas, bool):
         return C._error("E_INVALID", "usar_herramientas debe ser booleano")
+    try:
+        from .herramientas_llm import normalizar_seleccion
+        seleccion = normalizar_seleccion(params.get("herramientas"))
+    except ValueError as exc:
+        return C._error("E_INVALID", str(exc))
+    try:
+        from motor import costos
+        costos.normalizar_autorizacion(params.get("autorizacion_tokens"))
+    except Exception as exc:
+        return C._error("E_PRESUPUESTO", str(exc))
+    usa_loop_herramientas = usar_herramientas and bool(seleccion)
     ident = params.get("skill_id") or params.get("identificador")
     nombre = params.get("skill") or params.get("nombre_skill") or params.get("name")
     if isinstance(nombre, dict):
@@ -366,25 +377,38 @@ def poder_ejecutar_skill(params):
         from motor import llm
     except Exception as e:
         return C._error("E_CONFIG", "motor LLM no disponible: %s" % e)
-    from .herramientas_llm import INSTRUCCION_HERRAMIENTAS, resolver_con_herramientas
+    from .herramientas_llm import instruccion_herramientas, resolver_con_herramientas
     sistema = _prompt_sistema(skill, fundamento)
     if usar_herramientas:
-        sistema = sistema.rstrip() + "\n" + INSTRUCCION_HERRAMIENTAS
+        sistema = sistema.rstrip() + "\n" + instruccion_herramientas(seleccion)
     mensajes = [{"role": "system", "content": sistema}, {"role": "user", "content": user}]
+    presupuesto = costos.Presupuesto(
+        request_id=params.get("request_id"),
+        autorizacion_tokens=params.get("autorizacion_tokens"),
+        usar_herramientas=usa_loop_herramientas,
+    )
     try:
-        if usar_herramientas:
+        if usa_loop_herramientas:
             res, traza, usage_total, rondas = resolver_con_herramientas(
-                llm, mensajes, temperature=1.0
+                llm, mensajes, temperature=1.0, herramientas=seleccion,
+                presupuesto=presupuesto
             )
         else:
+            permiso = presupuesto.permite_final(mensajes)
+            if not permiso.get("ok"):
+                return C._error("E_PRESUPUESTO",
+                                "%s (%s)" % (permiso.get("motivo"), permiso.get("codigo")))
             res = llm.chat(mensajes, temperature=1.0)
+            if res.get("ok"):
+                presupuesto.registrar(res, fase="directa")
             traza = []
             usage_total = res.get("usage", {}) if res.get("ok") else {}
             rondas = 1
     except Exception as e:
         return C._error("E_LLM", "%s: %s" % (type(e).__name__, e))
     if not isinstance(res, dict) or not res.get("ok"):
-        return C._error("E_LLM", "fallo LLM: %s: %s" % (
+        code = "E_PRESUPUESTO" if isinstance(res, dict) and res.get("tipo") == "presupuesto" else "E_LLM"
+        return C._error(code, "fallo LLM: %s: %s" % (
             (res or {}).get("tipo", ""), (res or {}).get("error", "")))
     descripcion = (skill.get("description") or skill.get("purpose")
                    or skill.get("subcategory") or "")
@@ -411,9 +435,11 @@ def poder_ejecutar_skill(params):
         "modelo": res.get("modelo"),
         "usage": res.get("usage", {}),
         "usar_herramientas": usar_herramientas,
+        "herramientas_habilitadas": seleccion if usar_herramientas else [],
         "herramientas_usadas": traza,
         "rondas_llm": rondas,
         "usage_total": usage_total,
+        "presupuesto": presupuesto.resumen(),
         "latencia_ms": res.get("latencia_ms"),
         "supuestos": [],
         "confianza": None,
