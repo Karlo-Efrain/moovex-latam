@@ -5,86 +5,110 @@
     {
       "nombre": "Financial Memory",
       "responsabilidad": "Historial de analisis, escenarios y decisiones (NO almacena claves privadas ni credenciales).",
-      "directorio": "CORE/FINANCIAL_MEMORY",
-      "estado": "PLANIFICADO",
-      "implementado": false
+      "directorio": "CORE/TRANSVERSAL_SERVICES",
+      "estado": "OPERATIVO_V1",
+      "implementado": true,
+      "directorio_legado": "CORE/FINANCIAL_MEMORY",
+      "interfaz": "CORE.TRANSVERSAL_SERVICES.core_services"
     },
     {
       "nombre": "Knowledge Engine",
       "responsabilidad": "Base de conocimiento financiero.",
-      "directorio": "CORE/KNOWLEDGE_ENGINE",
-      "estado": "PLANIFICADO",
-      "implementado": false
+      "directorio": "CORE/TRANSVERSAL_SERVICES",
+      "estado": "OPERATIVO_V1",
+      "implementado": true,
+      "directorio_legado": "CORE/KNOWLEDGE_ENGINE",
+      "interfaz": "CORE.TRANSVERSAL_SERVICES.core_services"
     },
     {
       "nombre": "Data Quality Engine",
       "responsabilidad": "Verificacion de datos y fuentes.",
-      "directorio": "SHARED_SERVICES/DATA_QUALITY",
-      "estado": "PLANIFICADO",
-      "implementado": false
+      "directorio": "CORE/TRANSVERSAL_SERVICES",
+      "estado": "OPERATIVO_V1",
+      "implementado": true,
+      "directorio_legado": "SHARED_SERVICES/DATA_QUALITY",
+      "interfaz": "CORE.TRANSVERSAL_SERVICES.core_services"
     },
     {
       "nombre": "Reasoning Engine",
       "responsabilidad": "Integracion y evaluacion de hallazgos.",
-      "directorio": "CORE/REASONING_ENGINE",
-      "estado": "PLANIFICADO",
-      "implementado": false
+      "directorio": "CORE/TRANSVERSAL_SERVICES",
+      "estado": "OPERATIVO_V1",
+      "implementado": true,
+      "directorio_legado": "CORE/REASONING_ENGINE",
+      "interfaz": "CORE.TRANSVERSAL_SERVICES.core_services"
     },
     {
       "nombre": "Correlation Engine",
       "responsabilidad": "Relaciones entre mercados y activos.",
-      "directorio": "SHARED_SERVICES/CORRELATION_ENGINE",
-      "estado": "PLANIFICADO",
-      "implementado": false
+      "directorio": "CORE/TRANSVERSAL_SERVICES",
+      "estado": "OPERATIVO_V1",
+      "implementado": true,
+      "directorio_legado": "SHARED_SERVICES/CORRELATION_ENGINE",
+      "interfaz": "CORE.TRANSVERSAL_SERVICES.core_services"
     },
     {
       "nombre": "Alert Engine",
       "responsabilidad": "Alertas y notificaciones.",
-      "directorio": "SHARED_SERVICES/ALERT_ENGINE",
-      "estado": "PLANIFICADO",
-      "implementado": false
+      "directorio": "CORE/TRANSVERSAL_SERVICES",
+      "estado": "OPERATIVO_V1",
+      "implementado": true,
+      "directorio_legado": "SHARED_SERVICES/ALERT_ENGINE",
+      "interfaz": "CORE.TRANSVERSAL_SERVICES.core_services"
     },
     {
       "nombre": "Decision Logger",
       "responsabilidad": "Registro de recomendaciones y autorizaciones.",
-      "directorio": "CORE/DECISION_ENGINE",
-      "estado": "PLANIFICADO",
-      "implementado": false
+      "directorio": "CORE/TRANSVERSAL_SERVICES",
+      "estado": "OPERATIVO_V1",
+      "implementado": true,
+      "directorio_legado": "CORE/DECISION_ENGINE",
+      "interfaz": "CORE.TRANSVERSAL_SERVICES.core_services"
     },
     {
       "nombre": "Model Registry",
       "responsabilidad": "Versiones de modelos cuantitativos.",
-      "directorio": "SHARED_SERVICES/MODEL_REGISTRY",
-      "estado": "PLANIFICADO",
-      "implementado": false
+      "directorio": "CORE/TRANSVERSAL_SERVICES",
+      "estado": "OPERATIVO_V1",
+      "implementado": true,
+      "directorio_legado": "SHARED_SERVICES/MODEL_REGISTRY",
+      "interfaz": "CORE.TRANSVERSAL_SERVICES.core_services"
     },
     {
       "nombre": "Skill Registry",
       "responsabilidad": "Inventario y dependencias de skills.",
-      "directorio": "SHARED_SERVICES/SKILL_REGISTRY",
-      "estado": "PLANIFICADO",
-      "implementado": false
+      "directorio": "CORE/TRANSVERSAL_SERVICES",
+      "estado": "OPERATIVO_V1",
+      "implementado": true,
+      "directorio_legado": "SHARED_SERVICES/SKILL_REGISTRY",
+      "interfaz": "CORE.TRANSVERSAL_SERVICES.core_services"
     },
     {
       "nombre": "Audit Engine",
       "responsabilidad": "Trazabilidad y verificacion.",
-      "directorio": "SECURITY/AUDIT_LOGS",
-      "estado": "PLANIFICADO",
-      "implementado": false
+      "directorio": "CORE/TRANSVERSAL_SERVICES",
+      "estado": "OPERATIVO_V1",
+      "implementado": true,
+      "directorio_legado": "SECURITY/AUDIT_LOGS",
+      "interfaz": "CORE.TRANSVERSAL_SERVICES.core_services"
     },
     {
       "nombre": "Security Engine",
       "responsabilidad": "Proteccion de credenciales y permisos.",
-      "directorio": "SHARED_SERVICES/SECURITY_ENGINE",
-      "estado": "PLANIFICADO",
-      "implementado": false
+      "directorio": "CORE/TRANSVERSAL_SERVICES",
+      "estado": "OPERATIVO_V1",
+      "implementado": true,
+      "directorio_legado": "SHARED_SERVICES/SECURITY_ENGINE",
+      "interfaz": "CORE.TRANSVERSAL_SERVICES.core_services"
     },
     {
       "nombre": "Report Engine",
       "responsabilidad": "Generacion de informes.",
-      "directorio": "SHARED_SERVICES/REPORT_ENGINE",
-      "estado": "PLANIFICADO",
-      "implementado": false
+      "directorio": "CORE/TRANSVERSAL_SERVICES",
+      "estado": "OPERATIVO_V1",
+      "implementado": true,
+      "directorio_legado": "SHARED_SERVICES/REPORT_ENGINE",
+      "interfaz": "CORE.TRANSVERSAL_SERVICES.core_services"
     }
   ],
   "fundamentos": [
@@ -176,7 +200,7 @@
       "periodicidad": "Bajo solicitud"
     }
   ],
-  "estado": "PLANIFICADO",
-  "implementado": false,
-  "nota": "Servicios transversales de diseno no implementados. El andamiaje se archivo el 2026-12-22 en 12-BASURERO/2026-12-22-dr-strange-scaffolds/."
+  "estado": "OPERATIVO_V1",
+  "implementado": true,
+  "nota": "Servicios transversales CORE v1 formalizados y verificables en CORE/TRANSVERSAL_SERVICES. El andamiaje historico sigue archivado; esta es una implementacion nueva y minima."
 }

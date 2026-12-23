@@ -177,3 +177,7 @@ Las escrituras de `gestionar_aprendizaje` por `/invocar` requieren `Authorizatio
 ## Costos monetarios
 
 `GET /costos` y `/metrics.costos` muestran costo USD estimado por proveedor/modelo con tarifa versionada `config/precios_llm.json`. 8 eventos históricos migrados; USD0.005022 estimados. Ver `docs/COSTOS_MONETARIOS.md`. Falta presupuesto USD y conciliación con facturas.
+
+## Servicios CORE v1
+
+Los 12 servicios transversales están formalizados en `CORE/TRANSVERSAL_SERVICES/core_services.py` con estado `OPERATIVO_V1`. `GET /core` devuelve salud y detalle; `GET /core/reporte` genera Markdown; `/health/detalle` incluye `core`. Ver `CORE/TRANSVERSAL_SERVICES/README.md` para alcance y límites.

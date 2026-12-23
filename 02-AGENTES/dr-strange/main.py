@@ -15,7 +15,7 @@ from typing import Optional
 
 from fastapi import FastAPI, Request
 from pydantic import BaseModel, Field
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 
 VERSION = "0.1.0"
 PUERTO = 5108
@@ -88,6 +88,14 @@ def health_detalle():
                               "items": len(research.get("items", []))}
     except Exception as e:
         checks["research"] = {"ok": False, "error": "%s: %s" % (type(e).__name__, e)}
+    try:
+        from CORE.TRANSVERSAL_SERVICES import estado_general as _core_estado
+        core = _core_estado()
+        checks["core"] = {"ok": bool(core.get("ok")),
+                          "operativos": core.get("operativos"),
+                          "total": core.get("total")}
+    except Exception as e:
+        checks["core"] = {"ok": False, "error": "%s: %s" % (type(e).__name__, e)}
     ok = all(c.get("ok") for c in checks.values())
     return JSONResponse(status_code=200 if ok else 503,
                         content={"status": "ok" if ok else "degradado",
@@ -177,6 +185,30 @@ def estado_costos():
                             content={"status": "error",
                                      "error": {"code": "E_COSTOS",
                                                "detail": "%s: %s" % (type(exc).__name__, exc)}})
+
+
+@app.get("/core")
+def core_estado():
+    """Salud verificable de los 12 servicios transversales CORE v1."""
+    try:
+        from CORE.TRANSVERSAL_SERVICES import estado_general
+        data = estado_general()
+        return {"status": "ok" if data.get("ok") else "degradado", **data}
+    except Exception as exc:
+        return JSONResponse(status_code=500,
+                            content={"status": "error",
+                                     "error": {"code": "E_CORE",
+                                               "detail": "%s: %s" % (type(exc).__name__, exc)}})
+
+
+@app.get("/core/reporte", response_class=PlainTextResponse)
+def core_reporte():
+    """Report Engine v1: resumen Markdown del estado de servicios CORE."""
+    try:
+        from CORE.TRANSVERSAL_SERVICES import generar_reporte_markdown
+        return PlainTextResponse(generar_reporte_markdown())
+    except Exception as exc:
+        return PlainTextResponse("ERROR: %s: %s" % (type(exc).__name__, exc), status_code=500)
 
 
 class InvocarBody(BaseModel):

@@ -187,3 +187,14 @@
 - **Pendiente:** registrar una factura real y conciliarla; ajustes por impuestos/descuentos/recargos y otros modelos.
 
 Índice estimado tras costos completos a nivel de infraestructura: **~86,8%** (costos 92→96; resto igual). P1 queda pendiente solo de datos reales de facturación/conciliación y de formalización CORE.
+
+## Actualización: servicios CORE v1 formalizados
+
+- **Implementación:** `CORE/TRANSVERSAL_SERVICES/core_services.py` con 12 servicios CORE reales y salud verificable; interfaz importable y endpoints `GET /core`, `GET /core/reporte`, `/health/detalle.core`.
+- **Servicios:** Financial Memory, Knowledge Engine, Data Quality Engine, Reasoning Engine, Correlation Engine, Alert Engine, Decision Logger, Model Registry, Skill Registry, Audit Engine, Security Engine, Report Engine.
+- **Registry:** `DR_STRANGE_CORE_REGISTRY.json` actualizado a `OPERATIVO_V1` e `implementado:true` para los 12; directorio actual `CORE/TRANSVERSAL_SERVICES` y ruta legada conservada.
+- **Verificación real:** `/core` → 12/12 operativos; `correlation_engine` BTCUSDT/ETHUSDT = 0.875534 con 501 observaciones; `/core/reporte` genera Markdown; `/health/detalle` incluye core ok.
+- **Pruebas:** 90 pasan; guardarraíles OK.
+- **Alcance v1:** cada servicio tiene una capacidad mínima real y límites documentados; no es una suite empresarial ni un motor predictivo validado.
+
+Índice estimado tras CORE v1: **~88,3%** (núcleo operativo 92→98; resto igual). El piloto real, P1 de automatización/gobernanza y formalización CORE están implementados y probados. Queda como dato externo pendiente registrar una factura real, y como evolución natural ampliar muestras de aprendizaje y alcance de cada servicio CORE.
