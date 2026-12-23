@@ -1,0 +1,131 @@
+{
+  "request_id": "pilot-drs14-slug-a2c3d0e8c1",
+  "control_request_id": "pilot-drs14-slug-a2c3d0e8c1-control",
+  "expected_slug": "investment_decision_intelligence_orchestrator",
+  "tesis_id": "TES-a50da59a97a4",
+  "evidencia_id": "EVI-add5d95b2934",
+  "evidence_hash": "861b9c31d9a3aa45638e4b16745aae215181602de9730b28f747dd2866841bcd",
+  "order": "control",
+  "results": {
+    "control": {
+      "condicion": "control",
+      "request_id": "pilot-drs14-slug-a2c3d0e8c1-control",
+      "respuesta": "drs-master-foundation-14",
+      "normalizada": "drs-master-foundation-14",
+      "correcta": 0,
+      "proveedor": "gemini",
+      "modelo": "gemini-3.5-flash-lite",
+      "usage_total": {
+        "prompt_tokens": 85,
+        "completion_tokens": 9,
+        "total_tokens": 94
+      },
+      "herramientas_usadas": [],
+      "rondas_llm": 1,
+      "presupuesto": {
+        "limite": 10000,
+        "origen": "explicita",
+        "autorizacion_explicita": true,
+        "gastado": 94,
+        "restante": 9906,
+        "reserva_final": 0,
+        "techo_herramientas": 10000,
+        "usar_herramientas": false,
+        "llamadas_llm": 1,
+        "rondas_herramientas": 0,
+        "prompt_tokens": 85,
+        "completion_tokens": 9,
+        "porcentaje_usado": 0.94,
+        "alerta_suave_pct": 80,
+        "alerta_suave": false,
+        "diario": {
+          "fecha_utc": "2026-12-23",
+          "limite_diario": 2000000,
+          "consumido_hoy": 14690,
+          "restante_hoy": 1985310,
+          "llamadas_hoy": 6,
+          "prompt_tokens_hoy": 14135,
+          "completion_tokens_hoy": 555,
+          "porcentaje_uso_hoy": 0.73
+        },
+        "nota": "Tokens reales devueltos por los proveedores; la estimación previa es heurística conservadora."
+      }
+    },
+    "tratamiento": {
+      "condicion": "tratamiento",
+      "request_id": "pilot-drs14-slug-a2c3d0e8c1",
+      "respuesta": "investment_decision_intelligence_orchestrator",
+      "normalizada": "investment_decision_intelligence_orchestrator",
+      "correcta": 1,
+      "proveedor": "gemini",
+      "modelo": "gemini-3.5-flash-lite",
+      "usage_total": {
+        "prompt_tokens": 901,
+        "completion_tokens": 32,
+        "total_tokens": 933
+      },
+      "herramientas_usadas": [
+        {
+          "ronda": 1,
+          "herramienta": "listar_skills",
+          "argumentos": {
+            "fundamento_id": "DRS-14"
+          },
+          "status": "ok",
+          "error": null,
+          "respuesta_bytes": 431
+        }
+      ],
+      "rondas_llm": 2,
+      "presupuesto": {
+        "limite": 30000,
+        "origen": "explicita",
+        "autorizacion_explicita": true,
+        "gastado": 933,
+        "restante": 29067,
+        "reserva_final": 7500,
+        "techo_herramientas": 22500,
+        "usar_herramientas": true,
+        "llamadas_llm": 2,
+        "rondas_herramientas": 1,
+        "prompt_tokens": 901,
+        "completion_tokens": 32,
+        "porcentaje_usado": 3.11,
+        "alerta_suave_pct": 80,
+        "alerta_suave": false,
+        "diario": {
+          "fecha_utc": "2026-12-23",
+          "limite_diario": 2000000,
+          "consumido_hoy": 15623,
+          "restante_hoy": 1984377,
+          "llamadas_hoy": 8,
+          "prompt_tokens_hoy": 15036,
+          "completion_tokens_hoy": 587,
+          "porcentaje_uso_hoy": 0.78
+        },
+        "nota": "Tokens reales devueltos por los proveedores; la estimación previa es heurística conservadora."
+      }
+    }
+  },
+  "seguimiento_id": "SEG-9f0db08db081",
+  "resultado_id": "RES-3c648e5985a9",
+  "evaluacion_id": "EV-f06e661eb753",
+  "evaluacion_estado": "validada",
+  "leccion_id": "LEC-c012ffad0958",
+  "leccion_estado": "aprobada_para_experimentacion",
+  "seguimiento_estado": "atendido",
+  "memoria_estructurada": {
+    "tesis_decision": 1,
+    "evidencias_congeladas": 1,
+    "incidentes_operativos": 0,
+    "mandatos_inversion": 0
+  },
+  "aprendizaje": {
+    "resultados": 1,
+    "evaluaciones_causales": 1,
+    "lecciones": 1,
+    "seguimientos": 1
+  },
+  "finished_utc": "2026-12-23T22:36:37.416166+00:00",
+  "status": "completed"
+}

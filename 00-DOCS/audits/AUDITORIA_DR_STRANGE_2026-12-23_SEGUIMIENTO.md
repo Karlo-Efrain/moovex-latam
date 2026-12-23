@@ -121,3 +121,15 @@
 - **Validación:** suite de 65 pruebas; validador OK; tablas de producción inicializadas en cero sin contaminarlas con tests. La suite sigue usando base temporal.
 
 Índice estimado tras memoria estructurada: **~82,0%** (memoria/aprendizaje 45→60; resto igual). La memoria ya tiene estructura premium; lo que falta para más puntuación es usarla con decisiones, evidencia y resultados reales. Siguen pendientes entidades/relaciones, estrategias/versiones y auditoría de acceso.
+
+## Actualización: primer piloto real de aprendizaje completado
+
+- **Pregunta:** slug exacto de la skill maestra DRS-14. Verdad objetiva: `investment_decision_intelligence_orchestrator`.
+- **Diseño:** comparación pareada prospectiva, misma pregunta/modelo/parámetros, sin caché, orden aleatorizado. Esta ejecución hizo control primero y tratamiento segundo.
+- **Respuestas reales:** control sin herramientas = `drs-master-foundation-14` (incorrecto, 94 tokens); tratamiento con `listar_skills` = slug exacto (correcto, 933 tokens).
+- **8 pasos:** tesis `TES-a50da59a97a4`; evidencia `EVI-add5d95b2934`; seguimiento `SEG-9f0db08db081`; resultado `RES-3c648e5985a9`; evaluación `EV-f06e661eb753` (cuasi_experimental, contrafactual 0, efecto 1) validada; lección `LEC-c012ffad0958` aprobada solo para experimentación; seguimiento atendido.
+- **Estado de producción:** 1 tesis, 1 evidencia, 1 resultado, 1 evaluación, 1 lección y 1 seguimiento. Ya no hay cero aprendizaje empírico: hay una primera observación causal controlada.
+- **Límite:** n=1; no prueba habilidad predictiva financiera ni superioridad estadística. La revisión se registró como `humano` bajo instrucción explícita del usuario; no es revisión independiente. Confounders: varianza del modelo/proveedor, posible fallback, una única réplica.
+- **Informe:** `00-DOCS/audits/PILOTO_APRENDIZAJE_REAL_2026-12-23.md` + JSON del piloto.
+
+Índice estimado tras piloto real: **~84,3%** (memoria/aprendizaje 60→75; resto igual). El avance es de evidencia real inicial; falta replicar con muestra mayor antes de cambiar defaults.

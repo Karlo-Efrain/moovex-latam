@@ -132,6 +132,7 @@ La respuesta incluye `memoria_estructurada` con:
 
 ## Estado de producción al 2026-12-23
 
-Las tablas nuevas se inicializaron en cero. Las pruebas de la suite usan base
-temporal y no contaminan la memoria real. El siguiente paso es registrar un
-piloto real con tesis, evidencia y seguimiento.
+El 2026-12-23 se completó el primer piloto real: 1 tesis, 1 evidencia congelada,
+1 resultado, 1 evaluación causal validada, 1 lección aprobada solo para
+experimentación y 1 seguimiento atendido. Las pruebas de la suite siguen usando
+base temporal. El piloto es n=1 y no constituye una regla general.

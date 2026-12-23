@@ -107,8 +107,8 @@ La respuesta incluye `aprendizaje.resultados`, `evaluaciones_causales`, `leccion
 
 ## Límites honestos
 
-La infraestructura **obliga** a explicitar contrafactual, supuestos, confounders y revisión; no prueba por sí sola que una decisión cause el resultado. La fuerza causal depende del diseño real (experimento, cuasi-experimento, controles, datos suficientes). Actualmente producción tiene las tablas inicializadas en cero: falta ingresar resultados reales y revisarlos para que exista aprendizaje evidenciado.
+La infraestructura **obliga** a explicitar contrafactual, supuestos, confounders y revisión; no prueba por sí sola que una decisión cause el resultado. La fuerza causal depende del diseño real (experimento, cuasi-experimento, controles, datos suficientes).
 
-## Memoria estructurada v1
+## Primer piloto real
 
-Ver `MEMORIA_ESTRUCTURADA.md`: tesis de decisión con alternativas/escenarios/supuestos/invalidación, evidencia congelada con fecha/vigencia/hash, incidentes operativos y mandato de inversión.
+El 2026-12-23 se completó el primer piloto prospectivo real. Pregunta: slug exacto de la skill maestra DRS-14. Control sin herramientas respondió `drs-master-foundation-14` (incorrecto, 94 tokens); tratamiento con `listar_skills` respondió `investment_decision_intelligence_orchestrator` (correcto, 933 tokens). Orden aleatorizado: control primero. Se registraron tesis, evidencia, seguimiento, resultado, evaluación causal validada, revisión y lección aprobada solo para experimentación. Es un n=1, no una regla general. Informe: `00-DOCS/audits/PILOTO_APRENDIZAJE_REAL_2026-12-23.md`.
