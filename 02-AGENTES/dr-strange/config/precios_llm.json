@@ -1,14 +1,16 @@
 {
-  "version": "2026-12-23.1",
+  "version": "2026-12-23.2",
   "moneda": "USD",
   "unidad": "USD por 1 millón de tokens",
   "tipo_tarifa": "public_list_price_standard_short_context",
   "consultado": "2026-12-23",
-  "nota": "Tarifas públicas de lista estándar; no incluyen impuestos, descuentos negociados, batch, flex, fast, prioridad ni recargos regionales. Los tokens cacheados solo se descuentan si el proveedor informa cached_tokens.",
+  "nota": "Los importes input/output/cached son tarifas públicas de lista de referencia. El campo plan_comercial refleja la condición declarada por el usuario el 2026-12-23: Gemini y Groq están en plan gratuito; OpenAI es de pago. En planes gratuitos el costo facturable esperado es USD 0 mientras se cumplan las cuotas del proveedor. No incluye impuestos, descuentos negociados, batch, flex, fast, prioridad ni recargos regionales. Los tokens cacheados solo se descuentan si el proveedor informa cached_tokens.",
   "modelos": {
     "gemini|gemini-3.5-flash-lite": {
       "proveedor": "gemini",
       "modelo": "gemini-3.5-flash-lite",
+      "plan_comercial": "gratuito",
+      "nota_plan": "Cuenta del usuario en plan gratuito; costo facturable esperado 0 mientras apliquen cuotas.",
       "input_por_millon": 0.30,
       "output_por_millon": 2.50,
       "cached_input_por_millon": 0.03,
@@ -17,6 +19,8 @@
     "openai|gpt-6-luna": {
       "proveedor": "openai",
       "modelo": "gpt-6-luna",
+      "plan_comercial": "pago",
+      "nota_plan": "Cuenta del usuario con facturación de pago; aplicar tarifas estándar.",
       "input_por_millon": 0.10,
       "output_por_millon": 0.50,
       "cached_input_por_millon": 0.01,
@@ -29,6 +33,8 @@
     "groq|openai/gpt-oss-120b": {
       "proveedor": "groq",
       "modelo": "openai/gpt-oss-120b",
+      "plan_comercial": "gratuito",
+      "nota_plan": "Cuenta del usuario en plan gratuito; costo facturable esperado 0 mientras apliquen cuotas.",
       "input_por_millon": 0.33,
       "output_por_millon": 0.71,
       "cached_input_por_millon": 0.17,

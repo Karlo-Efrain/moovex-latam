@@ -132,9 +132,9 @@ def test_umbral_de_costo_usd_genera_alertas(tmp_path, monkeypatch):
     _setup(tmp_path, monkeypatch)
     monkeypatch.setenv("DR_STRANGE_COST_DAILY_USD", "0.001")
     p = costos.Presupuesto("req-alerta-usd", usar_herramientas=False)
-    p.registrar({"ok": True, "proveedor": "gemini", "modelo": "gemini-3.5-flash-lite",
-                 "usage": {"prompt_tokens": 1000, "completion_tokens": 500,
-                           "total_tokens": 1500}})
+    p.registrar({"ok": True, "proveedor": "openai", "modelo": "gpt-6-luna",
+                 "usage": {"prompt_tokens": 10000, "completion_tokens": 2000,
+                           "total_tokens": 12000}})
     alertas.revisar()
     ours = [a for a in alertas.listar("abierta")["alertas"] if a["tipo"] == "costo_usd_diario"]
     assert {a["clave"].rsplit(":", 1)[-1] for a in ours} == {"suave", "limite"}

@@ -198,3 +198,16 @@
 - **Alcance v1:** cada servicio tiene una capacidad mínima real y límites documentados; no es una suite empresarial ni un motor predictivo validado.
 
 Índice estimado tras CORE v1: **~88,3%** (núcleo operativo 92→98; resto igual). El piloto real, P1 de automatización/gobernanza y formalización CORE están implementados y probados. Queda como dato externo pendiente registrar una factura real, y como evolución natural ampliar muestras de aprendizaje y alcance de cada servicio CORE.
+
+## Corrección de costos: Gemini y Groq gratuitos; OpenAI pago
+
+- El usuario aclaró que su cuenta usa **Gemini y Groq en plan gratuito** y **OpenAI de pago**.
+- `config/precios_llm.json` pasa a versión `2026-12-23.2`, con `plan_comercial: gratuito|pago` por modelo.
+- Ledger ahora separa `costo_usd` (**facturable esperado según plan**) de `costo_referencia_usd` (**equivalente a tarifa de lista**). La migración agregó `costo_referencia_usd` y recalculó los 8 eventos.
+- **Gasto facturable real esperado del día:** USD **0,0004188** (solo OpenAI).
+- **Referencia de lista:** USD **0,0050217** (Gemini $0,0046029 + OpenAI $0,0004188).
+- Gemini: 7 llamadas, 11.911 tokens, facturable $0 y referencia $0,0046029.
+- OpenAI: 1 llamada, 3.712 tokens, facturable/referencia $0,0004188.
+- El presupuesto diario USD y las alertas usan costo facturable; las tarifas de lista se conservan para análisis de costo de oportunidad y cambio de plan.
+- **Corrección explícita:** la cifra anterior USD 0,005022 era costo de referencia a lista, no gasto facturable con las cuentas gratuitas. No se cambia el índice de madurez.
+- Suite: **90 pruebas**; CI pendiente de re-ejecutar con este ajuste.

@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS costos_consumo (
     total_tokens INTEGER NOT NULL DEFAULT 0,
     cached_tokens INTEGER NOT NULL DEFAULT 0,
     costo_usd REAL,
+    costo_referencia_usd REAL,
     tarifa_version TEXT,
     tarifa_encontrada INTEGER NOT NULL DEFAULT 0,
     tarifa_aplicada_json TEXT
@@ -57,6 +58,7 @@ class PresupuestoError(ValueError):
 COLUMNAS_COSTO = {
     "cached_tokens": "INTEGER NOT NULL DEFAULT 0",
     "costo_usd": "REAL",
+    "costo_referencia_usd": "REAL",
     "tarifa_version": "TEXT",
     "tarifa_encontrada": "INTEGER NOT NULL DEFAULT 0",
     "tarifa_aplicada_json": "TEXT",
@@ -91,6 +93,7 @@ def calcular_costo(proveedor, modelo, usage) -> Dict[str, Any]:
     rate = (tariffs.get("modelos") or {}).get("%s|%s" % (proveedor, modelo))
     if not isinstance(rate, dict):
         return {"encontrada": False, "costo_usd": None, "moneda": tariffs.get("moneda", "USD"),
+                "costo_referencia_usd": None, "plan_comercial": None,
                 "tarifa_version": tariffs.get("version"), "tarifa_aplicada": None}
     prompt = _entero_no_negativo((usage or {}).get("prompt_tokens"))
     completion = _entero_no_negativo((usage or {}).get("completion_tokens"))
@@ -108,14 +111,21 @@ def calcular_costo(proveedor, modelo, usage) -> Dict[str, Any]:
         cached_rate = float(rate.get("cached_input_por_millon", input_rate))
     uncached = max(0, prompt - cached)
     cost = (uncached * input_rate + cached * cached_rate + completion * output_rate) / 1_000_000.0
+    plan = str(rate.get("plan_comercial") or "pago").strip().lower()
+    costo_referencia = round(cost, 8)
+    costo_facturable = 0.0 if plan == "gratuito" else costo_referencia
     aplicada = {
         "version": tariffs.get("version"), "proveedor": proveedor, "modelo": modelo,
         "tokens_entrada": prompt, "tokens_entrada_cacheados": cached,
         "tokens_salida": completion, "contexto_largo": usar_largo,
         "input_por_millon": input_rate, "cached_input_por_millon": cached_rate,
         "output_por_millon": output_rate, "moneda": tariffs.get("moneda", "USD"),
+        "plan_comercial": plan,
+        "costo_referencia_usd": costo_referencia,
+        "costo_facturable_esperado_usd": costo_facturable,
     }
-    return {"encontrada": True, "costo_usd": round(cost, 8),
+    return {"encontrada": True, "costo_usd": costo_facturable,
+            "costo_referencia_usd": costo_referencia, "plan_comercial": plan,
             "moneda": tariffs.get("moneda", "USD"),
             "tarifa_version": tariffs.get("version"), "tarifa_aplicada": aplicada}
 
@@ -136,7 +146,7 @@ def _recalcular_pendientes(conn: sqlite3.Connection) -> int:
     """Calcula costo a filas antiguas que aún no tienen tarifa evaluada."""
     rows = conn.execute(
         "SELECT id,proveedor,modelo,prompt_tokens,completion_tokens,cached_tokens "
-        "FROM costos_consumo WHERE costo_usd IS NULL AND tarifa_encontrada=0"
+        "FROM costos_consumo"
     ).fetchall()
     n = 0
     for r in rows:
@@ -145,11 +155,16 @@ def _recalcular_pendientes(conn: sqlite3.Connection) -> int:
             "cached_tokens": r["cached_tokens"]})
         if info["encontrada"]:
             conn.execute(
-                "UPDATE costos_consumo SET costo_usd=?, tarifa_version=?, tarifa_encontrada=1, "
-                "tarifa_aplicada_json=? WHERE id=?",
-                (info["costo_usd"], info["tarifa_version"],
+                "UPDATE costos_consumo SET costo_usd=?, costo_referencia_usd=?, "
+                "tarifa_version=?, tarifa_encontrada=1, tarifa_aplicada_json=? WHERE id=?",
+                (info["costo_usd"], info["costo_referencia_usd"], info["tarifa_version"],
                  json.dumps(info["tarifa_aplicada"], ensure_ascii=False), r["id"]))
             n += 1
+        else:
+            conn.execute(
+                "UPDATE costos_consumo SET costo_usd=NULL, costo_referencia_usd=NULL, "
+                "tarifa_version=?, tarifa_encontrada=0, tarifa_aplicada_json=NULL WHERE id=?",
+                (info["tarifa_version"], r["id"]))
     conn.commit()
     return n
 
@@ -225,12 +240,14 @@ def resumen_diario() -> Dict[str, Any]:
             "COALESCE(SUM(completion_tokens),0) AS completion_tokens, "
             "COALESCE(SUM(total_tokens),0) AS total_tokens, "
             "COALESCE(SUM(costo_usd),0) AS costo_usd, "
+            "COALESCE(SUM(costo_referencia_usd),0) AS costo_referencia_usd, "
             "COALESCE(SUM(CASE WHEN tarifa_encontrada=0 THEN 1 ELSE 0 END),0) AS sin_tarifa "
             "FROM costos_consumo WHERE ts_utc >= ?", (_inicio_dia_utc(),),
         ).fetchone()
         usado = int(row["total_tokens"] or 0)
         limite = cfg["limite_diario"]
         costo_usd = round(float(row["costo_usd"] or 0), 8)
+        costo_referencia = round(float(row["costo_referencia_usd"] or 0), 8)
         limite_usd = cfg["limite_diario_usd"]
         tarifas = cargar_tarifas()
         return {
@@ -247,6 +264,7 @@ def resumen_diario() -> Dict[str, Any]:
             "llamadas_sin_tarifa_hoy": int(row["sin_tarifa"] or 0),
             "limite_usd_diario": limite_usd,
             "costo_usd_estimado_hoy": costo_usd,
+            "costo_referencia_usd_estimado_hoy": costo_referencia,
             "restante_usd_estimado_hoy": round(max(0.0, limite_usd - costo_usd), 8),
             "porcentaje_uso_usd_hoy": round(costo_usd * 100.0 / limite_usd, 4) if limite_usd else 0.0,
         }
@@ -262,6 +280,7 @@ def resumen_por_modelo_hoy() -> list:
             "COALESCE(modelo,'desconocido') AS modelo, COUNT(*) AS llamadas, "
             "COALESCE(SUM(total_tokens),0) AS tokens, "
             "COALESCE(SUM(costo_usd),0) AS costo_usd, "
+            "COALESCE(SUM(costo_referencia_usd),0) AS costo_referencia_usd, "
             "COALESCE(SUM(CASE WHEN tarifa_encontrada=0 THEN 1 ELSE 0 END),0) AS sin_tarifa "
             "FROM costos_consumo WHERE ts_utc >= ? "
             "GROUP BY proveedor,modelo ORDER BY costo_usd DESC, tokens DESC",
@@ -269,6 +288,7 @@ def resumen_por_modelo_hoy() -> list:
         return [{"proveedor": r["proveedor"], "modelo": r["modelo"],
                  "llamadas": int(r["llamadas"]), "tokens": int(r["tokens"]),
                  "costo_usd_estimado": round(float(r["costo_usd"] or 0), 6),
+                 "costo_referencia_usd_estimado": round(float(r["costo_referencia_usd"] or 0), 6),
                  "llamadas_sin_tarifa": int(r["sin_tarifa"] or 0)} for r in rows]
     finally:
         conn.close()
@@ -351,6 +371,7 @@ class Presupuesto:
         self.llamadas = 0
         self.rondas_herramientas = 0
         self.costo_usd = 0.0
+        self.costo_referencia_usd = 0.0
         self.llamadas_sin_tarifa = 0
 
     def _disponible_solicitud(self) -> int:
@@ -409,6 +430,7 @@ class Presupuesto:
         self.llamadas += 1
         if costo["encontrada"]:
             self.costo_usd += float(costo["costo_usd"] or 0)
+            self.costo_referencia_usd += float(costo["costo_referencia_usd"] or 0)
         else:
             self.llamadas_sin_tarifa += 1
         conn = _conectar()
@@ -417,11 +439,11 @@ class Presupuesto:
                 conn.execute(
                     "INSERT INTO costos_consumo(ts_utc,request_id,fase,proveedor,modelo,"
                     "prompt_tokens,completion_tokens,total_tokens,cached_tokens,costo_usd,"
-                    "tarifa_version,tarifa_encontrada,tarifa_aplicada_json) "
-                    "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    "costo_referencia_usd,tarifa_version,tarifa_encontrada,tarifa_aplicada_json) "
+                    "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     (datetime.now(timezone.utc).isoformat(), self.request_id, fase,
                      res.get("proveedor"), res.get("modelo"), prompt, completion, total,
-                     cached, costo["costo_usd"], costo["tarifa_version"],
+                     cached, costo["costo_usd"], costo["costo_referencia_usd"], costo["tarifa_version"],
                      1 if costo["encontrada"] else 0,
                      json.dumps(costo["tarifa_aplicada"], ensure_ascii=False)
                      if costo["tarifa_aplicada"] else None),
@@ -447,13 +469,14 @@ class Presupuesto:
             "completion_tokens": self.completion_tokens,
             "cached_tokens": self.cached_tokens,
             "costo_usd_estimado": round(self.costo_usd, 8),
+            "costo_referencia_usd_estimado": round(self.costo_referencia_usd, 8),
             "moneda": "USD",
             "llamadas_sin_tarifa": self.llamadas_sin_tarifa,
             "porcentaje_usado": porcentaje,
             "alerta_suave_pct": self.cfg["alerta_suave_pct"],
             "alerta_suave": porcentaje >= self.cfg["alerta_suave_pct"],
             "diario": diario,
-            "nota": "Tokens reales de los proveedores; costo USD estimado con tarifa estándar versionada. Puede no incluir impuestos, descuentos, promociones ni cargos no-token. La estimación previa es heurística conservadora.",
+            "nota": "Tokens reales de los proveedores; costo_usd es el costo facturable esperado según el plan comercial versionado (0 en planes gratuitos). costo_referencia_usd es el equivalente a tarifa de lista. Puede no incluir impuestos, descuentos, promociones ni cargos no-token. La estimación previa es heurística conservadora.",
         }
 
 

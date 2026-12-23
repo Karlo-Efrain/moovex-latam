@@ -150,3 +150,5 @@ Toda llamada a `gestionar_aprendizaje` por `/invocar` requiere header `Authoriza
 ### `gestionar_costos` (autenticado, solo operador)
 
 Acciones: `registrar_factura`, `conciliar_factura`, `conciliar_todas`, `listar_facturas`. Requiere `Authorization: Bearer $DR_STRANGE_OPERATOR_TOKEN`. Detalle en `COSTOS_MONETARIOS.md`.
+
+**Planes:** Gemini y Groq gratuitos; OpenAI pago. `costo_usd` = facturable esperado; `costo_referencia_usd` = referencia de lista. El presupuesto USD usa el facturable.
