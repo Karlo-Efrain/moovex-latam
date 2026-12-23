@@ -13,7 +13,7 @@
 | Gobernanza | Subordinado a **Einstein** |
 | Fundamentos | 14 |
 | Skills | 31 activas: `DRS-01-001` a `DRS-01-007`, `DRS-02-007`, `DRS-02-008`, `DRS-03-001`, `DRS-03-006`, `DRS-04-001`, `DRS-04-002`, `DRS-04-005`, `DRS-04-007`, `DRS-04-011`, `DRS-05-001`, `DRS-05-002`, `DRS-05-003`, `DRS-05-006`, `DRS-05-009`, `DRS-05-012`, `DRS-05-013`, `DRS-05-014`, `DRS-06-001`, `DRS-07-015`, `DRS-08-000`, `DRS-09-000`, `DRS-09-013`, `DRS-10-000` y `DRS-11-000` |
-| Poderes | 21 (6 base + histórico + 14 conectores de datos) |
+| Poderes | 22 (7 base + histórico + 14 conectores de datos) |
 | Motor | Gemini (`gemini-3.5-flash-lite`) → OpenAI → Groq |
 
 Naturaleza: investigación y análisis financiero global. Principio: **inteligencia antes
@@ -21,8 +21,8 @@ que ejecución; evidencia antes que conclusiones; protección del capital**.
 
 ## Poderes
 
-**Base (6):** `consultar_llm`, `ejecutar_skill`, `estado_fundamento`,
-`listar_fundamentos`, `listar_skills`, `consultar_investigacion`.
+**Base (7):** `consultar_llm`, `ejecutar_skill`, `estado_fundamento`,
+`listar_fundamentos`, `listar_skills`, `consultar_investigacion`, `consultar_memoria`.
 **Histórico (1):** `historico_activos`.
 
 **Datos (14):** `datos_tradingview`, `datos_coingecko`, `datos_binance`,

@@ -119,7 +119,7 @@ está en `02-AGENTES/einstein/AGENTE.md` y la operación en
 
 ### 3.3 Dr-Strange y Newton
 
-- **Dr-Strange**: **21 poderes** (`consultar_llm`, `ejecutar_skill`, `consultar_investigacion`, `datos_tradingview`,
+- **Dr-Strange**: **22 poderes** (`consultar_llm`, `ejecutar_skill`, `consultar_investigacion`, `consultar_memoria`, `datos_tradingview`,
   `datos_coingecko`, `datos_binance`, `datos_coinbase`, `datos_treasury`, `datos_sec`,
   `datos_kraken`, `datos_cftc`, `datos_defillama`, `datos_worldbank`,
   `datos_coinmetrics`, `datos_red_bitcoin`, `datos_dexscreener`, `historico_activos`,

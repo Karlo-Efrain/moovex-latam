@@ -2,7 +2,7 @@
 
 Cerebro especializado de MOOVEX LATAM. **Servicio operativo** en `:5108`. Gobernanza: **Einstein**.
 
-**Estado verificado:** 2026-12-23 · 14 fundamentos · **31 skills activas** · **21 poderes** · motor Gemini operativo.
+**Estado verificado:** 2026-12-23 · 14 fundamentos · **31 skills activas** · **22 poderes** · motor Gemini operativo.
 
 ## Catálogo real de skills
 
@@ -69,7 +69,7 @@ El motor usa Gemini como primario con fallback a OpenAI y Groq. Es solo análisi
 | POST | `/task` | Envelope MOOVNET (`task.request`) |
 | POST | `/objetivo` | Objetivo textual |
 
-## Poderes base (7)
+## Poderes base (8)
 
 - `consultar_llm` — consulta al motor LLM. Con `usar_herramientas=true` permite que el modelo llame a las 9 herramientas de solo lectura; `/objetivo` y `/task` lo activan automáticamente.
 - `ejecutar_skill` — ejecuta las 31 skills activas con especificación completa (`DRS-01-001` a `DRS-01-007`, `DRS-02-007`, `DRS-02-008`, `DRS-03-001`, `DRS-03-006`, `DRS-04-001`, `DRS-04-002`, `DRS-04-005`, `DRS-04-007`, `DRS-04-011`, `DRS-05-001`, `DRS-05-002`, `DRS-05-003`, `DRS-05-006`, `DRS-05-009`, `DRS-05-012`, `DRS-05-013`, `DRS-05-014`, `DRS-06-001`, `DRS-07-015`, `DRS-08-000`, `DRS-09-000`, `DRS-09-013`, `DRS-10-000` y `DRS-11-000`).
@@ -77,13 +77,14 @@ El motor usa Gemini como primario con fallback a OpenAI y Groq. Es solo análisi
 - `estado_fundamento` — detalle de un fundamento.
 - `listar_skills` — devuelve solo las 31 skills reales activas; `invocable: true`.
 - `consultar_investigacion` — lee `RESEARCH/INDEX.json` y devuelve hipótesis, estado, evidencia y restricciones de uso; solo investigación, nunca hechos validados.
+- `consultar_memoria` — lee la memoria de decisiones v1 (SQLite runtime): últimas consultas, tokens, herramientas y snapshots del bot paper. No es aprendizaje automático.
 - `historico_activos` — consulta y filtra las series locales de `data/historicos/`.
 
 `ejecutar_skill` acepta `entrada`, y opcionalmente `simbolos`, `cripto_ids`,
 `simbolos_binance`, `productos_coinbase` y `fuentes_extra`. Devuelve resultado,
 proveedor, modelo, usage, limitaciones y los datos externos usados. Carga fichas de hasta **80.000 caracteres**.
 
-**Herramientas de solo lectura para tool-calling (9):** `consultar_investigacion`, `listar_skills`, `listar_fundamentos`, `estado_fundamento`, `historico_activos`, `datos_binance`, `datos_coingecko`, `datos_treasury`, `datos_sec`. El modelo solo puede llamar estas; no incluyen escritura, trading ni secretos. `ejecutar_skill` las usa por defecto (`usar_herramientas=true`); con `false` se conserva el flujo directo. Máximo 4 rondas; las llamadas con herramientas no se cachean y devuelven traza `herramientas_usadas`, `rondas_llm` y `usage_total`.
+**Herramientas de solo lectura para tool-calling (9):** `consultar_investigacion`, `listar_skills`, `listar_fundamentos`, `estado_fundamento`, `historico_activos`, `datos_binance`, `datos_coingecko`, `datos_treasury`, `datos_sec`. El modelo solo puede llamar estas; no incluyen escritura, trading ni secretos. `ejecutar_skill` las usa por defecto (`usar_herramientas=true`); con `false` se conserva el flujo directo. Máximo 4 rondas; las llamadas con herramientas no se cachean y devuelven traza `herramientas_usadas`, `rondas_llm` y `usage_total`. `consultar_memoria` no está en esa lista de tools automáticas; se consulta por `/invocar`.
 
 ## Conectores de datos (14)
 

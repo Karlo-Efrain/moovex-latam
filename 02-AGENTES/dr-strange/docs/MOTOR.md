@@ -19,6 +19,7 @@ endpoint OpenAI-compatible. Ver `motor/llm.py` y `docs/LLM.md`.
 | `estado_fundamento` | Detalle de un fundamento |
 | `listar_skills` | Skills (todos o por fundamento) |
 | `consultar_investigacion` | Lee el cuaderno `RESEARCH` en modo solo lectura: hipótesis, estado, evidencia y restricciones |
+| `consultar_memoria` | Lee el registro de decisiones v1: última consulta, tokens, herramientas y snapshots del bot paper |
 | `consultar_llm` | Consulta al motor Gemini (solo análisis) |
 | `ejecutar_skill` | Ejecuta las 31 skills activas con especificación completa |
 | `datos_*` (14) | Conectores públicos de datos de mercado |

@@ -211,6 +211,7 @@ def _ejecutar_objetivo(objetivo: str, payload: dict):
                 "usage": data.get("usage", {}),
                 "herramientas_usadas": data.get("herramientas_usadas", []),
                 "usage_total": data.get("usage_total", {}),
+                "request_id": data.get("request_id"),
                 "real_execution": False}
     except Exception as e:
         return JSONResponse(status_code=500,

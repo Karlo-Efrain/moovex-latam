@@ -1,6 +1,6 @@
 # Manual de uso — DR-STRANGE
 
-> El catálogo vigente es el `README.md` de la raíz: 21 poderes (6 base + `historico_activos` + 14 conectores en `poderes/datos/`).
+> El catálogo vigente es el `README.md` de la raíz: 22 poderes (7 base + `historico_activos` + 14 conectores en `poderes/datos/`).
 
 ## Arranque
 
@@ -65,6 +65,19 @@ curl -X POST localhost:5108/invocar -H 'Content-Type: application/json' \
 Devuelve `id`, título, resumen, estado epistémico, evidencia y restricciones de uso.
 Siempre incluye `es_hecho_validado: false`; no modifica `RESEARCH`, no ejecuta skills y nunca
 convierte una hipótesis en regla o señal. Filtros: `id`, `q`, `estado`, `propietario`, `tipo`.
+
+### `consultar_memoria` (memoria de decisiones v1, solo lectura)
+```bash
+curl -X POST localhost:5108/invocar -H 'Content-Type: application/json' \
+  -d '{"nombre":"consultar_memoria","args":{"limite":20}}'
+# filtrar por tipo o por request_id
+curl -X POST localhost:5108/invocar -H 'Content-Type: application/json' \
+  -d '{"nombre":"consultar_memoria","args":{"tipo":"ejecutar_skill","limite":10}}'
+```
+Devuelve totales de decisiones, errores, tokens registrados, últimas decisiones y snapshots del bot paper.
+Se alimenta automáticamente al llamar `consultar_llm` o `ejecutar_skill`. Cada respuesta incluye `request_id` para trazabilidad.
+La memoria vive en `/home/opc/moovex-runtime/data/dr-strange/memoria.sqlite3` y no se versiona en el repositorio.
+No es aprendizaje automático ni evaluación causal: es un registro de memoria de decisiones v1.
 
 ### `consultar_llm` (motor Gemini)
 ```bash

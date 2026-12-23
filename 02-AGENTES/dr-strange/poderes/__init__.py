@@ -1,6 +1,8 @@
 """Registro de poderes de DR-STRANGE."""
+import uuid
 
 _REGISTRO = {}
+_CON_MEMORIA = ("consultar_llm", "ejecutar_skill")
 
 
 def _registrar(nombre, fn):
@@ -18,6 +20,11 @@ def listar():
 def invocar(nombre, params=None):
     if params is None:
         params = {}
+    request_id = None
+    if nombre in _CON_MEMORIA and isinstance(params, dict):
+        params = dict(params)
+        request_id = params.get("request_id") or uuid.uuid4().hex
+        params["request_id"] = request_id
     fn = _REGISTRO.get(nombre)
     try:
         from motor import registro as _reg
@@ -37,14 +44,32 @@ def invocar(nombre, params=None):
                 "estado": "ok" if res.get("status") == "ok" else "error",
                 "codigo": (res.get("error") or {}).get("code"),
             }, archivo="poderes")
+        if request_id:
+            try:
+                from motor import memoria
+                memoria.registrar_invocacion(nombre, params, res, request_id)
+            except Exception:
+                pass
+            if isinstance(res, dict):
+                res["request_id"] = request_id
+                if isinstance(res.get("data"), dict):
+                    res["data"]["request_id"] = request_id
         return res
     except Exception as e:
         if _reg:
             _reg.registrar("invocar", {"poder": nombre, "estado": "E_INTERNAL",
                                        "detalle": "%s: %s" % (type(e).__name__, e)},
                            archivo="poderes")
-        return {"status": "error", "cerebro": "dr-strange",
-                "error": {"code": "E_INTERNAL", "detail": "%s: %s" % (type(e).__name__, e)}}
+        out = {"status": "error", "cerebro": "dr-strange",
+               "error": {"code": "E_INTERNAL", "detail": "%s: %s" % (type(e).__name__, e)}}
+        if request_id:
+            out["request_id"] = request_id
+            try:
+                from motor import memoria
+                memoria.registrar_invocacion(nombre, params, out, request_id)
+            except Exception:
+                pass
+        return out
 
 
 # ---- registro de poderes ----
@@ -59,6 +84,9 @@ _registrar("listar_skills", _ls.poder_listar_skills)
 
 from . import poder_consultar_investigacion as _ci
 _registrar("consultar_investigacion", _ci.poder_consultar_investigacion)
+
+from . import poder_consultar_memoria as _cm
+_registrar("consultar_memoria", _cm.poder_consultar_memoria)
 
 
 from . import poder_consultar_llm as _cl
