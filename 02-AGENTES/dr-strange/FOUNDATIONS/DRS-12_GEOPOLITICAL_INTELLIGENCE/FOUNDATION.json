@@ -10,8 +10,10 @@
     "Evaluar infraestructura de pagos, contagio financiero y riesgo de contraparte",
     "Relacionar cada acontecimiento con impactos potenciales en oro, petroleo, divisas, inflacion, empresas y monedas"
   ],
-  "skills": [],
-  "n_skills": 0,
+  "skills": [
+    "geopolitical_systemic_risk_intelligence"
+  ],
+  "n_skills": 1,
   "directorio": "FOUNDATIONS/DRS-12_GEOPOLITICAL_INTELLIGENCE",
   "reportes": [
     "DRS-R12"
@@ -28,5 +30,5 @@
     "simulation": true,
     "real_execution": false
   },
-  "estado": "sin_skills_instaladas"
+  "estado": "activo"
 }

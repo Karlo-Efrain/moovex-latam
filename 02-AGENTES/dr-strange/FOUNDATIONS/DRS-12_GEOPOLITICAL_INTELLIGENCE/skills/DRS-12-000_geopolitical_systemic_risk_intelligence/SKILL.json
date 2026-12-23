@@ -1,0 +1,71 @@
+{
+  "skill_id": "DRS-12-000",
+  "name": "geopolitical_systemic_risk_intelligence",
+  "slug": "geopolitical_systemic_risk_intelligence",
+  "display_name": "Inteligencia Geopolítica y Riesgo Sistémico Global",
+  "foundation_id": "DRS-12",
+  "foundation": "GEOPOLITICAL_INTELLIGENCE",
+  "foundation_name": "GEOPOLITICAL_INTELLIGENCE",
+  "purpose": "Convertir acontecimientos políticos, geopolíticos, comerciales, regulatorios y estratégicos en un diagnóstico financiero trazable sobre actores, canales de transmisión, exposiciones, escenarios e invalidación.",
+  "description": "Skill maestra integradora de DRS-12. Cubre monitoreo geopolítico, conflictos, sanciones, guerra comercial, cadenas de suministro, energía, riesgo soberano, contagio sistémico, impacto de mercado y escenarios.",
+  "type": "specialized_skill",
+  "category": "Inteligencia geopolítica y riesgo sistémico",
+  "subcategory": "Evaluación de transmisión geopolítica a mercados",
+  "mode": "analysis_and_simulation_only",
+  "version": "1.0.0",
+  "status": "active",
+  "installed_at": "2026-12-23",
+  "spec_date": "2026-12-23",
+  "installed_by": "MOOVEX LATAM",
+  "brain": "DR-STRANGE",
+  "ecosystem": "MOOVEX LATAM",
+  "source_type": "ampliacion_de_cobertura_2026-12-23",
+  "provenance": "Especificación propia elaborada en DR-STRANGE a partir del FOUNDATION.json de DRS-12 y de los títulos de sus 10 subtemas archivados. No es un documento original externo ni instala las fichas mínimas.",
+  "inputs": [
+    "pregunta", "evento", "fecha_as_of", "ventana_historica", "paises", "sectores",
+    "activos", "monedas", "fuentes_con_fecha", "datos_de_mercado", "datos_macro",
+    "exposicion_de_cartera_autorizada", "datos_de_reservas_y_comercio",
+    "datos_de_energia_y_suministro", "supuestos_y_restricciones"
+  ],
+  "outputs": [
+    "skill_id", "as_of", "pregunta", "hechos", "actores_y_exposiciones",
+    "mecanismos_transmision", "escenarios", "impacto_mercado", "riesgos_de_cola",
+    "confianza", "limitaciones", "observables_de_seguimiento", "real_execution"
+  ],
+  "dependencies": [],
+  "validation_required": true,
+  "logging": true,
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  },
+  "restrictions": {
+    "no_trade_execution": true,
+    "no_autonomous_order_execution": true,
+    "human_authorization_required_for_execution": true,
+    "no_classified_or_unauthorized_sources": true,
+    "no_rumor_as_validated_fact": true,
+    "no_correlation_as_automatic_causation": true,
+    "no_false_precision_in_probabilities": true,
+    "no_hidden_vacancies": true,
+    "no_substitution_of_einstein_authority": true,
+    "no_substitution_of_legal_or_compliance_judgment": true,
+    "real_execution": false
+  },
+  "capabilities": 10,
+  "engines": 8,
+  "sections": 14,
+  "documentation": {
+    "primary": "SKILL.md",
+    "design_version": "1.0",
+    "spec_date": "2026-12-23",
+    "installed_at": "2026-12-23",
+    "chars": 12869,
+    "lines": 221,
+    "sections": 14,
+    "form": "elaboracion_propia_gobernada",
+    "source_document_sha256": "6115b7af6694f04502b4ae4e697e3b9787e218fecfc9ed211e7a35d4f24ed3e3",
+    "id_assignment": "nuevo_DRS-12-000_sin_placeholder_archivado"
+  }
+}

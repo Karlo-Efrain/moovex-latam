@@ -2,7 +2,7 @@
 
 **Actualizado:** 2026-12-23. Estado real, sin catálogo inflado.
 
-## Skills instaladas (31)
+## Skills instaladas (34)
 
 | ID | Skill | Slug | Estado | chars SKILL.md |
 |---|---|---|---|---:|
@@ -37,8 +37,11 @@
 | `DRS-09-013` | Trend, Chart & Market Cycle Intelligence Engine | `trend_chart_market_cycle_intelligence` | ACTIVE | 59159 |
 | `DRS-10-000` | Quantitative Modeling, Monte Carlo & Machine Learning | `quantitative_modeling_monte_carlo_ml` | ACTIVE | 35763 |
 | `DRS-11-000` | Análisis de Liquidez, Flujos de Capital y Estructura de Mercado | `liquidity_capital_flow_market_structure_analysis` | ACTIVE | 37880 |
+| `DRS-12-000` | Inteligencia Geopolítica y Riesgo Sistémico Global | `geopolitical_systemic_risk_intelligence` | ACTIVE | 12869 |
+| `DRS-13-000` | Auditoría Financiera, Desempeño y Atribución de Resultados | `financial_audit_performance_attribution` | ACTIVE | 11587 |
+| `DRS-14-000` | Inteligencia de Inversión y Orquestación de Decisiones Financieras | `investment_decision_intelligence_orchestrator` | ACTIVE | 11616 |
 
-Están en `FOUNDATIONS/DRS-01_GLOBAL_FINANCIAL_INTELLIGENCE/skills/` (7), `FOUNDATIONS/DRS-02_MACROECONOMIC_INTELLIGENCE/skills/` (2), `FOUNDATIONS/DRS-03_INSTITUTIONAL_INTELLIGENCE/skills/` (2), `FOUNDATIONS/DRS-04_PORTFOLIO_MANAGEMENT/skills/` (5), `FOUNDATIONS/DRS-05_TRADING_STRATEGIES/skills/` (8), `FOUNDATIONS/DRS-06_OPPORTUNITY_THREAT_INTELLIGENCE/skills/` (1), `FOUNDATIONS/DRS-07_SCENARIO_INTELLIGENCE/skills/` (1), `FOUNDATIONS/DRS-08_RISK_MANAGEMENT/skills/` (1), `FOUNDATIONS/DRS-09_ASSET_MARKET_INTELLIGENCE/skills/` (2), `FOUNDATIONS/DRS-10_QUANTITATIVE_INTELLIGENCE/skills/` (1) y `FOUNDATIONS/DRS-11_MARKET_MICROSTRUCTURE/skills/` (1). Son invocables por `ejecutar_skill`.
+Están en `FOUNDATIONS/DRS-01_GLOBAL_FINANCIAL_INTELLIGENCE/skills/` (7), `FOUNDATIONS/DRS-02_MACROECONOMIC_INTELLIGENCE/skills/` (2), `FOUNDATIONS/DRS-03_INSTITUTIONAL_INTELLIGENCE/skills/` (2), `FOUNDATIONS/DRS-04_PORTFOLIO_MANAGEMENT/skills/` (5), `FOUNDATIONS/DRS-05_TRADING_STRATEGIES/skills/` (8), `FOUNDATIONS/DRS-06_OPPORTUNITY_THREAT_INTELLIGENCE/skills/` (1), `FOUNDATIONS/DRS-07_SCENARIO_INTELLIGENCE/skills/` (1), `FOUNDATIONS/DRS-08_RISK_MANAGEMENT/skills/` (1), `FOUNDATIONS/DRS-09_ASSET_MARKET_INTELLIGENCE/skills/` (2), `FOUNDATIONS/DRS-10_QUANTITATIVE_INTELLIGENCE/skills/` (1) y `FOUNDATIONS/DRS-11_MARKET_MICROSTRUCTURE/skills/` (1), `FOUNDATIONS/DRS-12_GEOPOLITICAL_INTELLIGENCE/skills/` (1), `FOUNDATIONS/DRS-13_FINANCIAL_AUDIT/skills/` (1) y `FOUNDATIONS/DRS-14_INVESTMENT_DECISION_INTELLIGENCE/skills/` (1). Son invocables por `ejecutar_skill`.
 Las 131 fichas mínimas restantes se retiraron de `FOUNDATIONS` y del catálogo; están archivadas en `12-BASURERO/2026-12-22-drstrange-skills-pendientes/`.
 
 ## Fundamentos (14)
@@ -56,9 +59,9 @@ Las 131 fichas mínimas restantes se retiraron de `FOUNDATIONS` y del catálogo;
 | DRS-09 | Inteligencia de Mercados y Analisis de Activos Financieros | 2 |
 | DRS-10 | Inteligencia Predictiva y Modelado Cuantitativo | 1 |
 | DRS-11 | Analisis de Liquidez, Flujos de Capital y Microestructura de Mercado | 1 |
-| DRS-12 | Inteligencia Geopolitica y Evaluacion de Riesgos Sistemicos | 0 |
-| DRS-13 | Auditoria Financiera, Evaluacion de Desempeno y Atribucion de Resultados | 0 |
-| DRS-14 | Inteligencia de Inversion y Optimizacion de Decisiones Financieras | 0 |
+| DRS-12 | Inteligencia Geopolitica y Evaluacion de Riesgos Sistemicos || 1 |
+| DRS-13 | Auditoria Financiera, Evaluacion de Desempeno y Atribucion de Resultados || 1 |
+| DRS-14 | Inteligencia de Inversion y Optimizacion de Decisiones Financieras || 1 |
 
 DRS-01 tiene 7 skills activas; DRS-02 tiene 2; DRS-03 tiene 2; DRS-04 tiene 5; DRS-05 tiene 8; DRS-06 tiene 1; DRS-07 tiene 1; DRS-08 tiene 1; DRS-09 tiene 2; DRS-10 tiene 1; DRS-11 tiene 1. Los otros 3 fundamentos son áreas de conocimiento definidas, sin skills ejecutables todavía.
 
@@ -66,4 +69,4 @@ DRS-01 tiene 7 skills activas; DRS-02 tiene 2; DRS-03 tiene 2; DRS-04 tiene 5; D
 
 - Base: `consultar_llm`, `ejecutar_skill`, `historico_activos`, `estado_fundamento`, `listar_fundamentos`, `listar_skills`, `consultar_investigacion`, `consultar_memoria`, `gestionar_aprendizaje`.
 - Datos: 14 conectores públicos en `poderes/datos/`.
-- `listar_skills` devuelve solo las 31 skills reales; las fichas mínimas archivadas no aparecen.
+- `listar_skills` devuelve solo las 34 skills reales; las fichas mínimas archivadas no aparecen.

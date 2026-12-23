@@ -1,0 +1,72 @@
+{
+  "skill_id": "DRS-14-000",
+  "name": "investment_decision_intelligence_orchestrator",
+  "slug": "investment_decision_intelligence_orchestrator",
+  "display_name": "Inteligencia de Inversión y Orquestación de Decisiones Financieras",
+  "foundation_id": "DRS-14",
+  "foundation": "INVESTMENT_DECISION_INTELLIGENCE",
+  "foundation_name": "INVESTMENT_DECISION_INTELLIGENCE",
+  "purpose": "Integrar evidencia de los trece fundamentos anteriores para formular alternativas, comparar escenarios y riesgo-retorno, y emitir una recomendación condicionada o no-acción con invalidación, autorización y seguimiento trazables.",
+  "description": "Skill maestra integradora de DRS-14. Construye y valida decisiones de inversión comparando alternativas bajo incertidumbre; no ejecuta órdenes ni sustituye DRS-04-011 o DRS-05-014.",
+  "type": "specialized_skill",
+  "category": "Inteligencia de decisión de inversión",
+  "subcategory": "Orquestación de decisión, riesgo-retorno y seguimiento",
+  "mode": "analysis_and_simulation_only",
+  "version": "1.0.0",
+  "status": "active",
+  "installed_at": "2026-12-23",
+  "spec_date": "2026-12-23",
+  "installed_by": "MOOVEX LATAM",
+  "brain": "DR-STRANGE",
+  "ecosystem": "MOOVEX LATAM",
+  "source_type": "ampliacion_de_cobertura_2026-12-23",
+  "provenance": "Especificación propia elaborada en DR-STRANGE a partir del FOUNDATION.json de DRS-14 y de los títulos de sus 10 subtemas archivados. No es un documento original externo ni instala las fichas mínimas.",
+  "inputs": [
+    "contrato_de_decision", "pregunta", "alternativas", "resultados_de_fundamentos_DRS_01_a_13",
+    "precios_y_liquidez", "costos", "datos_macro_y_fundamentales", "posicion_actual_autorizada",
+    "horizonte", "moneda", "tolerancia_al_riesgo", "restricciones", "escenarios_macro",
+    "resultados_de_auditoria", "plan_de_observacion", "request_id", "autorizacion_tokens"
+  ],
+  "outputs": [
+    "skill_id", "request_id", "estado", "pregunta_de_decision", "horizonte",
+    "evidencia_integrada", "alternativas", "escenarios", "riesgo_retorno",
+    "recomendacion", "tamano_max_sugerido", "condiciones", "invalidacion",
+    "seguimiento", "autorizacion_requerida", "confianza", "limitaciones", "real_execution"
+  ],
+  "dependencies": [],
+  "validation_required": true,
+  "logging": true,
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  },
+  "restrictions": {
+    "no_trade_execution": true,
+    "no_autonomous_order_execution": true,
+    "human_authorization_required_for_execution": true,
+    "no_trade_order_output": true,
+    "no_guaranteed_returns": true,
+    "no_invented_data": true,
+    "no_single_scenario_as_certainty": true,
+    "no_causal_claim_without_validated_assessment": true,
+    "no_override_of_einstein_authority": true,
+    "no_substitution_of_portfolio_or_bot_skills": true,
+    "real_execution": false
+  },
+  "capabilities": 10,
+  "engines": 8,
+  "sections": 13,
+  "documentation": {
+    "primary": "SKILL.md",
+    "design_version": "1.0",
+    "spec_date": "2026-12-23",
+    "installed_at": "2026-12-23",
+    "chars": 11616,
+    "lines": 210,
+    "sections": 13,
+    "form": "elaboracion_propia_gobernada",
+    "source_document_sha256": "0c4071b1c031325eed03de7a4637165b55da64cb7b1e43d4485319a70aad973d",
+    "id_assignment": "nuevo_DRS-14-000_sin_placeholder_archivado"
+  }
+}

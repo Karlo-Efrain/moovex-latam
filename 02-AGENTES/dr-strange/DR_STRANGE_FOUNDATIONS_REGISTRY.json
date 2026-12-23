@@ -439,8 +439,10 @@
         "Evaluar infraestructura de pagos, contagio financiero y riesgo de contraparte",
         "Relacionar cada acontecimiento con impactos potenciales en oro, petroleo, divisas, inflacion, empresas y monedas"
       ],
-      "skills": [],
-      "n_skills": 0,
+      "skills": [
+        "geopolitical_systemic_risk_intelligence"
+      ],
+      "n_skills": 1,
       "directorio": "FOUNDATIONS/DRS-12_GEOPOLITICAL_INTELLIGENCE",
       "reportes": [
         "DRS-R12"
@@ -457,7 +459,7 @@
         "simulation": true,
         "real_execution": false
       },
-      "estado": "sin_skills_instaladas"
+      "estado": "activo"
     },
     {
       "id": "DRS-13",
@@ -474,8 +476,10 @@
         "Atribuir resultados (Bitcoin, futuros, comisiones, apalancamiento, variacion cambiaria, asignacion de activos, correlacion, rebalanceo)",
         "Comparar carteras contra indices relevantes y estrategias entre si"
       ],
-      "skills": [],
-      "n_skills": 0,
+      "skills": [
+        "financial_audit_performance_attribution"
+      ],
+      "n_skills": 1,
       "directorio": "FOUNDATIONS/DRS-13_FINANCIAL_AUDIT",
       "reportes": [
         "DRS-R13"
@@ -492,7 +496,7 @@
         "simulation": true,
         "real_execution": false
       },
-      "estado": "sin_skills_instaladas"
+      "estado": "activo"
     },
     {
       "id": "DRS-14",
@@ -506,8 +510,10 @@
         "Definir objetivos, horizonte, exposicion, riesgo, escenario favorable/adverso y condicion de invalidacion",
         "Solicitar autorizacion a Einstein cuando corresponda"
       ],
-      "skills": [],
-      "n_skills": 0,
+      "skills": [
+        "investment_decision_intelligence_orchestrator"
+      ],
+      "n_skills": 1,
       "directorio": "FOUNDATIONS/DRS-14_INVESTMENT_DECISION_INTELLIGENCE",
       "reportes": [
         "DRS-R14"
@@ -524,10 +530,10 @@
         "simulation": true,
         "real_execution": false
       },
-      "estado": "sin_skills_instaladas"
+      "estado": "activo"
     }
   ],
-  "skills_activas": 31,
-  "skills_pendientes": 150,
+  "skills_activas": 34,
+  "skills_pendientes": 131,
   "skills_archivadas": 131
 }

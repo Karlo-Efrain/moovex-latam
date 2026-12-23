@@ -112,7 +112,7 @@ Endpoints de Einstein:
 | GET | `/docs`, `/redoc` | Swagger / ReDoc |
 
 Einstein tiene **27 poderes** y **27 skills** documentadas: 13 técnicas propias y
-14 financieras importadas de Dr-Strange (agrupan 152 fichas originales; 31 completas). Las 131 fichas mínimas restantes están archivadas y no forman parte del catálogo activo.
+14 fundamentos financieros: 34 skills activas (31 originales y 3 maestras nuevas) y 131 fichas mínimas archivadas. Las 131 fichas mínimas restantes están archivadas y no forman parte del catálogo activo.
 Las originales están copiadas en `data/imports/dr_strange_skills/`; el contrato completo
 está en `02-AGENTES/einstein/AGENTE.md` y la operación en
 `02-AGENTES/einstein/README.md`.
@@ -124,7 +124,7 @@ está en `02-AGENTES/einstein/AGENTE.md` y la operación en
   `datos_kraken`, `datos_cftc`, `datos_defillama`, `datos_worldbank`,
   `datos_coinmetrics`, `datos_red_bitcoin`, `datos_dexscreener`, `historico_activos`,
   `estado_fundamento`, `listar_fundamentos`, `listar_skills`),
-  14 fundamentos; 31 skills activas (`DRS-01-001` a `DRS-01-007`, `DRS-02-007`, `DRS-02-008`, `DRS-03-001`, `DRS-03-006`, `DRS-04-001`, `DRS-04-002`, `DRS-04-005`, `DRS-04-007`, `DRS-04-011`, `DRS-05-001`, `DRS-05-002`, `DRS-05-003`, `DRS-05-006`, `DRS-05-009`, `DRS-05-012`, `DRS-05-013`, `DRS-05-014`, `DRS-06-001`, `DRS-07-015`, `DRS-08-000`, `DRS-09-000`, `DRS-09-013`, `DRS-10-000` y `DRS-11-000`) son
+  14 fundamentos; 34 skills activas (`DRS-01-001` a `DRS-01-007`, `DRS-02-007`, `DRS-02-008`, `DRS-03-001`, `DRS-03-006`, `DRS-04-001`, `DRS-04-002`, `DRS-04-005`, `DRS-04-007`, `DRS-04-011`, `DRS-05-001`, `DRS-05-002`, `DRS-05-003`, `DRS-05-006`, `DRS-05-009`, `DRS-05-012`, `DRS-05-013`, `DRS-05-014`, `DRS-06-001`, `DRS-07-015`, `DRS-08-000`, `DRS-09-000`, `DRS-09-013`, `DRS-10-000`, `DRS-11-000`, `DRS-12-000`, `DRS-13-000` y `DRS-14-000`) son
   ejecutables por `skill_id`/nombre mediante `ejecutar_skill`. Las 131 fichas mínimas
   restantes fueron retiradas del catálogo y archivadas; no se listan ni se ejecutan
   (análisis/simulación; `real_execution=false`).

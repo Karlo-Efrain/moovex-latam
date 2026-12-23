@@ -1,0 +1,69 @@
+{
+  "skill_id": "DRS-13-000",
+  "name": "financial_audit_performance_attribution",
+  "slug": "financial_audit_performance_attribution",
+  "display_name": "Auditoría Financiera, Desempeño y Atribución de Resultados",
+  "foundation_id": "DRS-13",
+  "foundation": "FINANCIAL_AUDIT",
+  "foundation_name": "FINANCIAL_AUDIT",
+  "purpose": "Verificar la integridad de registros financieros, reconciliar saldos y posiciones, reconstruir el desempeño real y explicar la contribución de activos, exposición, costos, funding, tipo de cambio y otras fuentes al P&L.",
+  "description": "Skill maestra integradora de DRS-13. Cubre auditoría de transacciones y ejecuciones, reconciliación, P&L, rentabilidad ajustada por riesgo, atribución, benchmark, eficiencia de estrategia, anomalías e informe de auditoría.",
+  "type": "specialized_skill",
+  "category": "Auditoría financiera y atribución de resultados",
+  "subcategory": "Integridad contable, desempeño y atribución",
+  "mode": "analysis_and_simulation_only",
+  "version": "1.0.0",
+  "status": "active",
+  "installed_at": "2026-12-23",
+  "spec_date": "2026-12-23",
+  "installed_by": "MOOVEX LATAM",
+  "brain": "DR-STRANGE",
+  "ecosystem": "MOOVEX LATAM",
+  "source_type": "ampliacion_de_cobertura_2026-12-23",
+  "provenance": "Especificación propia elaborada en DR-STRANGE a partir del FOUNDATION.json de DRS-13 y de los títulos de sus 11 subtemas archivados. No es un documento original externo ni instala las fichas mínimas.",
+  "inputs": [
+    "objeto_de_auditoria", "periodo", "moneda_de_reporte", "zona_horaria",
+    "ordenes", "fills", "comisiones", "funding", "intereses", "depositos",
+    "retiros", "dividendos", "ajustes", "posiciones_iniciales", "posiciones_finales",
+    "precios_de_marca", "benchmark", "reglas_contables", "tolerancia", "completitud"
+  ],
+  "outputs": [
+    "skill_id", "alcance", "integridad", "reconciliacion", "desempeno",
+    "atribucion", "benchmark", "hallazgos", "confianza", "limitaciones", "real_execution"
+  ],
+  "dependencies": [],
+  "validation_required": true,
+  "logging": true,
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  },
+  "restrictions": {
+    "no_trade_execution": true,
+    "no_autonomous_order_execution": true,
+    "no_account_access_without_explicit_read_authorization": true,
+    "no_external_audit_opinion": true,
+    "no_fabricated_fills_prices_or_fees": true,
+    "no_forcing_reconciliation_to_zero": true,
+    "no_attribution_as_causal_proof": true,
+    "no_mixing_realized_and_unrealized_pnl": true,
+    "no_substitution_of_einstein_authority": true,
+    "real_execution": false
+  },
+  "capabilities": 11,
+  "engines": 8,
+  "sections": 14,
+  "documentation": {
+    "primary": "SKILL.md",
+    "design_version": "1.0",
+    "spec_date": "2026-12-23",
+    "installed_at": "2026-12-23",
+    "chars": 11587,
+    "lines": 212,
+    "sections": 14,
+    "form": "elaboracion_propia_gobernada",
+    "source_document_sha256": "282e10aec9465cbc4eb26274b3eb517e9e8efcf130c31db1988c01b6e640b804",
+    "id_assignment": "nuevo_DRS-13-000_sin_placeholder_archivado"
+  }
+}

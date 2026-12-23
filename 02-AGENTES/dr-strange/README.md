@@ -2,11 +2,11 @@
 
 Cerebro especializado de MOOVEX LATAM. **Servicio operativo** en `:5108`. Gobernanza: **Einstein**.
 
-**Estado verificado:** 2026-12-23 · 14 fundamentos · **31 skills activas** · **23 poderes** · motor Gemini operativo.
+**Estado verificado:** 2026-12-23 · 14 fundamentos · **34 skills activas** · **23 poderes** · motor Gemini operativo.
 
 ## Catálogo real de skills
 
-Hay **31 skills instaladas y ejecutables**:
+Hay **34 skills instaladas y ejecutables**:
 
 - `DRS-01-001` — GLOBAL MARKET MONITOR
 - `DRS-01-002` — GLOBAL MARKET ANALYSIS
@@ -39,8 +39,11 @@ Hay **31 skills instaladas y ejecutables**:
 - `DRS-09-013` — TREND, CHART & MARKET CYCLE INTELLIGENCE ENGINE
 - `DRS-10-000` — QUANTITATIVE MODELING, MONTE CARLO & MACHINE LEARNING
 - `DRS-11-000` — ANÁLISIS DE LIQUIDEZ, FLUJOS DE CAPITAL Y ESTRUCTURA DE MERCADO
+- `DRS-12-000` — INTELIGENCIA GEOPOLÍTICA Y RIESGO SISTÉMICO GLOBAL
+- `DRS-13-000` — AUDITORÍA FINANCIERA, DESEMPEÑO Y ATRIBUCIÓN DE RESULTADOS
+- `DRS-14-000` — INTELIGENCIA DE INVERSIÓN Y ORQUESTACIÓN DE DECISIONES FINANCIERAS
 
-Las 131 fichas mínimas restantes se retiraron de `FOUNDATIONS` y del catálogo activo. Están archivadas en `12-BASURERO/2026-12-22-drstrange-skills-pendientes/` y **no se listan como disponibles**.
+Las 131 fichas mínimas restantes se retiraron de `FOUNDATIONS` y del catálogo activo. Están archivadas en `12-BASURERO/2026-12-22-drstrange-skills-pendientes/` y **no se listan como disponibles**. Las tres nuevas maestras DRS-12-000, DRS-13-000 y DRS-14-000 son especificaciones propias elaboradas en la ampliación 2026-12-23 a partir de los fundamentos y subtemas archivados; no son documentos originales importados.
 
 ## Arranque y configuración
 
@@ -72,10 +75,10 @@ El motor usa Gemini como primario con fallback a OpenAI y Groq. Es solo análisi
 ## Poderes base (9)
 
 - `consultar_llm` — consulta al motor LLM. Con `usar_herramientas=true` permite que el modelo llame a las 9 herramientas de solo lectura; `/objetivo` y `/task` lo activan automáticamente.
-- `ejecutar_skill` — ejecuta las 31 skills activas con especificación completa (`DRS-01-001` a `DRS-01-007`, `DRS-02-007`, `DRS-02-008`, `DRS-03-001`, `DRS-03-006`, `DRS-04-001`, `DRS-04-002`, `DRS-04-005`, `DRS-04-007`, `DRS-04-011`, `DRS-05-001`, `DRS-05-002`, `DRS-05-003`, `DRS-05-006`, `DRS-05-009`, `DRS-05-012`, `DRS-05-013`, `DRS-05-014`, `DRS-06-001`, `DRS-07-015`, `DRS-08-000`, `DRS-09-000`, `DRS-09-013`, `DRS-10-000` y `DRS-11-000`).
+- `ejecutar_skill` — ejecuta las 34 skills activas con especificación completa (`DRS-01-001` a `DRS-01-007`, `DRS-02-007`, `DRS-02-008`, `DRS-03-001`, `DRS-03-006`, `DRS-04-001`, `DRS-04-002`, `DRS-04-005`, `DRS-04-007`, `DRS-04-011`, `DRS-05-001`, `DRS-05-002`, `DRS-05-003`, `DRS-05-006`, `DRS-05-009`, `DRS-05-012`, `DRS-05-013`, `DRS-05-014`, `DRS-06-001`, `DRS-07-015`, `DRS-08-000`, `DRS-09-000`, `DRS-09-013`, `DRS-10-000`, `DRS-11-000`, `DRS-12-000`, `DRS-13-000` y `DRS-14-000`).
 - `listar_fundamentos` — los 14 fundamentos.
 - `estado_fundamento` — detalle de un fundamento.
-- `listar_skills` — devuelve solo las 31 skills reales activas; `invocable: true`.
+- `listar_skills` — devuelve solo las 34 skills reales activas; `invocable: true`.
 - `consultar_investigacion` — lee `RESEARCH/INDEX.json` y devuelve hipótesis, estado, evidencia y restricciones de uso; solo investigación, nunca hechos validados.
 - `consultar_memoria` — lee la memoria de decisiones v1 (SQLite runtime): últimas consultas, tokens, herramientas y snapshots del bot paper. No es aprendizaje automático.
 - `gestionar_aprendizaje` — registra resultados, evaluaciones causales, lecciones y revisiones. Escribe con gobernanza; no está en tool-calling automático.
@@ -120,7 +123,7 @@ config.yaml                configuración sin secretos
 motor/llm.py               cliente Gemini/OpenAI/Groq
 poderes/                   poderes base (incluye ejecutor de skills) y helpers
 poderes/datos/             14 conectores de solo lectura
-FOUNDATIONS/               14 fundamentos · 31 skills activas (7 DRS-01, 2 DRS-02, 2 DRS-03, 5 DRS-04, 8 DRS-05, 1 DRS-06, 1 DRS-07, 1 DRS-08, 2 DRS-09, 1 DRS-10, 1 DRS-11)
+FOUNDATIONS/               14 fundamentos · 34 skills activas (7 DRS-01, 2 DRS-02, 2 DRS-03, 5 DRS-04, 8 DRS-05, 1 DRS-06, 1 DRS-07, 1 DRS-08, 2 DRS-09, 1 DRS-10, 1 DRS-11, 1 DRS-12, 1 DRS-13, 1 DRS-14)
 CORE/GOVERNANCE_INTERFACE/ gobernanza (GOVERNANCE.json)
 SECURITY/                  PERMISSIONS, RISK_LIMITS
 TESTS/VALIDATION/          validador de guardarraíles

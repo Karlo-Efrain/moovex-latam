@@ -6,7 +6,7 @@ Pruebas y validadores de DR-STRANGE.
 
 `/usr/bin/python3 TESTS/VALIDATION/validar_guardarrailes.py`
 
-Comprueba los 14 fundamentos, las 31 skills activas, los registries y los dispositivos de seguridad. Salida esperada: `GUARDARRAILES OK`.
+Comprueba los 14 fundamentos, las 34 skills activas, los registries y los dispositivos de seguridad. Salida esperada: `GUARDARRAILES OK`.
 
 ## Smoke test de conectores públicos
 

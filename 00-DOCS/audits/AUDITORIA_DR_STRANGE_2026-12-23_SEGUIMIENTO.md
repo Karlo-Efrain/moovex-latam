@@ -86,3 +86,14 @@
 - **Límite:** la estimación previa es heurística; el gasto definitivo es el `usage` reportado por el proveedor. No hay conciliación todavía con facturación monetaria real.
 
 Índice estimado tras costos: **~76,6%** (gobernanza de costos 20→85, resto de dimensiones igual). Ya no queda ninguna de las tres brechas críticas originales: CI activo, salud/métricas corregidas y gobernanza de costos desplegada. Siguen cobertura DRS-12/13/14, servicios CORE planificados, memoria causal con resultados reales, alertas y hardening.
+
+## Actualización: cobertura de fundamentos DRS-12/13/14
+
+- **Nuevas skills maestras propias:** DRS-12-000 `geopolitical_systemic_risk_intelligence` (12.869 chars, 14 secciones), DRS-13-000 `financial_audit_performance_attribution` (11.587 chars, 14 secciones) y DRS-14-000 `investment_decision_intelligence_orchestrator` (11.616 chars, 13 secciones).
+- **Procedencia:** elaboración nueva autorizada a partir del objetivo/responsabilidades de cada `FOUNDATION.json` y de los subtemas archivados. No se presentan como documentos originales importados.
+- **Cobertura:** 14/14 fundamentos activos; 34 skills activas y ejecutables; 131 fichas mínimas siguen archivadas. Cobertura de fundamentos 100%; skills activas sobre el total activo+archivado 34/165 = 20,6%.
+- **Registries:** `DR_STRANGE_FINANCIAL_SKILLS_REGISTRY` y `DR_STRANGE_FOUNDATIONS_REGISTRY` actualizados; los tres `FOUNDATION.json` en estado activo; docs y catálogo actualizados.
+- **Validación real:** las tres skills se ejecutaron con `usar_herramientas:false` y autorización de 30.000 tokens cada una. Status ok, gasto real 3.712 / 3.881 / 3.671 tokens. Suite completa: 51 pruebas; `GUARDARRAILES OK`; `/` devuelve 34 skills; `listar_fundamentos` muestra 14/14 activos.
+- **Cobertura de docs:** las nuevas skills declaran límites, metodología, reglas, salidas, relación con DRS-04-011/DRS-05-014 y real_execution=false.
+
+Índice estimado tras cobertura: **~78,3%** (catálogo y cobertura 49→60,3; resto igual). La cobertura por fundamento ya es 100%, pero las 131 fichas mínimas archivadas no equivalen a skills completas y la autonomía/feedback real sigue dependiendo de resultados observados.

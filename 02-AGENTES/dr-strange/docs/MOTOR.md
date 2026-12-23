@@ -6,7 +6,7 @@ endpoint OpenAI-compatible. Ver `motor/llm.py` y `docs/LLM.md`.
 ## Qué existe
 
 - Estructura completa del cerebro (carpetas, subcarpetas, contratos).
-- Registries: fundamentos (14), skills activas (31), core (12 servicios planificados).
+- Registries: fundamentos (14), skills activas (34), core (12 servicios planificados).
 - Guardarraíles: gobernanza, permisos, límites de riesgo, validador.
 - **Motor LLM**: `motor/llm.py` (Gemini) + poder `consultar_llm`.
 - Servicio `moovex-dr-strange.service` **activo** (:5108).
@@ -22,7 +22,7 @@ endpoint OpenAI-compatible. Ver `motor/llm.py` y `docs/LLM.md`.
 | `consultar_memoria` | Lee el registro de decisiones v1: última consulta, tokens, herramientas y snapshots del bot paper |
 | `gestionar_aprendizaje` | Registra resultados, evaluación causal y lecciones con revisión obligatoria; no modifica skills ni bot |
 | `consultar_llm` | Consulta al motor Gemini (solo análisis) |
-| `ejecutar_skill` | Ejecuta las 31 skills activas con especificación completa |
+| `ejecutar_skill` | Ejecuta las 34 skills activas con especificación completa |
 | `datos_*` (14) | Conectores públicos de datos de mercado |
 
 ## Permisos

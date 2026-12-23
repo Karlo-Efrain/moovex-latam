@@ -10,8 +10,10 @@
     "Definir objetivos, horizonte, exposicion, riesgo, escenario favorable/adverso y condicion de invalidacion",
     "Solicitar autorizacion a Einstein cuando corresponda"
   ],
-  "skills": [],
-  "n_skills": 0,
+  "skills": [
+    "investment_decision_intelligence_orchestrator"
+  ],
+  "n_skills": 1,
   "directorio": "FOUNDATIONS/DRS-14_INVESTMENT_DECISION_INTELLIGENCE",
   "reportes": [
     "DRS-R14"
@@ -28,5 +30,5 @@
     "simulation": true,
     "real_execution": false
   },
-  "estado": "sin_skills_instaladas"
+  "estado": "activo"
 }
