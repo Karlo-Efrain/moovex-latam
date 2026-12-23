@@ -35,6 +35,20 @@ En CI corre el workflow `.github/workflows/connectors-smoke.yml` en cambios de c
 /usr/bin/python3 -m pytest -q TESTS/VALIDATION
 ```
 
+## CI de validación
+
+`.github/workflows/dr-strange-tests.yml` corre en GitHub Actions para push/PR que toquen DR-STRANGE y por `workflow_dispatch`.
+Ejecuta en el runner self-hosted Linux ARM64:
+
+```bash
+python3 -m pytest -q TESTS/VALIDATION
+python3 TESTS/VALIDATION/validar_guardarrailes.py
+python3 -m pytest -q TESTS/VALIDATION/test_new_skills_execution.py
+python3 -m pytest -q TESTS/VALIDATION/test_api_endpoints.py
+```
+
+La suite completa cubre unidad, contrato, memoria, aprendizaje, costos, ejecución de las tres skills nuevas y API HTTP (`/objetivo`, `/presupuesto`, `/metrics`).
+
 ## Reglas
 
 - `real_execution: false` por defecto.

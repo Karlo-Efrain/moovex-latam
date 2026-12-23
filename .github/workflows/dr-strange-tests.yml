@@ -1,0 +1,40 @@
+name: DR-Strange Validation
+
+on:
+  push:
+    paths:
+      - "02-AGENTES/dr-strange/**"
+      - ".github/workflows/dr-strange-tests.yml"
+  pull_request:
+    paths:
+      - "02-AGENTES/dr-strange/**"
+      - ".github/workflows/dr-strange-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    runs-on: [self-hosted, Linux, ARM64]
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: 02-AGENTES/dr-strange
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version de Python
+        run: python3 --version
+
+      - name: Suite completa de validacion
+        run: python3 -m pytest -q TESTS/VALIDATION
+
+      - name: Validador de guardarrailes
+        run: python3 TESTS/VALIDATION/validar_guardarrailes.py
+
+      - name: Pruebas de ejecucion de skills nuevas
+        run: python3 -m pytest -q TESTS/VALIDATION/test_new_skills_execution.py
+
+      - name: Pruebas HTTP de /objetivo, /presupuesto y /metrics
+        run: python3 -m pytest -q TESTS/VALIDATION/test_api_endpoints.py

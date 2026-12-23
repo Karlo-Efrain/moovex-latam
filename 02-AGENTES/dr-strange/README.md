@@ -156,3 +156,7 @@ Referencias: [`AGENTE.md`](AGENTE.md), [`docs/ARQUITECTURA.md`](docs/ARQUITECTUR
 ## Gobernanza de costos
 
 Presupuesto por solicitud 120.000 tokens (máx. autorizable 500.000), límite diario 2.000.000 UTC, alerta suave al 80% y reserva final del 25% en tool-calling. `POST /presupuesto` da la previsión; `autorizacion_tokens` y `herramientas` permiten autorizar y elegir por solicitud. No se recorta texto ni se modifica `max_tokens`. Ver `docs/COSTOS.md`.
+
+## CI de validación
+
+El workflow `.github/workflows/dr-strange-tests.yml` ejecuta en GitHub Actions la suite completa (`pytest TESTS/VALIDATION`), `validar_guardarrailes.py`, las pruebas de ejecución de DRS-12-000/13-000/14-000 y las pruebas HTTP de `/objetivo`, `/presupuesto` y `/metrics`. Se dispara por push/PR en DR-STRANGE y por `workflow_dispatch`.
