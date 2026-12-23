@@ -1,0 +1,19 @@
+{
+  "schema": "moovex.sherlock.skill.v1",
+  "skill_id": "SHR-F22",
+  "name": "evidence_integrity_verifier",
+  "foundation_id": "SHR-D05",
+  "departamento": "Evidencia, trazabilidad y documentación — Watson",
+  "agente_responsable": "watson",
+  "description": "Comprueba la integridad, procedencia y consistencia de las evidencias.",
+  "status": "activa_v1",
+  "implemented": true,
+  "entrypoint": "POST /investigar",
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "read_only_external": true,
+    "write_external": false,
+    "real_execution": false
+  }
+}

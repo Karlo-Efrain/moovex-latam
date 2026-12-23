@@ -1,0 +1,19 @@
+{
+  "schema": "moovex.sherlock.skill.v1",
+  "skill_id": "SHR-F02",
+  "name": "execution_trace_analyzer",
+  "foundation_id": "SHR-D01",
+  "departamento": "Investigación forense digital",
+  "agente_responsable": "sherlock",
+  "description": "Sigue las trazas de ejecución de tareas entre cerebros, agentes, herramientas y servicios.",
+  "status": "activa_v1",
+  "implemented": true,
+  "entrypoint": "POST /investigar",
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "read_only_external": true,
+    "write_external": false,
+    "real_execution": false
+  }
+}

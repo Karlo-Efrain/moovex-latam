@@ -1,0 +1,19 @@
+{
+  "schema": "moovex.sherlock.skill.v1",
+  "skill_id": "SHR-F16",
+  "name": "adversarial_analysis_engine",
+  "foundation_id": "SHR-D04",
+  "departamento": "Investigación adversarial — Moriarty",
+  "agente_responsable": "moriarty",
+  "description": "Ataca intelectualmente las conclusiones para encontrar sus debilidades.",
+  "status": "activa_v1",
+  "implemented": true,
+  "entrypoint": "POST /investigar",
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "read_only_external": true,
+    "write_external": false,
+    "real_execution": false
+  }
+}

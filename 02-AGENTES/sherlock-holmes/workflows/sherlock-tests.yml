@@ -1,0 +1,37 @@
+name: Sherlock Validation
+
+on:
+  push:
+    paths:
+      - "02-AGENTES/sherlock-holmes/**"
+      - ".github/workflows/sherlock-tests.yml"
+  pull_request:
+    paths:
+      - "02-AGENTES/sherlock-holmes/**"
+      - ".github/workflows/sherlock-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    runs-on: [self-hosted, Linux, ARM64]
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: 02-AGENTES/sherlock-holmes
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version de Python
+        run: python3 --version
+
+      - name: Compilacion sintactica
+        run: python3 -m py_compile main.py motor/*.py poderes/*.py scripts/*.py
+
+      - name: Pruebas de SHERLOCK
+        run: python3 -m pytest -q TESTS/VALIDATION
+
+      - name: Guardarrailes de SHERLOCK
+        run: python3 TESTS/VALIDATION/validar_guardarrailes.py

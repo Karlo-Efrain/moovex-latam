@@ -1,0 +1,19 @@
+{
+  "schema": "moovex.sherlock.skill.v1",
+  "skill_id": "SHR-F07",
+  "name": "brain_audit_engine",
+  "foundation_id": "SHR-D02",
+  "departamento": "Auditoría tecnológica y de código",
+  "agente_responsable": "sherlock",
+  "description": "Examina individualmente cualquier cerebro que solicite una auditoría.",
+  "status": "activa_v1",
+  "implemented": true,
+  "entrypoint": "POST /investigar",
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "read_only_external": true,
+    "write_external": false,
+    "real_execution": false
+  }
+}

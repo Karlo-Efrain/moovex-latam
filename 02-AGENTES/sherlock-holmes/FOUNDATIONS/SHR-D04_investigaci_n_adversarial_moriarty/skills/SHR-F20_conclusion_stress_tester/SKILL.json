@@ -1,0 +1,19 @@
+{
+  "schema": "moovex.sherlock.skill.v1",
+  "skill_id": "SHR-F20",
+  "name": "conclusion_stress_tester",
+  "foundation_id": "SHR-D04",
+  "departamento": "Investigación adversarial — Moriarty",
+  "agente_responsable": "moriarty",
+  "description": "Somete las conclusiones a pruebas de resistencia para determinar si realmente se sostienen.",
+  "status": "activa_v1",
+  "implemented": true,
+  "entrypoint": "POST /investigar",
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "read_only_external": true,
+    "write_external": false,
+    "real_execution": false
+  }
+}

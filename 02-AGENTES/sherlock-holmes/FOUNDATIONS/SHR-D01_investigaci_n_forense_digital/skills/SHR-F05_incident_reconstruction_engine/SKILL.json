@@ -1,0 +1,19 @@
+{
+  "schema": "moovex.sherlock.skill.v1",
+  "skill_id": "SHR-F05",
+  "name": "incident_reconstruction_engine",
+  "foundation_id": "SHR-D01",
+  "departamento": "Investigación forense digital",
+  "agente_responsable": "sherlock",
+  "description": "Reconstruye cronológicamente cómo se produjo un incidente y qué componentes participaron.",
+  "status": "activa_v1",
+  "implemented": true,
+  "entrypoint": "POST /investigar",
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "read_only_external": true,
+    "write_external": false,
+    "real_execution": false
+  }
+}

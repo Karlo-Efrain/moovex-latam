@@ -1,0 +1,9 @@
+{
+  "schema": "moovex.sherlock.foundation.v1",
+  "id": "SHR-D02",
+  "cerebro": "sherlock-holmes",
+  "nombre": "Auditoría tecnológica y de código",
+  "agente": "sherlock",
+  "funciones": 5,
+  "estado": "ACTIVO_V1"
+}

@@ -1,0 +1,9 @@
+{
+  "schema": "moovex.sherlock.foundation.v1",
+  "id": "SHR-D04",
+  "cerebro": "sherlock-holmes",
+  "nombre": "Investigación adversarial — Moriarty",
+  "agente": "moriarty",
+  "funciones": 5,
+  "estado": "ACTIVO_V1"
+}

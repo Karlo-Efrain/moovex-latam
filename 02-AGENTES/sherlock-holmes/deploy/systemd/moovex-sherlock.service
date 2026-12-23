@@ -1,0 +1,26 @@
+[Unit]
+Description=MOOVEX SHERLOCK HOLMES (:5109) — cerebro forense digital, investigación no interventora
+After=network.target moovex-moovnet.service
+
+[Service]
+Type=simple
+User=opc
+Group=opc
+WorkingDirectory=/home/opc/moovex-latam-v3/02-AGENTES/sherlock-holmes
+EnvironmentFile=/etc/moovex-sherlock.env
+ExecStart=/usr/bin/python3 main.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+PrivateDevices=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictRealtime=true
+
+[Install]
+WantedBy=multi-user.target

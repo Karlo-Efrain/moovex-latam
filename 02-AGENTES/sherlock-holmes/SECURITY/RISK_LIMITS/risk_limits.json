@@ -1,0 +1,10 @@
+{
+  "schema": "moovex.sherlock.risk-limits.v1",
+  "max_log_lines_por_lectura": 200,
+  "max_archivo_logs": "solo nombre simple dentro de logs/<cerebro>",
+  "prohibido_traversal": true,
+  "max_evidencia_por_informe_chars": 60000,
+  "max_tokens_respuesta": 6000,
+  "requiere_autorizacion_para_cambios": true,
+  "real_execution": false
+}

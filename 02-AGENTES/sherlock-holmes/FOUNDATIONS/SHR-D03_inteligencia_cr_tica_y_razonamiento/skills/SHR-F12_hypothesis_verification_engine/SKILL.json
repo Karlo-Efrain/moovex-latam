@@ -1,0 +1,19 @@
+{
+  "schema": "moovex.sherlock.skill.v1",
+  "skill_id": "SHR-F12",
+  "name": "hypothesis_verification_engine",
+  "foundation_id": "SHR-D03",
+  "departamento": "Inteligencia crítica y razonamiento",
+  "agente_responsable": "sherlock",
+  "description": "Examina hipótesis y comprueba si están respaldadas por evidencias.",
+  "status": "activa_v1",
+  "implemented": true,
+  "entrypoint": "POST /investigar",
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "read_only_external": true,
+    "write_external": false,
+    "real_execution": false
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "moovex.sherlock.skill.v1",
+  "skill_id": "SHR-F04",
+  "name": "root_cause_investigation",
+  "foundation_id": "SHR-D01",
+  "departamento": "Investigación forense digital",
+  "agente_responsable": "sherlock",
+  "description": "Reconstruye las causas raíz de los incidentes mediante evidencias y análisis causal.",
+  "status": "activa_v1",
+  "implemented": true,
+  "entrypoint": "POST /investigar",
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "read_only_external": true,
+    "write_external": false,
+    "real_execution": false
+  }
+}

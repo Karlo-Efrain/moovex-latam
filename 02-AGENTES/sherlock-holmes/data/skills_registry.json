@@ -1,0 +1,182 @@
+{
+  "digital_forensics_engine": {
+    "id": "SHR-F01",
+    "fundamento": "SHR-D01",
+    "agente": "sherlock",
+    "estado": "activa_v1"
+  },
+  "execution_trace_analyzer": {
+    "id": "SHR-F02",
+    "fundamento": "SHR-D01",
+    "agente": "sherlock",
+    "estado": "activa_v1"
+  },
+  "error_investigation_engine": {
+    "id": "SHR-F03",
+    "fundamento": "SHR-D01",
+    "agente": "sherlock",
+    "estado": "activa_v1"
+  },
+  "root_cause_investigation": {
+    "id": "SHR-F04",
+    "fundamento": "SHR-D01",
+    "agente": "sherlock",
+    "estado": "activa_v1"
+  },
+  "incident_reconstruction_engine": {
+    "id": "SHR-F05",
+    "fundamento": "SHR-D01",
+    "agente": "sherlock",
+    "estado": "activa_v1"
+  },
+  "ecosystem_audit_engine": {
+    "id": "SHR-F06",
+    "fundamento": "SHR-D02",
+    "agente": "sherlock",
+    "estado": "activa_v1"
+  },
+  "brain_audit_engine": {
+    "id": "SHR-F07",
+    "fundamento": "SHR-D02",
+    "agente": "sherlock",
+    "estado": "activa_v1"
+  },
+  "code_forensics_analyzer": {
+    "id": "SHR-F08",
+    "fundamento": "SHR-D02",
+    "agente": "sherlock",
+    "estado": "activa_v1"
+  },
+  "architecture_inspection_engine": {
+    "id": "SHR-F09",
+    "fundamento": "SHR-D02",
+    "agente": "sherlock",
+    "estado": "activa_v1"
+  },
+  "skill_execution_auditor": {
+    "id": "SHR-F10",
+    "fundamento": "SHR-D02",
+    "agente": "sherlock",
+    "estado": "activa_v1"
+  },
+  "critical_reasoning_auditor": {
+    "id": "SHR-F11",
+    "fundamento": "SHR-D03",
+    "agente": "sherlock",
+    "estado": "activa_v1"
+  },
+  "hypothesis_verification_engine": {
+    "id": "SHR-F12",
+    "fundamento": "SHR-D03",
+    "agente": "sherlock",
+    "estado": "activa_v1"
+  },
+  "contradiction_detection_engine": {
+    "id": "SHR-F13",
+    "fundamento": "SHR-D03",
+    "agente": "sherlock",
+    "estado": "activa_v1"
+  },
+  "assumption_challenger_engine": {
+    "id": "SHR-F14",
+    "fundamento": "SHR-D03",
+    "agente": "sherlock",
+    "estado": "activa_v1"
+  },
+  "logical_fallacy_detector": {
+    "id": "SHR-F15",
+    "fundamento": "SHR-D03",
+    "agente": "sherlock",
+    "estado": "activa_v1"
+  },
+  "adversarial_analysis_engine": {
+    "id": "SHR-F16",
+    "fundamento": "SHR-D04",
+    "agente": "moriarty",
+    "estado": "activa_v1"
+  },
+  "failure_scenario_simulator": {
+    "id": "SHR-F17",
+    "fundamento": "SHR-D04",
+    "agente": "moriarty",
+    "estado": "activa_v1"
+  },
+  "hidden_anomaly_detector": {
+    "id": "SHR-F18",
+    "fundamento": "SHR-D04",
+    "agente": "moriarty",
+    "estado": "activa_v1"
+  },
+  "vulnerability_discovery_engine": {
+    "id": "SHR-F19",
+    "fundamento": "SHR-D04",
+    "agente": "moriarty",
+    "estado": "activa_v1"
+  },
+  "conclusion_stress_tester": {
+    "id": "SHR-F20",
+    "fundamento": "SHR-D04",
+    "agente": "moriarty",
+    "estado": "activa_v1"
+  },
+  "evidence_collection_engine": {
+    "id": "SHR-F21",
+    "fundamento": "SHR-D05",
+    "agente": "watson",
+    "estado": "activa_v1"
+  },
+  "evidence_integrity_verifier": {
+    "id": "SHR-F22",
+    "fundamento": "SHR-D05",
+    "agente": "watson",
+    "estado": "activa_v1"
+  },
+  "execution_timeline_builder": {
+    "id": "SHR-F23",
+    "fundamento": "SHR-D05",
+    "agente": "watson",
+    "estado": "activa_v1"
+  },
+  "audit_trail_manager": {
+    "id": "SHR-F24",
+    "fundamento": "SHR-D05",
+    "agente": "watson",
+    "estado": "activa_v1"
+  },
+  "forensic_case_documenter": {
+    "id": "SHR-F25",
+    "fundamento": "SHR-D05",
+    "agente": "watson",
+    "estado": "activa_v1"
+  },
+  "forensic_report_generator": {
+    "id": "SHR-F26",
+    "fundamento": "SHR-D06",
+    "agente": "sherlock",
+    "estado": "activa_v1"
+  },
+  "severity_classification_engine": {
+    "id": "SHR-F27",
+    "fundamento": "SHR-D06",
+    "agente": "sherlock",
+    "estado": "activa_v1"
+  },
+  "corrective_recommendation_engine": {
+    "id": "SHR-F28",
+    "fundamento": "SHR-D06",
+    "agente": "sherlock",
+    "estado": "activa_v1"
+  },
+  "remediation_followup_engine": {
+    "id": "SHR-F29",
+    "fundamento": "SHR-D06",
+    "agente": "sherlock",
+    "estado": "activa_v1"
+  },
+  "cross_brain_investigation_engine": {
+    "id": "SHR-F30",
+    "fundamento": "SHR-D06",
+    "agente": "sherlock",
+    "estado": "activa_v1"
+  }
+}

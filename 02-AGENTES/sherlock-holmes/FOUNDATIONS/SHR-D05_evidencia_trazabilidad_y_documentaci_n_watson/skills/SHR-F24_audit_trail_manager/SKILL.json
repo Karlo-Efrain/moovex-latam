@@ -1,0 +1,19 @@
+{
+  "schema": "moovex.sherlock.skill.v1",
+  "skill_id": "SHR-F24",
+  "name": "audit_trail_manager",
+  "foundation_id": "SHR-D05",
+  "departamento": "Evidencia, trazabilidad y documentación — Watson",
+  "agente_responsable": "watson",
+  "description": "Mantiene un historial de investigaciones, hallazgos, cambios y conclusiones.",
+  "status": "activa_v1",
+  "implemented": true,
+  "entrypoint": "POST /investigar",
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "read_only_external": true,
+    "write_external": false,
+    "real_execution": false
+  }
+}

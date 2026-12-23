@@ -1,0 +1,12 @@
+{
+  "schema": "moovex.sherlock.permissions.v1",
+  "autoridad": "consultiva_investigativa_no_interventora",
+  "lectura": {
+    "http_health_otros_cerebros": true,
+    "logs_autorizados": ["dr-strange", "newton", "einstein", "sherlock-holmes"],
+    "systemd_show": ["moovex-moovnet.service", "moovex-einstein.service", "moovex-newton.service", "moovex-dr-strange.service", "moovex-sherlock.service"]
+  },
+  "escritura": {"propio_expediente_sqlite": true, "propios_logs": true, "otros_cerebros": false, "codigo": false, "archivos_ajenos": false},
+  "prohibido": ["detener", "suspender", "reiniciar", "modificar", "eliminar", "ejecutar_correcciones", "acceso_ilimitado"],
+  "real_execution": false
+}

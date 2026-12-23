@@ -1,0 +1,19 @@
+{
+  "schema": "moovex.sherlock.skill.v1",
+  "skill_id": "SHR-F09",
+  "name": "architecture_inspection_engine",
+  "foundation_id": "SHR-D02",
+  "departamento": "Auditoría tecnológica y de código",
+  "agente_responsable": "sherlock",
+  "description": "Inspecciona arquitecturas, servicios, puertos, conexiones y componentes.",
+  "status": "activa_v1",
+  "implemented": true,
+  "entrypoint": "POST /investigar",
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "read_only_external": true,
+    "write_external": false,
+    "real_execution": false
+  }
+}

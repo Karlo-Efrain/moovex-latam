@@ -1,0 +1,19 @@
+{
+  "schema": "moovex.sherlock.skill.v1",
+  "skill_id": "SHR-F14",
+  "name": "assumption_challenger_engine",
+  "foundation_id": "SHR-D03",
+  "departamento": "Inteligencia crítica y razonamiento",
+  "agente_responsable": "sherlock",
+  "description": "Cuestiona los supuestos utilizados para construir análisis y decisiones.",
+  "status": "activa_v1",
+  "implemented": true,
+  "entrypoint": "POST /investigar",
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "read_only_external": true,
+    "write_external": false,
+    "real_execution": false
+  }
+}

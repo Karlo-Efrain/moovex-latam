@@ -1,0 +1,9 @@
+cerebro: sherlock-holmes
+nombre: SHERLOCK HOLMES
+puerto: 5109
+version: 0.1.0
+fecha_creacion: 23-12-2026
+rol: Detective forense digital
+autoridad: consultiva_investigativa_no_interventora
+real_execution: false
+db: /home/opc/moovex-runtime/data/sherlock-holmes/expedientes.sqlite3

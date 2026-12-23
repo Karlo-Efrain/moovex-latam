@@ -1,0 +1,19 @@
+{
+  "schema": "moovex.sherlock.skill.v1",
+  "skill_id": "SHR-F29",
+  "name": "remediation_followup_engine",
+  "foundation_id": "SHR-D06",
+  "departamento": "Informes y seguimiento",
+  "agente_responsable": "sherlock",
+  "description": "Comprueba si las correcciones recomendadas fueron implementadas y solucionaron el problema.",
+  "status": "activa_v1",
+  "implemented": true,
+  "entrypoint": "POST /investigar",
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "read_only_external": true,
+    "write_external": false,
+    "real_execution": false
+  }
+}

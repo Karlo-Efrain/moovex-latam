@@ -1,0 +1,19 @@
+{
+  "schema": "moovex.sherlock.skill.v1",
+  "skill_id": "SHR-F28",
+  "name": "corrective_recommendation_engine",
+  "foundation_id": "SHR-D06",
+  "departamento": "Informes y seguimiento",
+  "agente_responsable": "sherlock",
+  "description": "Recomienda acciones correctivas y preventivas sin ejecutarlas autónomamente.",
+  "status": "activa_v1",
+  "implemented": true,
+  "entrypoint": "POST /investigar",
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "read_only_external": true,
+    "write_external": false,
+    "real_execution": false
+  }
+}

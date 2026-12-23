@@ -1,0 +1,19 @@
+{
+  "schema": "moovex.sherlock.skill.v1",
+  "skill_id": "SHR-F11",
+  "name": "critical_reasoning_auditor",
+  "foundation_id": "SHR-D03",
+  "departamento": "Inteligencia crítica y razonamiento",
+  "agente_responsable": "sherlock",
+  "description": "Cuestiona razonamientos, argumentos y conclusiones de los cerebros.",
+  "status": "activa_v1",
+  "implemented": true,
+  "entrypoint": "POST /investigar",
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "read_only_external": true,
+    "write_external": false,
+    "real_execution": false
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "schema": "moovex.sherlock.functions.v1",
+  "cerebro": "sherlock-holmes",
+  "nombre": "SHERLOCK HOLMES",
+  "version": "0.1.0",
+  "estado": "ACTIVO_V1",
+  "fecha_creacion": "2026-12-23",
+  "puerto": 5109,
+  "autoridad": "consultiva_investigativa_no_interventora",
+  "total": 30,
+  "departamentos": [
+    {
+      "id": "SHR-D01",
+      "nombre": "Investigación forense digital",
+      "agente": "sherlock",
+      "funciones": [
+        {"id": "SHR-F01", "nombre": "digital_forensics_engine", "descripcion": "Investiga incidentes digitales, reconstruye acontecimientos y recopila evidencias técnicas.", "estado": "activa_v1"},
+        {"id": "SHR-F02", "nombre": "execution_trace_analyzer", "descripcion": "Sigue las trazas de ejecución de tareas entre cerebros, agentes, herramientas y servicios.", "estado": "activa_v1"},
+        {"id": "SHR-F03", "nombre": "error_investigation_engine", "descripcion": "Investiga errores, excepciones, fallos y comportamientos inesperados.", "estado": "activa_v1"},
+        {"id": "SHR-F04", "nombre": "root_cause_investigation", "descripcion": "Reconstruye las causas raíz de los incidentes mediante evidencias y análisis causal.", "estado": "activa_v1"},
+        {"id": "SHR-F05", "nombre": "incident_reconstruction_engine", "descripcion": "Reconstruye cronológicamente cómo se produjo un incidente y qué componentes participaron.", "estado": "activa_v1"}
+      ]
+    },
+    {
+      "id": "SHR-D02",
+      "nombre": "Auditoría tecnológica y de código",
+      "agente": "sherlock",
+      "funciones": [
+        {"id": "SHR-F06", "nombre": "ecosystem_audit_engine", "descripcion": "Audita integralmente todo el ecosistema tecnológico.", "estado": "activa_v1"},
+        {"id": "SHR-F07", "nombre": "brain_audit_engine", "descripcion": "Examina individualmente cualquier cerebro que solicite una auditoría.", "estado": "activa_v1"},
+        {"id": "SHR-F08", "nombre": "code_forensics_analyzer", "descripcion": "Examina código fuente, estructura, lógica, dependencias y posibles defectos.", "estado": "activa_v1"},
+        {"id": "SHR-F09", "nombre": "architecture_inspection_engine", "descripcion": "Inspecciona arquitecturas, servicios, puertos, conexiones y componentes.", "estado": "activa_v1"},
+        {"id": "SHR-F10", "nombre": "skill_execution_auditor", "descripcion": "Investiga cómo se ejecutan los skills y detecta fallas de implementación o comportamiento.", "estado": "activa_v1"}
+      ]
+    },
+    {
+      "id": "SHR-D03",
+      "nombre": "Inteligencia crítica y razonamiento",
+      "agente": "sherlock",
+      "funciones": [
+        {"id": "SHR-F11", "nombre": "critical_reasoning_auditor", "descripcion": "Cuestiona razonamientos, argumentos y conclusiones de los cerebros.", "estado": "activa_v1"},
+        {"id": "SHR-F12", "nombre": "hypothesis_verification_engine", "descripcion": "Examina hipótesis y comprueba si están respaldadas por evidencias.", "estado": "activa_v1"},
+        {"id": "SHR-F13", "nombre": "contradiction_detection_engine", "descripcion": "Detecta contradicciones entre datos, instrucciones, razonamientos y resultados.", "estado": "activa_v1"},
+        {"id": "SHR-F14", "nombre": "assumption_challenger_engine", "descripcion": "Cuestiona los supuestos utilizados para construir análisis y decisiones.", "estado": "activa_v1"},
+        {"id": "SHR-F15", "nombre": "logical_fallacy_detector", "descripcion": "Detecta errores de razonamiento y falacias lógicas.", "estado": "activa_v1"}
+      ]
+    },
+    {
+      "id": "SHR-D04",
+      "nombre": "Investigación adversarial — Moriarty",
+      "agente": "moriarty",
+      "funciones": [
+        {"id": "SHR-F16", "nombre": "adversarial_analysis_engine", "descripcion": "Ataca intelectualmente las conclusiones para encontrar sus debilidades.", "estado": "activa_v1"},
+        {"id": "SHR-F17", "nombre": "failure_scenario_simulator", "descripcion": "Construye escenarios hipotéticos donde los sistemas o estrategias pueden fracasar.", "estado": "activa_v1"},
+        {"id": "SHR-F18", "nombre": "hidden_anomaly_detector", "descripcion": "Busca anomalías poco evidentes que podrían pasar inadvertidas en auditorías convencionales.", "estado": "activa_v1"},
+        {"id": "SHR-F19", "nombre": "vulnerability_discovery_engine", "descripcion": "Investiga vulnerabilidades técnicas, configuraciones inseguras y debilidades estructurales.", "estado": "activa_v1"},
+        {"id": "SHR-F20", "nombre": "conclusion_stress_tester", "descripcion": "Somete las conclusiones a pruebas de resistencia para determinar si realmente se sostienen.", "estado": "activa_v1"}
+      ]
+    },
+    {
+      "id": "SHR-D05",
+      "nombre": "Evidencia, trazabilidad y documentación — Watson",
+      "agente": "watson",
+      "funciones": [
+        {"id": "SHR-F21", "nombre": "evidence_collection_engine", "descripcion": "Recopila evidencias, registros, archivos, resultados y datos relevantes.", "estado": "activa_v1"},
+        {"id": "SHR-F22", "nombre": "evidence_integrity_verifier", "descripcion": "Comprueba la integridad, procedencia y consistencia de las evidencias.", "estado": "activa_v1"},
+        {"id": "SHR-F23", "nombre": "execution_timeline_builder", "descripcion": "Construye cronologías de las ejecuciones e incidentes investigados.", "estado": "activa_v1"},
+        {"id": "SHR-F24", "nombre": "audit_trail_manager", "descripcion": "Mantiene un historial de investigaciones, hallazgos, cambios y conclusiones.", "estado": "activa_v1"},
+        {"id": "SHR-F25", "nombre": "forensic_case_documenter", "descripcion": "Organiza los expedientes de investigación y documenta sus resultados.", "estado": "activa_v1"}
+      ]
+    },
+    {
+      "id": "SHR-D06",
+      "nombre": "Informes y seguimiento",
+      "agente": "sherlock",
+      "funciones": [
+        {"id": "SHR-F26", "nombre": "forensic_report_generator", "descripcion": "Elabora informes forenses con evidencias, hallazgos y conclusiones.", "estado": "activa_v1"},
+        {"id": "SHR-F27", "nombre": "severity_classification_engine", "descripcion": "Clasifica los hallazgos según su gravedad, impacto y probabilidad.", "estado": "activa_v1"},
+        {"id": "SHR-F28", "nombre": "corrective_recommendation_engine", "descripcion": "Recomienda acciones correctivas y preventivas sin ejecutarlas autónomamente.", "estado": "activa_v1"},
+        {"id": "SHR-F29", "nombre": "remediation_followup_engine", "descripcion": "Comprueba si las correcciones recomendadas fueron implementadas y solucionaron el problema.", "estado": "activa_v1"},
+        {"id": "SHR-F30", "nombre": "cross_brain_investigation_engine", "descripcion": "Investiga problemas que involucran simultáneamente a varios cerebros.", "estado": "activa_v1"}
+      ]
+    }
+  ]
+}

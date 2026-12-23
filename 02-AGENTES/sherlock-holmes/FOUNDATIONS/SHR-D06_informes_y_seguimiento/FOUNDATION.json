@@ -1,0 +1,9 @@
+{
+  "schema": "moovex.sherlock.foundation.v1",
+  "id": "SHR-D06",
+  "cerebro": "sherlock-holmes",
+  "nombre": "Informes y seguimiento",
+  "agente": "sherlock",
+  "funciones": 5,
+  "estado": "ACTIVO_V1"
+}

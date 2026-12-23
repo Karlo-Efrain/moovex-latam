@@ -1,0 +1,19 @@
+{
+  "schema": "moovex.sherlock.skill.v1",
+  "skill_id": "SHR-F10",
+  "name": "skill_execution_auditor",
+  "foundation_id": "SHR-D02",
+  "departamento": "Auditoría tecnológica y de código",
+  "agente_responsable": "sherlock",
+  "description": "Investiga cómo se ejecutan los skills y detecta fallas de implementación o comportamiento.",
+  "status": "activa_v1",
+  "implemented": true,
+  "entrypoint": "POST /investigar",
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "read_only_external": true,
+    "write_external": false,
+    "real_execution": false
+  }
+}

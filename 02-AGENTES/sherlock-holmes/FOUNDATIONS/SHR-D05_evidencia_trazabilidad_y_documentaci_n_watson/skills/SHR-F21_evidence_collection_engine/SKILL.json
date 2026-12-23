@@ -1,0 +1,19 @@
+{
+  "schema": "moovex.sherlock.skill.v1",
+  "skill_id": "SHR-F21",
+  "name": "evidence_collection_engine",
+  "foundation_id": "SHR-D05",
+  "departamento": "Evidencia, trazabilidad y documentación — Watson",
+  "agente_responsable": "watson",
+  "description": "Recopila evidencias, registros, archivos, resultados y datos relevantes.",
+  "status": "activa_v1",
+  "implemented": true,
+  "entrypoint": "POST /investigar",
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "read_only_external": true,
+    "write_external": false,
+    "real_execution": false
+  }
+}
