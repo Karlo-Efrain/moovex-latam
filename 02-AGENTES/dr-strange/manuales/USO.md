@@ -142,3 +142,7 @@ Antes de una consulta costosa: `POST /presupuesto` con `objetivo` y `herramienta
 ### Autenticación para escritura
 
 Toda llamada a `gestionar_aprendizaje` por `/invocar` requiere header `Authorization: Bearer <token>`. Registro/propuesta/seguimiento con token de operador; revisión con token humano o Einstein. Ver `docs/AUTENTICACION.md`.
+
+## Costos monetarios
+
+`curl -sS http://127.0.0.1:5108/costos` devuelve tarifas, costo estimado diario y por modelo. El costo está en USD, tarifa versionada. Ver docs/COSTOS_MONETARIOS.md.

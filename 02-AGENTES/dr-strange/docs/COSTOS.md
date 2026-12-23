@@ -1,5 +1,7 @@
 # Gobernanza de costos — DR-STRANGE
 
+**Actualización 2026-12-23:** además de tokens, el libro ya registra costo USD estimado por proveedor/modelo con tarifas versionadas. Ver `COSTOS_MONETARIOS.md` y `GET /costos`.
+
 **Estado:** desplegado el 2026-12-23.  
 **Objetivo:** limitar el gasto de tokens sin recortar respuestas ni romper el funcionamiento normal.
 
@@ -100,7 +102,7 @@ por debajo del 20% sin medir antes el gasto real.
 ## Verificación realizada
 
 - Prueba real: una consulta con solo `listar_skills` y autorización de 60.000
-  consumió **3.332 tokens**, respondió correctamente que había 31 skills activas en ese momento y
+  consumió **3.332 tokens**, respondió correctamente que hay 31 skills activas y
   dejó `reserva_final:15000`.
 - Prueba con autorización de 1 token: `E_PRESUPUESTO` antes de llamar al LLM;
   el contador diario quedó idéntico (3.332 → 3.332).

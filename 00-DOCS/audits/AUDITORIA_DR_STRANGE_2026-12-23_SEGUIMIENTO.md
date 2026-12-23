@@ -164,3 +164,15 @@
 - **Límite:** no hay OAuth/login, rotación automática ni auditoría de tokens; el piloto anterior fue revisado antes de esta capa bajo instrucción explícita del usuario. Hay que mantener el servicio en red local/TLS externo.
 
 Índice estimado tras autenticación: **~85,1%** (seguridad/observabilidad 85→90; resto igual). P1 sigue pendiente en costos monetarios y formalización CORE.
+
+## Actualización: costos monetarios por proveedor/modelo
+
+- **Tarifas versionadas:** `config/precios_llm.json` versión `2026-12-23.1`, fuentes públicas oficiales consultadas 2026-12-23.
+- **Modelos:** Gemini 3.5 Flash-Lite $0.30/$2.50 por millón input/output; GPT-6 Luna corto $0.10/$0.50 y largo >272k $0.20/$0.75; Groq GPT-OSS 120B $0.33/$0.71. Cached input incluido; el descuento solo se aplica si el proveedor reporta `cached_tokens`.
+- **Ledger:** columnas `cached_tokens`, `costo_usd`, `tarifa_version`, `tarifa_encontrada`, `tarifa_aplicada_json`; migración de base existente y backfill de históricos.
+- **Verificación real:** 8 eventos históricos migrados; 8 cotizados, 0 sin tarifa; costo estimado del día USD 0,005022 (Gemini USD0,004603; OpenAI USD0,000419).
+- **API:** `GET /costos`; `/metrics.costos` incluye versión, costo USD diario y desglose por modelo; `presupuesto` por respuesta incluye costo estimado, tokens cacheados y llamadas sin tarifa.
+- **Límite:** tarifas estándar de lista, sin impuestos/descuentos; todavía falta presupuesto diario USD, conciliación con facturación real y verificación completa de tokens cacheados por proveedor.
+- **Suite:** 80 pruebas. Migración probada desde esquema antiguo.
+
+Índice estimado tras costos monetarios: **~86,2%** (gobernanza de costos 85→92; resto igual). P1 sigue abierto en presupuesto/conciliación monetaria y formalización CORE.

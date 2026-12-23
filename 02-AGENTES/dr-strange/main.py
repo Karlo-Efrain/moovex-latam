@@ -117,7 +117,8 @@ def metrics():
         cadena = []
     try:
         from motor import costos
-        costo = {"limites": costos.configuracion(), "hoy": costos.resumen_diario()}
+        costo = costos.estado_costos()
+        costo["limites"] = costos.configuracion()
     except Exception as exc:
         costo = {"error": "%s: %s" % (type(exc).__name__, exc)}
     try:
@@ -153,6 +154,21 @@ def listar_alertas(estado: Optional[str] = None, limite: int = 100):
         return JSONResponse(status_code=500,
                             content={"status": "error",
                                      "error": {"code": "E_ALERTAS",
+                                               "detail": "%s: %s" % (type(exc).__name__, exc)}})
+
+
+@app.get("/costos")
+def estado_costos():
+    """Costo estimado en USD, tarifas versionadas y desglose por modelo."""
+    try:
+        from motor import costos
+        data = costos.estado_costos()
+        data["limites"] = costos.configuracion()
+        return {"status": "ok", "cerebro": "dr-strange", **data}
+    except Exception as exc:
+        return JSONResponse(status_code=500,
+                            content={"status": "error",
+                                     "error": {"code": "E_COSTOS",
                                                "detail": "%s: %s" % (type(exc).__name__, exc)}})
 
 

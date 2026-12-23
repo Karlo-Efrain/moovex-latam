@@ -140,6 +140,10 @@ def _llamar_proveedor(prov: dict, messages: list[dict],
         return {"ok": False, "error": "sin choices", "tipo": "empty"}
     msg = choices[0].get("message", {})
     usage = data.get("usage") or {}
+    prompt_details = usage.get("prompt_tokens_details") or {}
+    cached_tokens = prompt_details.get("cached_tokens")
+    if cached_tokens is None:
+        cached_tokens = usage.get("cached_tokens", 0)
     return {"ok": True,
             "proveedor": prov["proveedor"],
             "modelo": prov["modelo"],
@@ -147,7 +151,8 @@ def _llamar_proveedor(prov: dict, messages: list[dict],
             "tool_calls": msg.get("tool_calls") or [],
             "usage": {"prompt_tokens": usage.get("prompt_tokens", 0),
                       "completion_tokens": usage.get("completion_tokens", 0),
-                      "total_tokens": usage.get("total_tokens", 0)},
+                      "total_tokens": usage.get("total_tokens", 0),
+                      "cached_tokens": int(cached_tokens or 0)},
             "latencia_ms": latencia_ms}
 
 

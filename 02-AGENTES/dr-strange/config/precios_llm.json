@@ -1,0 +1,38 @@
+{
+  "version": "2026-12-23.1",
+  "moneda": "USD",
+  "unidad": "USD por 1 millón de tokens",
+  "tipo_tarifa": "public_list_price_standard_short_context",
+  "consultado": "2026-12-23",
+  "nota": "Tarifas públicas de lista estándar; no incluyen impuestos, descuentos negociados, batch, flex, fast, prioridad ni recargos regionales. Los tokens cacheados solo se descuentan si el proveedor informa cached_tokens.",
+  "modelos": {
+    "gemini|gemini-3.5-flash-lite": {
+      "proveedor": "gemini",
+      "modelo": "gemini-3.5-flash-lite",
+      "input_por_millon": 0.30,
+      "output_por_millon": 2.50,
+      "cached_input_por_millon": 0.03,
+      "fuente_url": "https://aistudio.google.com/docs/models/gemini-3.5-flash-lite"
+    },
+    "openai|gpt-6-luna": {
+      "proveedor": "openai",
+      "modelo": "gpt-6-luna",
+      "input_por_millon": 0.10,
+      "output_por_millon": 0.50,
+      "cached_input_por_millon": 0.01,
+      "long_context_umbral_tokens": 272000,
+      "input_largo_por_millon": 0.20,
+      "output_largo_por_millon": 0.75,
+      "cached_input_largo_por_millon": 0.02,
+      "fuente_url": "https://developers.openai.com/api/docs/pricing"
+    },
+    "groq|openai/gpt-oss-120b": {
+      "proveedor": "groq",
+      "modelo": "openai/gpt-oss-120b",
+      "input_por_millon": 0.33,
+      "output_por_millon": 0.71,
+      "cached_input_por_millon": 0.17,
+      "fuente_url": "https://console.groq.com/docs/model/openai/gpt-oss-120b"
+    }
+  }
+}

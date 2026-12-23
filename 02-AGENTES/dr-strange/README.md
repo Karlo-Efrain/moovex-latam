@@ -172,3 +172,7 @@ El workflow `.github/workflows/dr-strange-tests.yml` ejecuta en GitHub Actions l
 ## Autenticación de gobernanza
 
 Las escrituras de `gestionar_aprendizaje` por `/invocar` requieren `Authorization: Bearer <token>` y roles derivados del token: operador, revisor humano o revisor Einstein. Lecturas y consultas normales siguen abiertas. Tokens solo en `/etc/moovex-dr-strange.env`. Ver `docs/AUTENTICACION.md`.
+
+## Costos monetarios
+
+`GET /costos` y `/metrics.costos` muestran costo USD estimado por proveedor/modelo con tarifa versionada `config/precios_llm.json`. 8 eventos históricos migrados; USD0.005022 estimados. Ver `docs/COSTOS_MONETARIOS.md`. Falta presupuesto USD y conciliación con facturas.
