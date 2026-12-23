@@ -60,8 +60,8 @@ Es una plataforma funcional y defendible para análisis financiero asistido y co
 7. **No hay contador persistente de tokens por solicitud.**  
    `logs/llm.jsonl` registra tokens por intento de proveedor, pero no hay `request_id` que agrupe las rondas de una consulta ni un resumen acumulado diario/mensual. El `usage_total` se pierde para el cliente salvo que lo guarde. No se puede auditar cuánto consumió una consulta con varias herramientas tras reinicio.
 
-8. **`moovex-scheduler.service` está inactivo.**  
-   No hay ejecución programada de tareas de revisión/aprendizaje continuo. Si se espera que el cerebro evalúe resultados o investigaciones periódicamente, esa capa no está operando.
+8. **Corrección posterior: el scheduler sí tiene timer activo.**  
+   `moovex-scheduler.service` aparece `inactive` porque es un servicio oneshot; `moovex-scheduler.timer` está `active` y lo dispara cada 5 minutos (última ejecución 15:40:13, próxima 15:45:00). No es una brecha de scheduler inactivo. Queda por verificar qué tareas de aprendizaje/revisión continua están registradas en él.
 
 9. **Endurecimiento systemd insuficiente en el servicio del cerebro.**  
    `moovex-dr-strange.service` tiene `NoNewPrivileges=no`, `PrivateTmp=no`, `ProtectSystem=no`, `ProtectHome=no`. El bot paper sí tiene `NoNewPrivileges=yes` y `PrivateTmp=yes`. No es una brecha crítica por sí sola, pero sí una brecha de defensa en profundidad.
@@ -108,7 +108,7 @@ Es una plataforma funcional y defendible para análisis financiero asistido y co
 5. Instalar DRS-12/13/14 con especificaciones completas originales.
 6. Implementar Financial Memory / Decision Logger y hacer que el bot alimente resultados al cerebro.
 7. Implementar presupuesto de tokens y contabilidad persistente.
-8. Activar o retirar formalmente el scheduler; si se activa, tareas de revisión semanal/mensual con costos controlados.
+8. Revisar las tareas registradas en el scheduler activo y añadir revisiones de aprendizaje con costos controlados cuando corresponda.
 9. Añadir pruebas de integración HTTP con LLM simulado y restauración de DB/logs.
 
 ### Prioridad 2 — madurez premium

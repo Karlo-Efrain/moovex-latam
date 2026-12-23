@@ -1,6 +1,6 @@
 # Manual de uso — DR-STRANGE
 
-> El catálogo vigente es el `README.md` de la raíz: 22 poderes (7 base + `historico_activos` + 14 conectores en `poderes/datos/`).
+> El catálogo vigente es el `README.md` de la raíz: 23 poderes (8 base + `historico_activos` + 14 conectores en `poderes/datos/`).
 
 ## Arranque
 
@@ -78,6 +78,13 @@ Devuelve totales de decisiones, errores, tokens registrados, últimas decisiones
 Se alimenta automáticamente al llamar `consultar_llm` o `ejecutar_skill`. Cada respuesta incluye `request_id` para trazabilidad.
 La memoria vive en `/home/opc/moovex-runtime/data/dr-strange/memoria.sqlite3` y no se versiona en el repositorio.
 No es aprendizaje automático ni evaluación causal: es un registro de memoria de decisiones v1.
+
+### `gestionar_aprendizaje` (aprendizaje gobernado, escritura controlada)
+No está entre las herramientas automáticas del LLM. Se llama por `/invocar` con `accion`:
+`registrar_resultado`, `registrar_evaluacion`, `revisar_evaluacion`, `proponer_leccion`, `revisar_leccion`, `programar_seguimiento`, `cerrar_seguimiento`.
+Una asociación no se valida como causal; una evaluación debe tener contrafactual, supuestos y notas de revisión.
+Una lección aprobada queda `aprobada_para_experimentacion` y **no se aplica** a skills, prompts ni bot. Un seguimiento vencido se informa como vencido y no se cierra solo.
+Ejemplo completo y esquema: `docs/APRENDIZAJE_GOBERNADO.md`.
 
 ### `consultar_llm` (motor Gemini)
 ```bash

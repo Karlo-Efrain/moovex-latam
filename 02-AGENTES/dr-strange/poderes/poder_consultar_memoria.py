@@ -26,11 +26,17 @@ def poder_consultar_memoria(params):
         return C._error("E_INVALID", "tipo debe ser texto")
     if request_id is not None and not isinstance(request_id, str):
         return C._error("E_INVALID", "request_id debe ser texto")
+    incluir_aprendizaje = params.get("incluir_aprendizaje", True)
+    if not isinstance(incluir_aprendizaje, bool):
+        return C._error("E_INVALID", "incluir_aprendizaje debe ser booleano")
     try:
         from motor import memoria
         data = memoria.consultar(limite=limite, tipo=tipo, request_id=request_id)
         data["tipo_reporte"] = "memoria_decisiones_v1"
         data["modo"] = "solo_lectura"
+        if incluir_aprendizaje:
+            from motor import aprendizaje
+            data["aprendizaje"] = aprendizaje.consultar(limite=min(limite, 20))["memoria_aprendizaje"]
         return C._ok(data)
     except Exception as exc:
         return C._error("E_MEMORY", "%s: %s" % (type(exc).__name__, exc))

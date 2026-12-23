@@ -43,7 +43,7 @@
 - **Gobernanza de costos**: previsión de tokens, autorización por presupuesto, selección de herramientas por solicitud y corte de gasto sigue sin implementarse.
 - **12 servicios transversales CORE**: siguen `PLANIFICADO` y no existen como módulos activos.
 - **Alertas**: no hay Alert Engine ni alertas operativas de E_LLM/fallbacks automáticos.
-- **Scheduler**: `moovex-scheduler.service` sigue inactivo.
+- **Scheduler**: corrección: `moovex-scheduler.service` es oneshot e `inactive` es normal; `moovex-scheduler.timer` está `active` y se dispara cada 5 minutos.
 - **Hardening**: `moovex-dr-strange.service` conserva `NoNewPrivileges=no` y `PrivateTmp=no`.
 
 ## Porcentajes actualizados
@@ -62,3 +62,15 @@
 | **Índice global ponderado** | **100%** | **≈58,1%** | **≈64,9%** |
 
 **Lectura:** de ~58% a ~65% tras corregir salud/métricas, activar CI y crear la primera memoria trazable. El salto grande a 100% sigue dependiendo de gobernanza de costos, memoria/feedback causal completo, cobertura DRS-12/13/14 y los servicios CORE.
+
+## Actualización: aprendizaje gobernado v1
+
+- **Poder 23:** `gestionar_aprendizaje` (fuera del tool-calling automático).
+- **Tablas:** resultados, evaluaciones_causales, lecciones, aprendizaje_eventos en la memoria SQLite runtime.
+- **Flujo:** resultado vinculado a request → evaluación con contrafactual/supuestos/confounders → revisión por humano/Einstein → lección propuesta → aprobación solo para experimentación.
+- **Reglas duras:** asociación no validable como causal; validación exige notas; lección solo desde evaluación validada; aprobar NO activa ni aplica cambios a skills/prompts/bot.
+- **Estado producción:** tablas aprendizaje en cero; el framework está listo, falta ingresar y revisar resultados reales.
+- **Suite:** 41 tests pasan; /health/detalle n=23; /poderes incluye gestionar_aprendizaje.
+- **Corrección scheduler:** timer activo cada5min; servicio oneshot inactivo es normal.
+
+Índice estimado tras esta capa: ~66.9% (memoria 25→45, resto igual). El avance es de infraestructura causal auditable; no de causalidad demostrada.
