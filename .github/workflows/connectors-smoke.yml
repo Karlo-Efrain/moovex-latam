@@ -1,0 +1,41 @@
+name: Connector Smoke
+
+on:
+  push:
+    paths:
+      - "02-AGENTES/dr-strange/poderes/datos/**"
+      - "02-AGENTES/dr-strange/TESTS/VALIDATION/smoke_conectores.py"
+      - ".github/workflows/connectors-smoke.yml"
+  pull_request:
+    paths:
+      - "02-AGENTES/dr-strange/poderes/datos/**"
+      - "02-AGENTES/dr-strange/TESTS/VALIDATION/smoke_conectores.py"
+      - ".github/workflows/connectors-smoke.yml"
+  schedule:
+    # Lunes 15:17 UTC; verifica que las fuentes públicas sigan respondiendo.
+    - cron: "17 15 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  connector-smoke:
+    runs-on: [self-hosted, Linux, ARM64]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Smoke test de los 14 conectores públicos
+        working-directory: ${{ github.workspace }}
+        run: |
+          python3 02-AGENTES/dr-strange/TESTS/VALIDATION/smoke_conectores.py \
+            --json-out smoke-conectores.json
+
+      - name: Subir reporte
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: connector-smoke-report
+          path: ${{ github.workspace }}/smoke-conectores.json
+          if-no-files-found: warn

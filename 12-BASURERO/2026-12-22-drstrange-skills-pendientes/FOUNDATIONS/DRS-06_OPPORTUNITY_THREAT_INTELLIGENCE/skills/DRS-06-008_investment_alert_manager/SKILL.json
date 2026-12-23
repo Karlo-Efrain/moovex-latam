@@ -1,0 +1,29 @@
+{
+  "skill_id": "DRS-06-008",
+  "name": "investment_alert_manager",
+  "foundation_id": "DRS-06",
+  "foundation": "OPPORTUNITY_THREAT_INTELLIGENCE",
+  "purpose": "investment_alert_manager (fundamento DRS-06: Deteccion de Oportunidades y Amenazas Financieras)",
+  "inputs": [
+    "datos_de_mercado",
+    "datos_de_fundamento"
+  ],
+  "dependencies": [],
+  "outputs": [
+    "resultado_estructurado",
+    "nivel_confianza",
+    "fuentes_utilizadas",
+    "limitaciones"
+  ],
+  "validation_required": true,
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  },
+  "logging": true,
+  "version": "1.0.0",
+  "status": "pendiente_de_especificacion",
+  "spec_status": "pendiente",
+  "implemented": false
+}

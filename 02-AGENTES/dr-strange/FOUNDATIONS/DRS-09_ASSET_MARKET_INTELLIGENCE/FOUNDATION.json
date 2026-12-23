@@ -11,20 +11,10 @@
     "Mantener ficha normalizada de inteligencia de cada activo"
   ],
   "skills": [
-    "financial_asset_research",
-    "stock_fundamental_analysis",
-    "equity_valuation_engine",
-    "bond_market_analysis",
-    "fixed_income_analyzer",
-    "crypto_asset_research",
-    "forex_asset_analyzer",
-    "commodities_asset_research",
-    "etf_research_analyzer",
-    "derivatives_instrument_analyzer",
-    "asset_comparison_engine",
-    "asset_risk_profile_generator"
+    "technical_market_intelligence_price_structure",
+    "trend_chart_market_cycle_intelligence"
   ],
-  "n_skills": 12,
+  "n_skills": 2,
   "directorio": "FOUNDATIONS/DRS-09_ASSET_MARKET_INTELLIGENCE",
   "reportes": [
     "DRS-R09"
@@ -40,5 +30,6 @@
     "analysis": true,
     "simulation": true,
     "real_execution": false
-  }
+  },
+  "estado": "activo"
 }

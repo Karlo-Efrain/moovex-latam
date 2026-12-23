@@ -1,5 +1,7 @@
 # Manual de uso — DR-STRANGE
 
+> El catálogo vigente es el `README.md` de la raíz: 21 poderes (6 base + `historico_activos` + 14 conectores en `poderes/datos/`).
+
 ## Arranque
 
 ```
@@ -44,6 +46,26 @@ curl -X POST localhost:5108/invocar -H 'Content-Type: application/json' \
   -d '{"nombre":"listar_skills","args":{"fundamento_id":"DRS-08"}}'
 ```
 
+### `consultar_investigacion` (solo lectura)
+```bash
+# índice compacto de hipótesis
+curl -X POST localhost:5108/invocar -H 'Content-Type: application/json' \
+  -d '{"nombre":"consultar_investigacion","args":{}}'
+
+# búsqueda o filtros opcionales
+curl -X POST localhost:5108/invocar -H 'Content-Type: application/json' \
+  -d '{"nombre":"consultar_investigacion","args":{"q":"ventanas"}}'
+curl -X POST localhost:5108/invocar -H 'Content-Type: application/json' \
+  -d '{"nombre":"consultar_investigacion","args":{"estado":"partially_refuted"}}'
+
+# ficha completa con evidencia
+curl -X POST localhost:5108/invocar -H 'Content-Type: application/json' \
+  -d '{"nombre":"consultar_investigacion","args":{"id":"H-BTC-VENTANAS-HORARIAS-001"}}'
+```
+Devuelve `id`, título, resumen, estado epistémico, evidencia y restricciones de uso.
+Siempre incluye `es_hecho_validado: false`; no modifica `RESEARCH`, no ejecuta skills y nunca
+convierte una hipótesis en regla o señal. Filtros: `id`, `q`, `estado`, `propietario`, `tipo`.
+
 ### `consultar_llm` (motor Gemini)
 ```bash
 curl -X POST localhost:5108/invocar -H 'Content-Type: application/json' \
@@ -51,6 +73,8 @@ curl -X POST localhost:5108/invocar -H 'Content-Type: application/json' \
 ```
 Opciones: `usar_cache` (default `true`, cache 24h en `data/llm_cache/`),
 `sistema` (sobrescribe el prompt de `prompts/system_dr_strange.txt`).
+
+Además acepta `usar_herramientas=true` para activar tool-calling de solo lectura (máximo 4 rondas). Las herramientas permitidas son: `consultar_investigacion`, `listar_skills`, `listar_fundamentos`, `estado_fundamento`, `historico_activos`, `datos_binance`, `datos_coingecko`, `datos_treasury` y `datos_sec`. `/objetivo`, `/task` y `ejecutar_skill` (por defecto `usar_herramientas=true`) las activan automáticamente. Las llamadas con herramientas no usan caché y devuelven `herramientas_usadas`, `rondas_llm` y `usage_total`. Sin la bandera, el flujo directo no cambia.
 
 Respuesta:
 ```json

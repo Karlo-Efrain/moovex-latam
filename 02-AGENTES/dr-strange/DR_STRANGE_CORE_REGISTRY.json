@@ -5,62 +5,86 @@
     {
       "nombre": "Financial Memory",
       "responsabilidad": "Historial de analisis, escenarios y decisiones (NO almacena claves privadas ni credenciales).",
-      "directorio": "CORE/FINANCIAL_MEMORY"
+      "directorio": "CORE/FINANCIAL_MEMORY",
+      "estado": "PLANIFICADO",
+      "implementado": false
     },
     {
       "nombre": "Knowledge Engine",
       "responsabilidad": "Base de conocimiento financiero.",
-      "directorio": "CORE/KNOWLEDGE_ENGINE"
+      "directorio": "CORE/KNOWLEDGE_ENGINE",
+      "estado": "PLANIFICADO",
+      "implementado": false
     },
     {
       "nombre": "Data Quality Engine",
       "responsabilidad": "Verificacion de datos y fuentes.",
-      "directorio": "SHARED_SERVICES/DATA_QUALITY"
+      "directorio": "SHARED_SERVICES/DATA_QUALITY",
+      "estado": "PLANIFICADO",
+      "implementado": false
     },
     {
       "nombre": "Reasoning Engine",
       "responsabilidad": "Integracion y evaluacion de hallazgos.",
-      "directorio": "CORE/REASONING_ENGINE"
+      "directorio": "CORE/REASONING_ENGINE",
+      "estado": "PLANIFICADO",
+      "implementado": false
     },
     {
       "nombre": "Correlation Engine",
       "responsabilidad": "Relaciones entre mercados y activos.",
-      "directorio": "SHARED_SERVICES/CORRELATION_ENGINE"
+      "directorio": "SHARED_SERVICES/CORRELATION_ENGINE",
+      "estado": "PLANIFICADO",
+      "implementado": false
     },
     {
       "nombre": "Alert Engine",
       "responsabilidad": "Alertas y notificaciones.",
-      "directorio": "SHARED_SERVICES/ALERT_ENGINE"
+      "directorio": "SHARED_SERVICES/ALERT_ENGINE",
+      "estado": "PLANIFICADO",
+      "implementado": false
     },
     {
       "nombre": "Decision Logger",
       "responsabilidad": "Registro de recomendaciones y autorizaciones.",
-      "directorio": "CORE/DECISION_ENGINE"
+      "directorio": "CORE/DECISION_ENGINE",
+      "estado": "PLANIFICADO",
+      "implementado": false
     },
     {
       "nombre": "Model Registry",
       "responsabilidad": "Versiones de modelos cuantitativos.",
-      "directorio": "SHARED_SERVICES/MODEL_REGISTRY"
+      "directorio": "SHARED_SERVICES/MODEL_REGISTRY",
+      "estado": "PLANIFICADO",
+      "implementado": false
     },
     {
       "nombre": "Skill Registry",
       "responsabilidad": "Inventario y dependencias de skills.",
-      "directorio": "SHARED_SERVICES/SKILL_REGISTRY"
+      "directorio": "SHARED_SERVICES/SKILL_REGISTRY",
+      "estado": "PLANIFICADO",
+      "implementado": false
     },
     {
       "nombre": "Audit Engine",
       "responsabilidad": "Trazabilidad y verificacion.",
-      "directorio": "SECURITY/AUDIT_LOGS"
+      "directorio": "SECURITY/AUDIT_LOGS",
+      "estado": "PLANIFICADO",
+      "implementado": false
     },
     {
       "nombre": "Security Engine",
       "responsabilidad": "Proteccion de credenciales y permisos.",
-      "directorio": "SHARED_SERVICES/SECURITY_ENGINE"
+      "directorio": "SHARED_SERVICES/SECURITY_ENGINE",
+      "estado": "PLANIFICADO",
+      "implementado": false
     },
     {
       "nombre": "Report Engine",
       "responsabilidad": "Generacion de informes.",
-      "directorio": "SHARED_SERVICES/REPORT_ENGINE"
+      "directorio": "SHARED_SERVICES/REPORT_ENGINE",
+      "estado": "PLANIFICADO",
+      "implementado": false
     }
   ],
   "fundamentos": [
@@ -151,5 +175,8 @@
       "nombre": "Investment Decision Report",
       "periodicidad": "Bajo solicitud"
     }
-  ]
+  ],
+  "estado": "PLANIFICADO",
+  "implementado": false,
+  "nota": "Servicios transversales de diseno no implementados. El andamiaje se archivo el 2026-12-22 en 12-BASURERO/2026-12-22-dr-strange-scaffolds/."
 }

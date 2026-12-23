@@ -1,57 +1,145 @@
 # DR-STRANGE — Inteligencia Financiera Global
 
-Cerebro especializado de inteligencia financiera de MOOVEX LATAM.
+Cerebro especializado de MOOVEX LATAM. **Servicio operativo** en `:5108`. Gobernanza: **Einstein**.
 
-> **Motor definido: Gemini** (`gemini-3.5-flash-lite`). Servicio activo en
-> :5108 con poder `consultar_llm`. Ver `docs/LLM_PENDIENTE.md`.
-Subordinado a la gobernanza de **Einstein**.
+**Estado verificado:** 2026-12-23 · 14 fundamentos · **31 skills activas** · **21 poderes** · motor Gemini operativo.
 
-- Puerto: **5108**
-- Servicio: `moovex-dr-strange.service`
-- 14 fundamentos · 152 skills · 12 servicios transversales
-- Principio: *inteligencia antes que ejecución; evidencia antes que conclusiones;
-  protección del capital antes que búsqueda de rentabilidad.*
+## Catálogo real de skills
 
-## Arranque
+Hay **31 skills instaladas y ejecutables**:
 
-```
+- `DRS-01-001` — GLOBAL MARKET MONITOR
+- `DRS-01-002` — GLOBAL MARKET ANALYSIS
+- `DRS-01-003` — MARKET TREND DETECTOR
+- `DRS-01-004` — MARKET VOLATILITY MONITOR
+- `DRS-01-005` — MARKET SESSION ANALYZER
+- `DRS-01-006` — GLOBAL MARKET REPORT GENERATOR
+- `DRS-01-007` — GLOBAL MARKET INTELLIGENCE & CYCLE ANALYTICS
+- `DRS-02-007` — ECONOMIC CYCLE DETECTION
+- `DRS-02-008` — YIELD CURVE ANALYSIS
+- `DRS-03-001` — INSTITUTIONAL FLOW ANALYSIS
+- `DRS-03-006` — HEDGE FUND POSITION ANALYSIS
+- `DRS-04-001` — SPOT PORTFOLIO MANAGER
+- `DRS-04-002` — FUTURES PORTFOLIO MANAGER
+- `DRS-04-005` — GLOBAL PORTFOLIO CONSOLIDATOR
+- `DRS-04-007` — PORTFOLIO PERFORMANCE ANALYSIS
+- `DRS-04-011` — PORTFOLIO INVESTMENT DECISION INTELLIGENCE
+- `DRS-05-001` — TRADING STRATEGY GENERATOR
+- `DRS-05-002` — TRADING STRATEGY SELECTOR
+- `DRS-05-003` — ALGORITHMIC STRATEGY BUILDER
+- `DRS-05-006` — TREND FOLLOWING ENGINE
+- `DRS-05-009` — BACKTESTING ENGINE
+- `DRS-05-012` — STRATEGY PERFORMANCE OPTIMIZER
+- `DRS-05-013` — TREND & SPOT TRADING INTELLIGENCE ENGINE
+- `DRS-05-014` — ALGORITHMIC TRADING BOT & AUTOMATED EXECUTION INTELLIGENCE (especificación, ejecución real desactivada)
+- `DRS-06-001` — OPPORTUNITY SCANNER
+- `DRS-07-015` — BLACK SWAN & WHITE SWAN SCENARIO SIMULATOR
+- `DRS-08-000` — PROTECCIÓN DEL CAPITAL Y GESTIÓN INTEGRAL DEL RIESGO
+- `DRS-09-000` — TECHNICAL MARKET INTELLIGENCE & PRICE STRUCTURE MASTERY
+- `DRS-09-013` — TREND, CHART & MARKET CYCLE INTELLIGENCE ENGINE
+- `DRS-10-000` — QUANTITATIVE MODELING, MONTE CARLO & MACHINE LEARNING
+- `DRS-11-000` — ANÁLISIS DE LIQUIDEZ, FLUJOS DE CAPITAL Y ESTRUCTURA DE MERCADO
+
+Las 131 fichas mínimas restantes se retiraron de `FOUNDATIONS` y del catálogo activo. Están archivadas en `12-BASURERO/2026-12-22-drstrange-skills-pendientes/` y **no se listan como disponibles**.
+
+## Arranque y configuración
+
+```bash
+systemctl status moovex-dr-strange.service
+# ejecución manual
+set -a; . /etc/moovex-dr-strange.env; set +a
 cd /home/opc/moovex-latam-v3/02-AGENTES/dr-strange
-python3 main.py            # escucha en 127.0.0.1:5108
+/usr/bin/python3 main.py
 ```
+
+Las claves viven en `/etc/moovex-dr-strange.env` (`root:opc`, 640). No hay `.env` dentro del cerebro.
+El motor usa Gemini como primario con fallback a OpenAI y Groq. Es solo análisis/simulación:
+`real_execution=false`.
 
 ## Endpoints
 
 | Método | Ruta | Descripción |
-|--------|------|-------------|
+|---|---|---|
 | GET | `/` | Identidad |
 | GET | `/health` | Estado |
 | GET | `/health/detalle` | Chequeo profundo |
 | GET | `/poderes` | Poderes registrados |
-| GET | `/metrics` | Fundamentos, skills, logs |
-| POST | `/invocar` | `{"nombre": "...", "args": {...}}` |
+| GET | `/metrics` | Fundamentos, skills y logs |
+| POST | `/invocar` | `{"nombre":"...","args":{...}}` |
+| POST | `/task` | Envelope MOOVNET (`task.request`) |
+| POST | `/objetivo` | Objetivo textual |
 
-## Poderes
+## Poderes base (7)
 
-- `listar_fundamentos` — los 14 fundamentos
-- `estado_fundamento` — detalle de un fundamento (`fundamento_id`)
-- `listar_skills` — skills (todos o de un fundamento)
+- `consultar_llm` — consulta al motor LLM. Con `usar_herramientas=true` permite que el modelo llame a las 9 herramientas de solo lectura; `/objetivo` y `/task` lo activan automáticamente.
+- `ejecutar_skill` — ejecuta las 31 skills activas con especificación completa (`DRS-01-001` a `DRS-01-007`, `DRS-02-007`, `DRS-02-008`, `DRS-03-001`, `DRS-03-006`, `DRS-04-001`, `DRS-04-002`, `DRS-04-005`, `DRS-04-007`, `DRS-04-011`, `DRS-05-001`, `DRS-05-002`, `DRS-05-003`, `DRS-05-006`, `DRS-05-009`, `DRS-05-012`, `DRS-05-013`, `DRS-05-014`, `DRS-06-001`, `DRS-07-015`, `DRS-08-000`, `DRS-09-000`, `DRS-09-013`, `DRS-10-000` y `DRS-11-000`).
+- `listar_fundamentos` — los 14 fundamentos.
+- `estado_fundamento` — detalle de un fundamento.
+- `listar_skills` — devuelve solo las 31 skills reales activas; `invocable: true`.
+- `consultar_investigacion` — lee `RESEARCH/INDEX.json` y devuelve hipótesis, estado, evidencia y restricciones de uso; solo investigación, nunca hechos validados.
+- `historico_activos` — consulta y filtra las series locales de `data/historicos/`.
 
-## Estructura
+`ejecutar_skill` acepta `entrada`, y opcionalmente `simbolos`, `cripto_ids`,
+`simbolos_binance`, `productos_coinbase` y `fuentes_extra`. Devuelve resultado,
+proveedor, modelo, usage, limitaciones y los datos externos usados. Carga fichas de hasta **80.000 caracteres**.
 
+**Herramientas de solo lectura para tool-calling (9):** `consultar_investigacion`, `listar_skills`, `listar_fundamentos`, `estado_fundamento`, `historico_activos`, `datos_binance`, `datos_coingecko`, `datos_treasury`, `datos_sec`. El modelo solo puede llamar estas; no incluyen escritura, trading ni secretos. `ejecutar_skill` las usa por defecto (`usar_herramientas=true`); con `false` se conserva el flujo directo. Máximo 4 rondas; las llamadas con herramientas no se cachean y devuelven traza `herramientas_usadas`, `rondas_llm` y `usage_total`.
+
+## Conectores de datos (14)
+
+Agrupados en [`poderes/datos/`](poderes/datos/README.md). Son de solo lectura y no usan contraseñas.
+
+| Poder | Fuente |
+|---|---|
+| `datos_tradingview` | TradingView público |
+| `datos_coingecko` | CoinGecko API v3 |
+| `datos_binance` | Binance público |
+| `datos_coinbase` | Coinbase Exchange público |
+| `datos_treasury` | U.S. Treasury — curva de rendimientos |
+| `datos_sec` | SEC EDGAR — empresas y XBRL |
+| `datos_kraken` | Kraken público |
+| `datos_cftc` | CFTC Commitments of Traders |
+| `datos_defillama` | DefiLlama — TVL y stablecoins |
+| `datos_worldbank` | World Bank Indicators |
+| `datos_coinmetrics` | Coin Metrics Community — on-chain |
+| `datos_red_bitcoin` | mempool.space + Blockstream Esplora |
+| `datos_dexscreener` | DexScreener — liquidez DEX |
+| `datos_coinmarketcap` | CoinMarketCap — precios, índices y sentimiento |
+
+CoinMarketCap usa la Keyless Public API (sin clave). Su límite es compartido por IP y puede dar 429;
+para uso estable conviene una API key Basic gratuita en `COINMARKETCAP_API_KEY`. Si CoinGecko falla al
+pedir precios por `cripto_ids`, `ejecutar_skill` hace fallback automático a CoinMarketCap.
+
+## Estructura actual
+
+```text
+main.py                    FastAPI :5108
+config.yaml                configuración sin secretos
+motor/llm.py               cliente Gemini/OpenAI/Groq
+poderes/                   poderes base (incluye ejecutor de skills) y helpers
+poderes/datos/             14 conectores de solo lectura
+FOUNDATIONS/               14 fundamentos · 31 skills activas (7 DRS-01, 2 DRS-02, 2 DRS-03, 5 DRS-04, 8 DRS-05, 1 DRS-06, 1 DRS-07, 1 DRS-08, 2 DRS-09, 1 DRS-10, 1 DRS-11)
+CORE/GOVERNANCE_INTERFACE/ gobernanza (GOVERNANCE.json)
+SECURITY/                  PERMISSIONS, RISK_LIMITS
+TESTS/VALIDATION/          validador de guardarraíles
+data/llm_cache/            caché del motor
+data/historicos/          7 series históricas reales (índice y README propios)
+logs/                      logs del servicio y poderes
+docs/ · manuales/          documentación y manuales
+prompts/                   prompt del sistema
 ```
-CORE/            IDENTITY, REASONING_ENGINE, FINANCIAL_MEMORY, ...
-FOUNDATIONS/     DRS-01..DRS-14 (cada uno con FOUNDATION.json y skills/<id>/SKILL.json)
-SHARED_SERVICES/ DATA_QUALITY, CORRELATION_ENGINE, ALERT_ENGINE, ...
-DATA_INFRASTRUCTURE/  MARKET_DATA, HISTORICAL_DATA, BLOCKCHAIN_DATA, ...
-INTEGRATIONS/    EXCHANGES, BROKERS, DATA_PROVIDERS, CENTRAL_BANKS, ...
-SECURITY/        CREDENTIALS, PERMISSIONS, RISK_LIMITS, AUDIT_LOGS
-REPORTS/         DAILY, WEEKLY, MONTHLY, EVENT_BASED
-TESTS/           UNIT, INTEGRATION, BACKTESTING, STRESS_TESTING, VALIDATION
+
+El andamiaje de servicios no implementados se archivó el 2026-12-22 en
+`12-BASURERO/2026-12-22-dr-strange-scaffolds/`. No se borró nada.
+
+## Verificación
+
+```bash
+/usr/bin/python3 TESTS/VALIDATION/validar_guardarrailes.py
+curl -s http://127.0.0.1:5108/health/detalle
+curl -s http://127.0.0.1:5108/poderes
 ```
 
-Otros directorios: `prompts/` (prompts que cargan los poderes), `data/`
-(con `llm_cache/`), `memoria/` (corto/largo plazo), `snapshots/` (backups),
-`config/` (configuración adicional), `manuales/` (manuales de uso).
-
-Registros globales: `DR_STRANGE_FOUNDATIONS_REGISTRY.json`,
-`DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json`, `DR_STRANGE_CORE_REGISTRY.json`.
+Referencias: [`AGENTE.md`](AGENTE.md), [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md),
+[`docs/GUARDARRAILES.md`](docs/GUARDARRAILES.md) y
+`00-DOCS/ARQUITECTURA_ACTUAL.md`.

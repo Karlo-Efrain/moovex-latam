@@ -13,22 +13,9 @@
     "Identificar activos favorecidos/perjudicados y senales de activacion/invalidacion"
   ],
   "skills": [
-    "inflation_scenario_simulator",
-    "economic_crisis_detection",
-    "white_swan_scenario_analysis",
-    "black_swan_stress_testing",
-    "death_cross_golden_cross_detection",
-    "stagflation_scenario_analysis",
-    "recession_scenario_simulator",
-    "banking_crisis_simulator",
-    "liquidity_crisis_simulator",
-    "geopolitical_scenario_simulator",
-    "market_regime_scenario_engine",
-    "multiverse_scenario_simulator",
-    "portfolio_stress_testing",
-    "crisis_early_warning_system"
+    "black_white_swan_scenario_simulator"
   ],
-  "n_skills": 14,
+  "n_skills": 1,
   "directorio": "FOUNDATIONS/DRS-07_SCENARIO_INTELLIGENCE",
   "reportes": [
     "DRS-R07"
@@ -44,5 +31,6 @@
     "analysis": true,
     "simulation": true,
     "real_execution": false
-  }
+  },
+  "estado": "activo"
 }

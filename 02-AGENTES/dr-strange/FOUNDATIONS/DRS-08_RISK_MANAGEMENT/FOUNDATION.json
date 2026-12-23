@@ -11,22 +11,9 @@
     "Aplicar circuit breaker, kill switch y bloqueo por datos desactualizados"
   ],
   "skills": [
-    "financial_risk_assessment",
-    "trade_position_sizing",
-    "portfolio_var_analysis",
-    "expected_shortfall_analysis",
-    "drawdown_monitor",
-    "volatility_risk_analyzer",
-    "liquidity_risk_monitor",
-    "counterparty_risk_assessment",
-    "leverage_control",
-    "stop_loss_manager",
-    "take_profit_manager",
-    "risk_limit_validator",
-    "circuit_breaker_manager",
-    "emergency_kill_switch"
+    "capital_protection_integrated_risk_management"
   ],
-  "n_skills": 14,
+  "n_skills": 1,
   "directorio": "FOUNDATIONS/DRS-08_RISK_MANAGEMENT",
   "reportes": [
     "DRS-R08"
@@ -42,5 +29,6 @@
     "analysis": true,
     "simulation": true,
     "real_execution": false
-  }
+  },
+  "estado": "activo"
 }

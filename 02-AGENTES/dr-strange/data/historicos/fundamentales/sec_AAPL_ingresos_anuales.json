@@ -1,0 +1,58 @@
+{
+ "schema": "moovex.dr-strange.historic-series.v1",
+ "asset_class": "fundamentals",
+ "symbol": "AAPL",
+ "name": "Apple Inc. — ingresos anuales",
+ "source": "SEC EDGAR XBRL",
+ "frequency": "annual",
+ "unit": "USD",
+ "fetched_at": "2026-12-23T12:20:14.835913+00:00",
+ "rows": 5,
+ "first": {
+  "date": "2022-09-24",
+  "revenue_usd": 394328000000,
+  "filed": "2024-11-01",
+  "form": "10-K"
+ },
+ "last": {
+  "date": "2026-09-26",
+  "revenue_usd": 478834000000,
+  "filed": "2026-11-03",
+  "form": "10-K"
+ },
+ "data": [
+  {
+   "date": "2022-09-24",
+   "revenue_usd": 394328000000,
+   "filed": "2024-11-01",
+   "form": "10-K"
+  },
+  {
+   "date": "2023-09-30",
+   "revenue_usd": 383285000000,
+   "filed": "2025-10-31",
+   "form": "10-K"
+  },
+  {
+   "date": "2024-09-28",
+   "revenue_usd": 391035000000,
+   "filed": "2026-11-03",
+   "form": "10-K"
+  },
+  {
+   "date": "2025-09-27",
+   "revenue_usd": 416161000000,
+   "filed": "2026-11-03",
+   "form": "10-K"
+  },
+  {
+   "date": "2026-09-26",
+   "revenue_usd": 478834000000,
+   "filed": "2026-11-03",
+   "form": "10-K"
+  }
+ ],
+ "cik": 320193,
+ "taxonomy": "us-gaap",
+ "concept": "RevenueFromContractWithCustomerExcludingAssessedTax"
+}

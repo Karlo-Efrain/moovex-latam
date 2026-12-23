@@ -1,0 +1,633 @@
+{
+  "generated_at_utc": "2026-12-23T07:23:05.148593+00:00",
+  "source": "Binance Spot BTCUSDT public hourly klines via data-api.binance.vision",
+  "bars": 34854,
+  "start_utc": "2023-01-01T00:00:00+00:00",
+  "end_utc": "2026-12-23T06:00:00+00:00",
+  "overall": {
+    "median_range_pct": 0.5076356533957794,
+    "median_absret_pct": 0.19860114915226657,
+    "median_quote_volume_M": 52.17141777646504
+  },
+  "hourstats": [
+    {
+      "cst_hour": 0,
+      "n": 1453,
+      "median_range_pct": 0.4052758385343436,
+      "avg_range_pct": 0.5066344884668454,
+      "median_absret_pct": 0.16631455264126682,
+      "mean_ret_pct": 0.006242783846553354,
+      "pct_positive": 51.47969717825189,
+      "median_quote_volume_M": 44.3449715168086,
+      "range_index": 0.7983596814433546,
+      "volume_index": 0.8499859387914311
+    },
+    {
+      "cst_hour": 1,
+      "n": 1452,
+      "median_range_pct": 0.43147701435954605,
+      "avg_range_pct": 0.5347243866291637,
+      "median_absret_pct": 0.18013056762346547,
+      "mean_ret_pct": -0.010333643125482518,
+      "pct_positive": 48.34710743801653,
+      "median_quote_volume_M": 54.3296527685217,
+      "range_index": 0.8499738177829363,
+      "volume_index": 1.0413681491521638
+    },
+    {
+      "cst_hour": 2,
+      "n": 1452,
+      "median_range_pct": 0.4554103964077145,
+      "avg_range_pct": 0.5682674849362351,
+      "median_absret_pct": 0.17975668204833206,
+      "mean_ret_pct": 0.025610501314883214,
+      "pct_positive": 51.65289256198347,
+      "median_quote_volume_M": 52.09044695645,
+      "range_index": 0.8971205890707062,
+      "volume_index": 0.9984479850564543
+    },
+    {
+      "cst_hour": 3,
+      "n": 1452,
+      "median_range_pct": 0.4352553647056697,
+      "avg_range_pct": 0.5453628981967674,
+      "median_absret_pct": 0.1765969374291132,
+      "mean_ret_pct": 0.0063472355553364805,
+      "pct_positive": 50.964187327823694,
+      "median_quote_volume_M": 48.89089086198555,
+      "range_index": 0.8574168535918847,
+      "volume_index": 0.9371202268541882
+    },
+    {
+      "cst_hour": 4,
+      "n": 1452,
+      "median_range_pct": 0.41144817342312634,
+      "avg_range_pct": 0.5074852101860771,
+      "median_absret_pct": 0.161980835099923,
+      "mean_ret_pct": 0.002981265266351605,
+      "pct_positive": 50.6198347107438,
+      "median_quote_volume_M": 45.55807970337245,
+      "range_index": 0.8105186676128513,
+      "volume_index": 0.873238291099769
+    },
+    {
+      "cst_hour": 5,
+      "n": 1452,
+      "median_range_pct": 0.4142439527703664,
+      "avg_range_pct": 0.5196542222469224,
+      "median_absret_pct": 0.16711983110975215,
+      "mean_ret_pct": 0.019013192192355404,
+      "pct_positive": 52.96143250688705,
+      "median_quote_volume_M": 47.32461360207665,
+      "range_index": 0.8160261203075901,
+      "volume_index": 0.9070984768871888
+    },
+    {
+      "cst_hour": 6,
+      "n": 1452,
+      "median_range_pct": 0.5207809157013161,
+      "avg_range_pct": 0.6551056945538591,
+      "median_absret_pct": 0.20193279636117056,
+      "mean_ret_pct": 0.004894684447512858,
+      "pct_positive": 49.10468319559229,
+      "median_quote_volume_M": 58.7147458881807,
+      "range_index": 1.0258950730067968,
+      "volume_index": 1.125419787128488
+    },
+    {
+      "cst_hour": 7,
+      "n": 1451,
+      "median_range_pct": 0.7024892886993415,
+      "avg_range_pct": 0.8324946402840019,
+      "median_absret_pct": 0.2586653752564505,
+      "mean_ret_pct": -0.01865221986452601,
+      "pct_positive": 46.31288766368022,
+      "median_quote_volume_M": 83.07903336271579,
+      "range_index": 1.383845448994978,
+      "volume_index": 1.5924242986586696
+    },
+    {
+      "cst_hour": 8,
+      "n": 1452,
+      "median_range_pct": 0.881780603458157,
+      "avg_range_pct": 1.0314093990858055,
+      "median_absret_pct": 0.32480851046227666,
+      "mean_ret_pct": -0.0016080434610686628,
+      "pct_positive": 50.6198347107438,
+      "median_quote_volume_M": 109.12321509422621,
+      "range_index": 1.737034421360224,
+      "volume_index": 2.0916283234198896
+    },
+    {
+      "cst_hour": 9,
+      "n": 1452,
+      "median_range_pct": 0.7803321096585248,
+      "avg_range_pct": 0.953432569728222,
+      "median_absret_pct": 0.2816448344809541,
+      "mean_ret_pct": 0.0061162343903119415,
+      "pct_positive": 51.03305785123967,
+      "median_quote_volume_M": 95.3785274309686,
+      "range_index": 1.5371893294700025,
+      "volume_index": 1.8281758766769538
+    },
+    {
+      "cst_hour": 10,
+      "n": 1452,
+      "median_range_pct": 0.6941711798258335,
+      "avg_range_pct": 0.8141414118803579,
+      "median_absret_pct": 0.23851125090342817,
+      "mean_ret_pct": -0.010413907970726374,
+      "pct_positive": 47.24517906336088,
+      "median_quote_volume_M": 78.35876917639135,
+      "range_index": 1.3674594666120137,
+      "volume_index": 1.5019482413172915
+    },
+    {
+      "cst_hour": 11,
+      "n": 1452,
+      "median_range_pct": 0.6486201442503509,
+      "avg_range_pct": 0.791547448415464,
+      "median_absret_pct": 0.25529363622689427,
+      "mean_ret_pct": 0.026752149864856422,
+      "pct_positive": 54.13223140495868,
+      "median_quote_volume_M": 65.7120992063307,
+      "range_index": 1.2777277165452612,
+      "volume_index": 1.2595421402554632
+    },
+    {
+      "cst_hour": 12,
+      "n": 1452,
+      "median_range_pct": 0.5809423006557636,
+      "avg_range_pct": 0.7294784635339698,
+      "median_absret_pct": 0.22510217180027325,
+      "mean_ret_pct": 0.0029107341149896757,
+      "pct_positive": 52.47933884297521,
+      "median_quote_volume_M": 57.3263513480478,
+      "range_index": 1.1444079957142617,
+      "volume_index": 1.0988076190236906
+    },
+    {
+      "cst_hour": 13,
+      "n": 1452,
+      "median_range_pct": 0.5562617910937236,
+      "avg_range_pct": 0.7082403374152637,
+      "median_absret_pct": 0.20593282282492797,
+      "mean_ret_pct": -0.014144696042371884,
+      "pct_positive": 52.20385674931129,
+      "median_quote_volume_M": 55.271790982300196,
+      "range_index": 1.0957894453879753,
+      "volume_index": 1.0594266619151331
+    },
+    {
+      "cst_hour": 14,
+      "n": 1452,
+      "median_range_pct": 0.5317000883113163,
+      "avg_range_pct": 0.6913629103574886,
+      "median_absret_pct": 0.20253441081161672,
+      "mean_ret_pct": 0.014747135874596853,
+      "pct_positive": 50.82644628099174,
+      "median_quote_volume_M": 47.00706785435645,
+      "range_index": 1.047404934532396,
+      "volume_index": 0.9010118922925213
+    },
+    {
+      "cst_hour": 15,
+      "n": 1452,
+      "median_range_pct": 0.4969998548298679,
+      "avg_range_pct": 0.66978349244608,
+      "median_absret_pct": 0.18642753503326226,
+      "mean_ret_pct": 0.025919342343664886,
+      "pct_positive": 53.99449035812672,
+      "median_quote_volume_M": 38.7628631698554,
+      "range_index": 0.9790483617634728,
+      "volume_index": 0.7429904116453138
+    },
+    {
+      "cst_hour": 16,
+      "n": 1452,
+      "median_range_pct": 0.5054649436806542,
+      "avg_range_pct": 0.6699542103627918,
+      "median_absret_pct": 0.19664372315662537,
+      "mean_ret_pct": 0.03129566340838114,
+      "pct_positive": 51.58402203856749,
+      "median_quote_volume_M": 40.364084390772,
+      "range_index": 0.9957238824723904,
+      "volume_index": 0.7736819528983659
+    },
+    {
+      "cst_hour": 17,
+      "n": 1452,
+      "median_range_pct": 0.45984832972096934,
+      "avg_range_pct": 0.579864230615911,
+      "median_absret_pct": 0.1766341193354115,
+      "mean_ret_pct": -0.019152514584087593,
+      "pct_positive": 49.93112947658402,
+      "median_quote_volume_M": 41.027862922622354,
+      "range_index": 0.905862948445127,
+      "volume_index": 0.7864049832498583
+    },
+    {
+      "cst_hour": 18,
+      "n": 1453,
+      "median_range_pct": 0.5335389864890324,
+      "avg_range_pct": 0.6757800296825609,
+      "median_absret_pct": 0.22165815811265865,
+      "mean_ret_pct": 0.007695349634269119,
+      "pct_positive": 48.589125946317964,
+      "median_quote_volume_M": 51.0156759337362,
+      "range_index": 1.0510274109392734,
+      "volume_index": 0.9778472218700138
+    },
+    {
+      "cst_hour": 19,
+      "n": 1453,
+      "median_range_pct": 0.5490971364959597,
+      "avg_range_pct": 0.7011593452719346,
+      "median_absret_pct": 0.2123952074435831,
+      "mean_ret_pct": -0.018279216077116717,
+      "pct_positive": 49.69029593943565,
+      "median_quote_volume_M": 49.2678160286195,
+      "range_index": 1.081675671956506,
+      "volume_index": 0.9443449714116188
+    },
+    {
+      "cst_hour": 20,
+      "n": 1453,
+      "median_range_pct": 0.4951374298771898,
+      "avg_range_pct": 0.6332017738555257,
+      "median_absret_pct": 0.20632410563912185,
+      "mean_ret_pct": 0.0051738729235676715,
+      "pct_positive": 49.41500344115623,
+      "median_quote_volume_M": 45.98649961249151,
+      "range_index": 0.9753795395674358,
+      "volume_index": 0.8814500654271349
+    },
+    {
+      "cst_hour": 21,
+      "n": 1453,
+      "median_range_pct": 0.4146525098667933,
+      "avg_range_pct": 0.5279568871845606,
+      "median_absret_pct": 0.16683531070602609,
+      "mean_ret_pct": 0.009322389423468353,
+      "pct_positive": 50.92911218169305,
+      "median_quote_volume_M": 42.3492522232287,
+      "range_index": 0.8168309437940688,
+      "volume_index": 0.8117328228394973
+    },
+    {
+      "cst_hour": 22,
+      "n": 1453,
+      "median_range_pct": 0.3862199753417905,
+      "avg_range_pct": 0.49054566934784793,
+      "median_absret_pct": 0.15366199252857538,
+      "mean_ret_pct": 0.006203437761800302,
+      "pct_positive": 50.2408809359945,
+      "median_quote_volume_M": 39.8750508021333,
+      "range_index": 0.7608212164732904,
+      "volume_index": 0.7643083608151677
+    },
+    {
+      "cst_hour": 23,
+      "n": 1453,
+      "median_range_pct": 0.39758393760283534,
+      "avg_range_pct": 0.493739871599772,
+      "median_absret_pct": 0.1719367543792205,
+      "mean_ret_pct": -0.006073139823491343,
+      "pct_positive": 48.93324156916724,
+      "median_quote_volume_M": 41.863692640726406,
+      "range_index": 0.7832072766032807,
+      "volume_index": 0.8024258190585624
+    }
+  ],
+  "year_top_range_hours": {
+    "2023": [
+      [
+        8,
+        0.663,
+        1.31,
+        1.58
+      ],
+      [
+        9,
+        0.655,
+        1.29,
+        1.53
+      ],
+      [
+        10,
+        0.607,
+        1.2,
+        1.31
+      ],
+      [
+        11,
+        0.581,
+        1.14,
+        1.2
+      ],
+      [
+        7,
+        0.569,
+        1.12,
+        1.25
+      ]
+    ],
+    "2024": [
+      [
+        8,
+        1.062,
+        2.09,
+        2.79
+      ],
+      [
+        9,
+        0.954,
+        1.88,
+        2.31
+      ],
+      [
+        7,
+        0.857,
+        1.69,
+        2.03
+      ],
+      [
+        10,
+        0.814,
+        1.6,
+        1.92
+      ],
+      [
+        11,
+        0.745,
+        1.47,
+        1.6
+      ]
+    ],
+    "2025": [
+      [
+        8,
+        0.893,
+        1.76,
+        2.59
+      ],
+      [
+        9,
+        0.712,
+        1.4,
+        2.04
+      ],
+      [
+        7,
+        0.685,
+        1.35,
+        1.89
+      ],
+      [
+        10,
+        0.649,
+        1.28,
+        1.69
+      ],
+      [
+        11,
+        0.617,
+        1.22,
+        1.45
+      ]
+    ],
+    "2026": [
+      [
+        8,
+        0.935,
+        1.84,
+        1.56
+      ],
+      [
+        9,
+        0.781,
+        1.54,
+        1.44
+      ],
+      [
+        7,
+        0.734,
+        1.45,
+        1.28
+      ],
+      [
+        10,
+        0.668,
+        1.32,
+        1.05
+      ],
+      [
+        11,
+        0.639,
+        1.26,
+        0.9
+      ]
+    ]
+  },
+  "windows": {
+    "Asia_pura_22_04": {
+      "hours_cst": [
+        22,
+        23,
+        0,
+        1,
+        2,
+        3
+      ],
+      "n": 8715,
+      "median_range_pct": 0.41802516662083883,
+      "avg_range_pct": 0.5232034341289604,
+      "median_volume_index": 0.8870066367259097,
+      "mean_return_pct": 0.004665320935256811,
+      "pct_positive": 50.26965002868617
+    },
+    "Transicion_EU_05_08": {
+      "hours_cst": [
+        5,
+        6,
+        7
+      ],
+      "n": 4355,
+      "median_range_pct": 0.5319144450933505,
+      "avg_range_pct": 0.6690473300222343,
+      "median_volume_index": 1.1647780650641222,
+      "mean_return_pct": 0.0017565708054331475,
+      "pct_positive": 49.46039035591274
+    },
+    "Solapamiento_07_11": {
+      "hours_cst": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "n": 5807,
+      "median_range_pct": 0.7535971308702961,
+      "avg_range_pct": 0.9078824852454523,
+      "median_volume_index": 1.7276509521072494,
+      "mean_return_pct": -0.006137329458870439,
+      "pct_positive": 48.8031685896332
+    },
+    "USA_pura_12_14": {
+      "hours_cst": [
+        12,
+        13
+      ],
+      "n": 2904,
+      "median_range_pct": 0.5692523808534538,
+      "avg_range_pct": 0.7188594004746152,
+      "median_volume_index": 1.0747447506502654,
+      "mean_return_pct": -0.005616980963691099,
+      "pct_positive": 52.34159779614325
+    },
+    "Cierre_NY_14_15": {
+      "hours_cst": [
+        14
+      ],
+      "n": 1452,
+      "median_range_pct": 0.5317000883113163,
+      "avg_range_pct": 0.6913629103574886,
+      "median_volume_index": 0.9010118922925213,
+      "mean_return_pct": 0.014747135874596853,
+      "pct_positive": 50.82644628099174
+    },
+    "CME_17_18": {
+      "hours_cst": [
+        17,
+        18
+      ],
+      "n": 2905,
+      "median_range_pct": 0.4925339659961777,
+      "avg_range_pct": 0.6278386388926203,
+      "median_volume_index": 0.8799118470395506,
+      "mean_return_pct": -0.005723961500000737,
+      "pct_positive": 49.25989672977625
+    },
+    "Asia_open_21_22": {
+      "hours_cst": [
+        21
+      ],
+      "n": 1453,
+      "median_range_pct": 0.4146525098667933,
+      "avg_range_pct": 0.5279568871845606,
+      "median_volume_index": 0.8117328228394973,
+      "mean_return_pct": 0.009322389423468353,
+      "pct_positive": 50.92911218169305
+    },
+    "Sunday_pump_19_22": {
+      "hours_cst": [
+        19,
+        20,
+        21
+      ],
+      "n": 624,
+      "median_range_pct": 0.6150347394757172,
+      "avg_range_pct": 0.7585761924791304,
+      "median_volume_index": 1.1327508983006502,
+      "mean_return_pct": 0.0026212834983257672,
+      "pct_positive": 50.96153846153846
+    }
+  },
+  "weekdays": {
+    "Mon": {
+      "day": "Mon",
+      "n": 4992,
+      "median_range_pct": 0.5806641355023606,
+      "avg_range_pct": 0.7428641914850108,
+      "mean_return_pct": 0.010454571503515746,
+      "pct_positive": 49.51923076923077,
+      "median_volume_index": 1.2015690882702075
+    },
+    "Tue": {
+      "day": "Tue",
+      "n": 4992,
+      "median_range_pct": 0.5802267891274016,
+      "avg_range_pct": 0.7232692254845141,
+      "mean_return_pct": 0.007595770917607698,
+      "pct_positive": 50.080128205128204,
+      "median_volume_index": 1.1849958816672772
+    },
+    "Wed": {
+      "day": "Wed",
+      "n": 4969,
+      "median_range_pct": 0.5905835032616291,
+      "avg_range_pct": 0.7448062512919623,
+      "mean_return_pct": 0.01451115063535626,
+      "pct_positive": 51.016301066613,
+      "median_volume_index": 1.2174800264623082
+    },
+    "Thu": {
+      "day": "Thu",
+      "n": 4968,
+      "median_range_pct": 0.5812644547499825,
+      "avg_range_pct": 0.7386551663690749,
+      "mean_return_pct": -0.017081163775263794,
+      "pct_positive": 50.0,
+      "median_volume_index": 1.1908267648545532
+    },
+    "Fri": {
+      "day": "Fri",
+      "n": 4967,
+      "median_range_pct": 0.5058132953865558,
+      "avg_range_pct": 0.6810327641022849,
+      "mean_return_pct": 0.0028927282604767107,
+      "pct_positive": 51.15764042681699,
+      "median_volume_index": 1.044985950064259
+    },
+    "Sat": {
+      "day": "Sat",
+      "n": 4974,
+      "median_range_pct": 0.30338248387945355,
+      "avg_range_pct": 0.4129607870125574,
+      "mean_return_pct": 0.004865251170023426,
+      "pct_positive": 51.22637716123844,
+      "median_volume_index": 0.5490666685128454
+    },
+    "Sun": {
+      "day": "Sun",
+      "n": 4992,
+      "median_range_pct": 0.4440772054406659,
+      "avg_range_pct": 0.5737194706708669,
+      "mean_return_pct": 0.006617907973440465,
+      "pct_positive": 50.881410256410255,
+      "median_volume_index": 0.7733492733451972
+    }
+  },
+  "weekend_valley": {
+    "hours": "Sat22-Sun04 CST",
+    "n": 1248,
+    "median_range_pct": 0.29285995734689185,
+    "median_volume_index": 0.51553909633781,
+    "mean_return_pct": 0.014280721747528107,
+    "pct_positive": 51.36217948717949
+  },
+  "record_id": "H-BTC-VENTANAS-HORARIAS-001",
+  "owner_skill": "DRS-01-005",
+  "data_note": "Binance Spot BTCUSDT, closed hourly candles, fixed UTC-6 for hour-of-day grouping. Hourly resolution only.",
+  "definitions": {
+    "range_pct": "(high-low)/open*100",
+    "ret": "(close/open-1)*100",
+    "abs_return_pct": "abs(ret)",
+    "volume_index": "median(hourly quote_volume)/median(global hourly quote_volume)",
+    "year": "year of local CST timestamp"
+  },
+  "limitations": [
+    "Resolución horaria: no permite validar subperíodos de 5-15 minutos ni primeros minutos de apertura.",
+    "No se aplicó DST a la agrupación por hora CST; El Salvador usa UTC-6 fijo, pero las sesiones de EE.UU. y Europa sí cambian.",
+    "Mide volatilidad/rango realizado y volumen; no demuestra dirección, predictor ni rentabilidad después de costos.",
+    "Solo BTCUSDT Spot Binance; no generalizar a altcoins ni futuros/CME.",
+    "Análisis descriptivo inicial; no incluye aún intervalos de confianza, bootstrap ni prueba fuera de muestra formal.",
+    "No incluye noticias, eventos macro, festivos ni regímenes de volatilidad."
+  ],
+  "top_findings": [
+    "07-11 CST presentó la mayor mediana de rango y volumen; el conjunto de horas top-5 de rango fue {7,8,9,10,11} en cada año 2023-2026.",
+    "La ventana 07-11 CST tuvo mediana de rango 0.754% vs 0.508% global (1.48x), volumen índice 1.73x y retorno medio -0.0061%.",
+    "Fin de semana y valle sábado22-domingo04 CST mostraron menor actividad.",
+    "Las ventanas CME 17-18 CST y apertura Asia 21 CST no mostraron pico extremo a resolución horaria."
+  ]
+}

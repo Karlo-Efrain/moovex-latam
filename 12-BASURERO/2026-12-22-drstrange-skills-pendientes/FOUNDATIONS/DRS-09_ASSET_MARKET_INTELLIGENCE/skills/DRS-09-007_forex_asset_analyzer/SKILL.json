@@ -1,0 +1,29 @@
+{
+  "skill_id": "DRS-09-007",
+  "name": "forex_asset_analyzer",
+  "foundation_id": "DRS-09",
+  "foundation": "ASSET_MARKET_INTELLIGENCE",
+  "purpose": "forex_asset_analyzer (fundamento DRS-09: Inteligencia de Mercados y Analisis de Activos Financieros)",
+  "inputs": [
+    "datos_de_mercado",
+    "datos_de_fundamento"
+  ],
+  "dependencies": [],
+  "outputs": [
+    "resultado_estructurado",
+    "nivel_confianza",
+    "fuentes_utilizadas",
+    "limitaciones"
+  ],
+  "validation_required": true,
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  },
+  "logging": true,
+  "version": "1.0.0",
+  "status": "pendiente_de_especificacion",
+  "spec_status": "pendiente",
+  "implemented": false
+}

@@ -1,0 +1,29 @@
+{
+  "skill_id": "DRS-04-006",
+  "name": "portfolio_rebalancing",
+  "foundation_id": "DRS-04",
+  "foundation": "PORTFOLIO_MANAGEMENT",
+  "purpose": "portfolio_rebalancing (fundamento DRS-04: Administracion de Carteras Independientes y Consolidadas)",
+  "inputs": [
+    "datos_de_mercado",
+    "datos_de_fundamento"
+  ],
+  "dependencies": [],
+  "outputs": [
+    "resultado_estructurado",
+    "nivel_confianza",
+    "fuentes_utilizadas",
+    "limitaciones"
+  ],
+  "validation_required": true,
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  },
+  "logging": true,
+  "version": "1.0.0",
+  "status": "pendiente_de_especificacion",
+  "spec_status": "pendiente",
+  "implemented": false
+}

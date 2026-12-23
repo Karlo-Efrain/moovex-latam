@@ -1,0 +1,29 @@
+{
+  "skill_id": "DRS-10-007",
+  "name": "machine_learning_finance",
+  "foundation_id": "DRS-10",
+  "foundation": "QUANTITATIVE_INTELLIGENCE",
+  "purpose": "machine_learning_finance (fundamento DRS-10: Inteligencia Predictiva y Modelado Cuantitativo)",
+  "inputs": [
+    "datos_de_mercado",
+    "datos_de_fundamento"
+  ],
+  "dependencies": [],
+  "outputs": [
+    "resultado_estructurado",
+    "nivel_confianza",
+    "fuentes_utilizadas",
+    "limitaciones"
+  ],
+  "validation_required": true,
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  },
+  "logging": true,
+  "version": "1.0.0",
+  "status": "pendiente_de_especificacion",
+  "spec_status": "pendiente",
+  "implemented": false
+}

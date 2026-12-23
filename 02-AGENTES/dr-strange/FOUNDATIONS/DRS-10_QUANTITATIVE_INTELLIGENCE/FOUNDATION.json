@@ -11,20 +11,9 @@
     "Validacion: separacion train/test, validacion temporal, walk-forward, data leakage, overfitting, comparacion con baseline, monitoreo de drift y reentrenamiento controlado"
   ],
   "skills": [
-    "quantitative_analysis_engine",
-    "financial_time_series_model",
-    "monte_carlo_simulator",
-    "econometric_model_engine",
-    "volatility_forecasting",
-    "price_range_estimator",
-    "machine_learning_finance",
-    "financial_anomaly_detection",
-    "market_regime_classifier",
-    "predictive_model_validator",
-    "model_drift_monitor",
-    "portfolio_optimization_engine"
+    "quantitative_modeling_monte_carlo_ml"
   ],
-  "n_skills": 12,
+  "n_skills": 1,
   "directorio": "FOUNDATIONS/DRS-10_QUANTITATIVE_INTELLIGENCE",
   "reportes": [
     "DRS-R10"
@@ -40,5 +29,6 @@
     "analysis": true,
     "simulation": true,
     "real_execution": false
-  }
+  },
+  "estado": "activo"
 }

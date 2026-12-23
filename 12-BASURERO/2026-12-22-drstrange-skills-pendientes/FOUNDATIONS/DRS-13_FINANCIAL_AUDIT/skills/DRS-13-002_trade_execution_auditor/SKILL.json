@@ -1,0 +1,29 @@
+{
+  "skill_id": "DRS-13-002",
+  "name": "trade_execution_auditor",
+  "foundation_id": "DRS-13",
+  "foundation": "FINANCIAL_AUDIT",
+  "purpose": "trade_execution_auditor (fundamento DRS-13: Auditoria Financiera, Evaluacion de Desempeno y Atribucion de Resultados)",
+  "inputs": [
+    "datos_de_mercado",
+    "datos_de_fundamento"
+  ],
+  "dependencies": [],
+  "outputs": [
+    "resultado_estructurado",
+    "nivel_confianza",
+    "fuentes_utilizadas",
+    "limitaciones"
+  ],
+  "validation_required": true,
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  },
+  "logging": true,
+  "version": "1.0.0",
+  "status": "pendiente_de_especificacion",
+  "spec_status": "pendiente",
+  "implemented": false
+}

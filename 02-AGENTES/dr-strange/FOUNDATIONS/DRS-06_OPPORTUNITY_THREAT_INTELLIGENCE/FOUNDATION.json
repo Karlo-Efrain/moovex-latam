@@ -14,17 +14,9 @@
     "Clasificar cada hallazgo (Oportunidad, Amenaza, Alerta, Riesgo confirmado, Observacion, Descartada)"
   ],
   "skills": [
-    "opportunity_scanner",
-    "financial_threat_detector",
-    "market_anomaly_detection",
-    "undervalued_asset_analyzer",
-    "breakout_opportunity_detector",
-    "market_divergence_detector",
-    "arbitrage_detection",
-    "investment_alert_manager",
-    "opportunity_scoring_engine"
+    "opportunity_scanner"
   ],
-  "n_skills": 9,
+  "n_skills": 1,
   "directorio": "FOUNDATIONS/DRS-06_OPPORTUNITY_THREAT_INTELLIGENCE",
   "reportes": [
     "DRS-R06"
@@ -40,5 +32,6 @@
     "analysis": true,
     "simulation": true,
     "real_execution": false
-  }
+  },
+  "estado": "activo"
 }

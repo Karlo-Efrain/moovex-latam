@@ -16,19 +16,15 @@
   ],
   "skills": [
     "trading_strategy_generator",
-    "trading_strategy_selector",
     "algorithmic_strategy_builder",
-    "scalping_strategy_analyzer",
-    "swing_trading_analyzer",
+    "trading_strategy_selector",
     "trend_following_engine",
-    "arbitrage_strategy_analyzer",
-    "hedging_strategy_engine",
+    "strategy_performance_optimizer",
     "backtesting_engine",
-    "walk_forward_analysis",
-    "paper_trading_engine",
-    "strategy_performance_optimizer"
+    "trend_spot_trading_intelligence",
+    "algorithmic_trading_bot_intelligence"
   ],
-  "n_skills": 12,
+  "n_skills": 8,
   "directorio": "FOUNDATIONS/DRS-05_TRADING_STRATEGIES",
   "reportes": [
     "DRS-R05"
@@ -44,5 +40,6 @@
     "analysis": true,
     "simulation": true,
     "real_execution": false
-  }
+  },
+  "estado": "activo"
 }

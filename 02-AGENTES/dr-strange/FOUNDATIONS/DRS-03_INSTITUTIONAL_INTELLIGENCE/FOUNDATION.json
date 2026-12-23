@@ -15,16 +15,9 @@
   ],
   "skills": [
     "institutional_flow_analysis",
-    "whale_tracking",
-    "sovereign_fund_monitor",
-    "central_bank_reserve_analysis",
-    "etf_flow_analysis",
-    "hedge_fund_position_analysis",
-    "cot_report_analysis",
-    "large_transaction_classifier",
-    "institutional_activity_report"
+    "hedge_fund_position_analysis"
   ],
-  "n_skills": 9,
+  "n_skills": 2,
   "directorio": "FOUNDATIONS/DRS-03_INSTITUTIONAL_INTELLIGENCE",
   "reportes": [
     "DRS-R03"
@@ -40,5 +33,6 @@
     "analysis": true,
     "simulation": true,
     "real_execution": false
-  }
+  },
+  "estado": "activo"
 }

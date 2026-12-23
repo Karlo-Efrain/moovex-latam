@@ -12,5 +12,5 @@ def poder_listar_fundamentos(params=None):
     return C._ok({"total": reg.get("total", 0),
                   "fundamentos": [
                       {"id": f["id"], "titulo": f["titulo"],
-                       "slug": f["slug"], "n_skills": f.get("n_skills", 0)}
+                       "slug": f["slug"], "n_skills": f.get("n_skills", 0), "estado": f.get("estado", "")}
                       for f in reg.get("fundamentos", [])]})

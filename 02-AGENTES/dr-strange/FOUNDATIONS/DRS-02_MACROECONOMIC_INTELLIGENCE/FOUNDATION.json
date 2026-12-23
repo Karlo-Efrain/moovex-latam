@@ -14,17 +14,10 @@
     "Analisis de endeudamiento y sostenibilidad fiscal"
   ],
   "skills": [
-    "inflation_analysis",
-    "economic_indicator_analysis",
-    "central_bank_policy_monitor",
-    "interest_rate_analysis",
-    "monetary_policy_analysis",
-    "fiscal_policy_analysis",
-    "economic_cycle_detection",
     "yield_curve_analysis",
-    "recession_probability_analysis"
+    "economic_cycle_detection"
   ],
-  "n_skills": 9,
+  "n_skills": 2,
   "directorio": "FOUNDATIONS/DRS-02_MACROECONOMIC_INTELLIGENCE",
   "reportes": [
     "DRS-R02"
@@ -40,5 +33,6 @@
     "analysis": true,
     "simulation": true,
     "real_execution": false
-  }
+  },
+  "estado": "activo"
 }

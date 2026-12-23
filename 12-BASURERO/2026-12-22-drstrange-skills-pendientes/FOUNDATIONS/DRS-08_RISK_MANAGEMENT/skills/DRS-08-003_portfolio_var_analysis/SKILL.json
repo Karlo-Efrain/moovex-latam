@@ -1,0 +1,29 @@
+{
+  "skill_id": "DRS-08-003",
+  "name": "portfolio_var_analysis",
+  "foundation_id": "DRS-08",
+  "foundation": "RISK_MANAGEMENT",
+  "purpose": "portfolio_var_analysis (fundamento DRS-08: Proteccion del Capital y Gestion Integral del Riesgo)",
+  "inputs": [
+    "datos_de_mercado",
+    "datos_de_fundamento"
+  ],
+  "dependencies": [],
+  "outputs": [
+    "resultado_estructurado",
+    "nivel_confianza",
+    "fuentes_utilizadas",
+    "limitaciones"
+  ],
+  "validation_required": true,
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  },
+  "logging": true,
+  "version": "1.0.0",
+  "status": "pendiente_de_especificacion",
+  "spec_status": "pendiente",
+  "implemented": false
+}

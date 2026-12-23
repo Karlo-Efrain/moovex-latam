@@ -1,0 +1,114 @@
+{
+  "id": "H-BTC-VENTANAS-HORARIAS-001",
+  "version": "1.0",
+  "record_type": "session_pattern_manual_review",
+  "title": "Manual de ventanas de alta volatilidad y patrones horarios de BTC/USDT",
+  "created_at": "2026-12-23",
+  "language": "es",
+  "epistemic_status": "in_validation",
+  "decision_use": "research_only_no_signal_no_rule",
+  "owner_skill": "DRS-01-005",
+  "foundation_id": "DRS-01",
+  "related_skills": [
+    "DRS-01-004",
+    "DRS-09-000",
+    "DRS-09-013",
+    "DRS-11-000",
+    "DRS-04-011",
+    "DRS-05-014"
+  ],
+  "summary": "Primera validación con 34.854 velas horarias cerradas de Binance Spot BTCUSDT (2023-01-01 a 2026-12-23, hora CST fija UTC-6). Se respalda una concentración de mayor rango y volumen en 07:00-11:59 CST, estable en los cuatro años. Se confirma menor actividad en el fin de semana. No se comprueba dirección, prima de rentabilidad ni las ventanas específicas de CME, Asia o Sunday Pump. El calendario del manual contiene errores de zona horaria y DST.",
+  "source": {
+    "type": "user_provided_text",
+    "author": null,
+    "original_date": null,
+    "sha256": "47cbbc278fb642871f6f4512098f7d706a3fde9ed9b8c4740a050b86fdd89831",
+    "chars": 28682,
+    "path": "source/manual_original.txt"
+  },
+  "evidence": {
+    "file": "evidence/binance_hourly_validation_2023-2026.json",
+    "generated_at_utc": "2026-12-23",
+    "bars": 34854,
+    "interval": "1h",
+    "symbol": "BTCUSDT",
+    "market": "Binance Spot",
+    "timezone_for_analysis": "UTC-06 fixed (America/El_Salvador)",
+    "definitions": {
+      "range_pct": "(high-low)/open*100",
+      "abs_return_pct": "abs(close/open-1)*100",
+      "volume_index": "median(hourly quote volume)/median(global hourly quote volume)"
+    }
+  },
+  "supported_in_sample": [
+    {
+      "claim": "La actividad intradía de BTCUSDT no es uniforme: el bloque 07:00-11:59 CST tiene mayor rango y volumen que el promedio global.",
+      "observed": "Rango mediano 0.754% vs 0.508% global (1.48x); volumen índice 1.73x; top five de rango en cada año compuesto por las horas 7,8,9,10,11.",
+      "status": "supported_in_sample_descriptive",
+      "caveat": "Ventana de actividad, no de dirección. DST y costo no incorporados en esta prueba descriptiva."
+    },
+    {
+      "claim": "El fin de semana tiene menor actividad que los días hábiles.",
+      "observed": "Sábado mediana de rango 0.303% y volumen índice 0.55x; valle sáb 22:00-dom 04:00 CST rango 0.293% y volumen índice 0.52x.",
+      "status": "supported_in_sample_descriptive",
+      "caveat": "Datos Spot BTC; no probar mecánica de gap de Forex ni CME."
+    }
+  ],
+  "not_supported_or_incomplete": [
+    {
+      "claim": "La apertura CME 17:00-18:00 CST tiene volatilidad extrema.",
+      "status": "not_supported_at_hourly_resolution",
+      "observed": "Mediana de rango 0.493% (0.97x global) y volumen índice 0.88x.",
+      "next": "Probar 1-5m alrededor de la apertura exacta CT, separando invierno y verano."
+    },
+    {
+      "claim": "La apertura Asia a las 21:00 CST produce un pico direccional fuerte.",
+      "status": "not_supported_and_schedule_inaccurate",
+      "observed": "Hora 21 CST: rango 0.415% (0.82x), volumen 0.81x, retorno medio +0.0093% y 50.9% positivas. Tokio abre ~18:00 CST y Hong Kong ~19:30 CST del día anterior.",
+      "next": "Calendario por exchange con IANA zones y datos 1-5m."
+    },
+    {
+      "claim": "Sunday Pump domingo 19:00-22:00 CST tiene sesgo alcista típico.",
+      "status": "insufficient_not_established",
+      "observed": "Mediana de rango 0.615% (1.21x), volumen 1.13x, retorno medio por hora +0.0026% y 51.0% positivas.",
+      "next": "Calcular retorno acumulado de la ventana por semana y distribución; prueba formal con costos."
+    },
+    {
+      "claim": "El bloque 07:00-11:00 CST es exactamente el solapamiento Londres-NY y por eso predice dirección.",
+      "status": "schedule_misclassified_and_direction_not_tested",
+      "observed": "El bloque tiene alta actividad en BTC spot, pero el solapamiento de acciones depende de DST: invierno aprox 08:30-10:30 CST; verano aprox 07:30-09:30 CST. El retorno medio del bloque fue -0.0061% con 48.8% positivas.",
+      "next": "Separar sesión oficial, liquidez de cripto y prueba direccional condicionada."
+    }
+  ],
+  "schedule_corrections": [
+    "NYSE: sesión principal 09:30-16:00 America/New_York. En invierno 08:30-15:00 CST; en verano 07:30-14:00 CST.",
+    "CME equity futures: domingo-viernes 17:00-16:00 America/Chicago con pausa diaria 16:00-17:00 CT. En invierno encaje con CST; en verano abre 16:00 CST.",
+    "Eventos US BLS/BEA 08:30 ET: 07:30 CST en invierno y 06:30 CST en verano. FOMC 14:00 ET: 13:00 CST en invierno y 12:00 CST en verano.",
+    "Tokio 09:00 JST es 18:00 CST del día anterior; Hong Kong 09:30 HKT es 19:30 CST del día anterior.",
+    "EL SALVADOR no observa DST: America/El_Salvador UTC-6 todo el año; los horarios de mercado deben convertirse con zona IANA, no con horas fijas.",
+    "BTCUSDT Spot opera 24/7. El fin de semana no tiene el mismo gap de cierre que Forex; CME y Spot son mercados diferentes."
+  ],
+  "technical_and_microstructure_sections": {
+    "rsi_macd_bollinger": "Pendiente de especificación y backtest técnico; no validado por la prueba horaria.",
+    "order_book": "Pendiente de datos L2, profundidad y prueba de desequilibrios; no se adopta como señal.",
+    "risk_rules": "No aprobado 1-3% por operación. Mantener la política vigente del bot: 0.5% por operación y limite diario 1%; cualquier cambio requiere backtest y aprobación."
+  },
+  "routing": {
+    "primary": "DRS-01-005 Market Session Analyzer",
+    "volatility_measurement": "DRS-01-004 Market Volatility Monitor",
+    "technical_methods": "DRS-09-000 / DRS-09-013",
+    "market_microstructure": "DRS-11-000",
+    "risk_control": "DRS-04-011 / DRS-08-000",
+    "bot_execution": "DRS-05-014: no modification; not a signal"
+  },
+  "next_validation_tasks": [
+    "Preregistrar cada afirmación como hipótesis medible con métrica, período, activo y regla de refutación.",
+    "Repetir con velas de 5m y 1m en torno a aperturas/cierres, usando America/New_York y America/Chicago con DST.",
+    "Hacer prueba fuera de muestra temporal: calibrar en 2023-2025 y validar en 2026 o walk-forward.",
+    "Calcular intervalo de confianza bootstrap y corregir comparaciones múltiples por 24 horas/ventanas.",
+    "Probar dirección y retorno neto de costos, no solo volatilidad.",
+    "Replicar en ETH y SOL y separar Spot de futuros perpetuos.",
+    "Comparar contra la política vigente del bot antes de proponer cualquier filtro de entrada.",
+    "No modificar skills activas ni bot hasta promoción formal."
+  ]
+}

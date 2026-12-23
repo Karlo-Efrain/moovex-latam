@@ -74,11 +74,17 @@ def main() -> int:
             errores.append("skill con real_execution != false: %s" % s["skill_id"])
 
     # 3. Estructura seccion VII
-    for rel in ["CORE", "FOUNDATIONS", "SHARED_SERVICES",
-                "DATA_INFRASTRUCTURE", "INTEGRATIONS", "SECURITY",
-                "REPORTS", "TESTS"]:
+    for rel in ["CORE", "CORE/GOVERNANCE_INTERFACE", "FOUNDATIONS",
+                "SECURITY/PERMISSIONS", "SECURITY/RISK_LIMITS", "TESTS/VALIDATION",
+                "poderes", "poderes/datos", "motor", "docs"]:
         if not (ROOT / rel).is_dir():
             errores.append("falta carpeta estructural: %s" % rel)
+    if len(list((ROOT / "poderes/datos").glob("poder_datos_*.py"))) != 14:
+        errores.append("se esperaban 14 conectores en poderes/datos")
+    if not (ROOT / "data/historicos/index.json").is_file():
+        errores.append("falta data/historicos/index.json")
+    if not (ROOT / "data/historicos/actualizar.py").is_file():
+        errores.append("falta data/historicos/actualizar.py")
 
     # 4. Guardarrailes
     for rel in ["CORE/GOVERNANCE_INTERFACE/GOVERNANCE.json",
@@ -137,29 +143,42 @@ def main() -> int:
         if l.get("administrados_por") != "einstein":
             errores.append("risk_limits: no administrados por einstein")
 
-    # 6. Cada skill declara los campos del contrato (seccion IV)
+    # 6. Campos de cada skill (contrato legacy o skill instalada schema v2)
     campos = ["skill_id", "name", "foundation_id", "purpose", "inputs",
               "dependencies", "outputs", "validation_required", "permissions",
               "logging", "version"]
+    campos_v2 = ["skill_id", "name", "foundation_id", "slug", "version",
+                 "description", "restrictions", "documentation"]
     for pth in (ROOT / "FOUNDATIONS").glob("*/skills/*/SKILL.json"):
         try:
             sk = _leer(pth)
         except Exception:
             errores.append("SKILL.json invalido: %s" % pth)
             continue
-        for c in campos:
-            if c not in sk:
-                errores.append("SKILL.json sin campo '%s': %s" % (c, pth.parent.name))
-                break
+        if "permissions" in sk:
+            for c in campos:
+                if c not in sk:
+                    errores.append("SKILL.json sin campo '%s': %s" % (c, pth.parent.name))
+                    break
+            if sk.get("permissions", {}).get("real_execution") is not False:
+                errores.append("skill legacy sin real_execution=false: %s" % pth.parent.name)
+        elif "restrictions" in sk:
+            for c in campos_v2:
+                if c not in sk:
+                    errores.append("SKILL.json v2 sin campo '%s': %s" % (c, pth.parent.name))
+                    break
+            if (sk.get("restrictions") or {}).get("no_trade_execution") is not True:
+                errores.append("skill v2 sin no_trade_execution: %s" % pth.parent.name)
+        else:
+            errores.append("SKILL.json sin permissions ni restrictions: %s" % pth.parent.name)
 
     # 7. Docs y contratos de carpeta
-    for rel in ["docs/GUARDARRAILES.md", "docs/MOTOR_PENDIENTE.md",
+    for rel in ["docs/GUARDARRAILES.md", "docs/MOTOR.md",
                 "docs/ARQUITECTURA.md", "README.md", "AGENTE.md"]:
         if not (ROOT / rel).is_file():
             errores.append("falta doc: %s" % rel)
-    for d in ["CORE", "FOUNDATIONS", "SHARED_SERVICES", "DATA_INFRASTRUCTURE",
-              "INTEGRATIONS", "SECURITY", "REPORTS", "TESTS"]:
-        if not (ROOT / d / "README.md").is_file() and d != "FOUNDATIONS":
+    for d in ["CORE", "SECURITY", "TESTS", "poderes/datos"]:
+        if not (ROOT / d / "README.md").is_file():
             errores.append("falta README (contrato) en %s" % d)
 
     print("fundamentos: %d | skills: %d" % (len(fr.get("fundamentos", [])), len(skills)))

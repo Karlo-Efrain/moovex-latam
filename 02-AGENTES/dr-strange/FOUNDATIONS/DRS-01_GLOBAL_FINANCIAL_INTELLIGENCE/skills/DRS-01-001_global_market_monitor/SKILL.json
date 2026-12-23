@@ -1,26 +1,60 @@
 {
   "skill_id": "DRS-01-001",
-  "name": "global_market_monitor",
+  "slug": "global_market_monitor",
+  "name": "GLOBAL MARKET MONITOR",
+  "display_name": "Global Market Monitor",
+  "version": 1,
+  "status": "active",
+  "installed_at": "2026-12-21",
+  "installed_by": "MOOVEX LATAM",
+  "authority": "EINSTEIN",
+  "brain": "DR-STRANGE",
+  "ecosystem": "MOOVEX LATAM",
   "foundation_id": "DRS-01",
-  "foundation": "GLOBAL_FINANCIAL_INTELLIGENCE",
-  "purpose": "global_market_monitor (fundamento DRS-01: Inteligencia Financiera Global)",
-  "inputs": [
-    "datos_de_mercado",
-    "datos_de_fundamento"
+  "foundation_name": "GLOBAL_FINANCIAL_INTELLIGENCE",
+  "type": "specialized_skill",
+  "category": "Premium",
+  "subcategory": "Inteligencia, vigilancia y monitoreo de mercados globales",
+  "description": "Skill especializado responsable de vigilar, recopilar, verificar y analizar informacion de los mercados financieros globales (FIAT, EQUITIES, COMMODITIES, CRYPTOCURRENCIES). Transforma datos dispersos en inteligencia de mercado estructurada, verificable y contextualizada.",
+  "mode": "monitoring_and_intelligence_only",
+  "primary_categories": [
+    "FIAT",
+    "EQUITIES",
+    "COMMODITIES",
+    "CRYPTOCURRENCIES"
   ],
-  "dependencies": [],
-  "outputs": [
-    "resultado_estructurado",
-    "nivel_confianza",
-    "fuentes_utilizadas",
-    "limitaciones"
+  "complementary_categories": [
+    "INDICES",
+    "FIXED_INCOME",
+    "DERIVATIVES"
   ],
-  "validation_required": true,
-  "permissions": {
-    "analysis": true,
-    "simulation": true,
-    "real_execution": false
+  "coverage_regions": [
+    "Norteamerica",
+    "Centroamerica",
+    "Sudamerica",
+    "Europa",
+    "Asia Oriental",
+    "Asia Meridional",
+    "Oceania",
+    "Oriente Medio",
+    "Africa"
+  ],
+  "knowledge_domains": 33,
+  "capabilities": 64,
+  "operating_rules": 54,
+  "restrictions": {
+    "no_trade_execution": true,
+    "no_portfolio_management": true,
+    "no_position_modification": true,
+    "no_exchange_account_access": true,
+    "no_substitution_of_financial_intelligence": true,
+    "no_substitution_of_economic_intelligence": true,
+    "no_substitution_of_risk_intelligence": true,
+    "no_substitution_of_einstein_authority": true
   },
-  "logging": true,
-  "version": "1.0.0"
+  "documentation": {
+    "primary": "SKILL.md",
+    "design_version": "1.0",
+    "spec_date": "2026-12-21"
+  }
 }

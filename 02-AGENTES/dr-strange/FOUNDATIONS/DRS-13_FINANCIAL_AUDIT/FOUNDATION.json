@@ -13,20 +13,8 @@
     "Atribuir resultados (Bitcoin, futuros, comisiones, apalancamiento, variacion cambiaria, asignacion de activos, correlacion, rebalanceo)",
     "Comparar carteras contra indices relevantes y estrategias entre si"
   ],
-  "skills": [
-    "financial_transaction_auditor",
-    "trade_execution_auditor",
-    "portfolio_reconciliation",
-    "profit_loss_attribution",
-    "trading_performance_analysis",
-    "risk_adjusted_performance",
-    "benchmark_comparison_engine",
-    "strategy_efficiency_auditor",
-    "financial_anomaly_auditor",
-    "portfolio_audit_report",
-    "trading_ledger_validator"
-  ],
-  "n_skills": 11,
+  "skills": [],
+  "n_skills": 0,
   "directorio": "FOUNDATIONS/DRS-13_FINANCIAL_AUDIT",
   "reportes": [
     "DRS-R13"
@@ -42,5 +30,6 @@
     "analysis": true,
     "simulation": true,
     "real_execution": false
-  }
+  },
+  "estado": "sin_skills_instaladas"
 }

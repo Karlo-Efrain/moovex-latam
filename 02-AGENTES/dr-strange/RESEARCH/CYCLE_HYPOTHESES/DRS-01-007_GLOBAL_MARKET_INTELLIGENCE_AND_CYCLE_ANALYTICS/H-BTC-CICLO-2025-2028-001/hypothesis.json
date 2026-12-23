@@ -1,0 +1,137 @@
+{
+  "id": "H-BTC-CICLO-2025-2028-001",
+  "version": "1.0",
+  "record_type": "market_cycle_hypothesis",
+  "title": "Mapa de ciclo BTC/USDT 2025-2028: ondas A-B-C, lateralización y fases 1-5",
+  "created_at": "2026-12-23",
+  "language": "es",
+  "epistemic_status": "partially_refuted",
+  "decision_use": "prohibited",
+  "summary": "La imagen propone un calendario de ciclo para BTC con ondas bajistas A-B-C, una lateralización y cinco fases alcistas hasta octubre de 2028. La confrontación con datos públicos diarios de Binance hasta el 23 de diciembre de 2026 muestra varios desacuerdos de timing y una contradicción clara en la supuesta Fase 1 alcista iniciada el 1 de noviembre de 2026.",
+  "source": {
+    "type": "user_provided_image",
+    "author": null,
+    "generated_at": null,
+    "methodology_declared": null,
+    "supplied_sha256": "ab23d42a26176fa834e08721d64577acc0fb1e047b5fa17c0c441b6cb2b6b80c",
+    "original_path": "source/original.png"
+  },
+  "owner_skill": "DRS-01-007",
+  "foundation_id": "DRS-01",
+  "related_skills": [
+    "DRS-09-000",
+    "DRS-09-013",
+    "DRS-10-000",
+    "DRS-07-015",
+    "DRS-04-011",
+    "DRS-05-014"
+  ],
+  "hypothesis_claims": [
+    {
+      "id": "C1",
+      "phase": "Onda A bajista",
+      "claimed_period": "2025-10-07/2025-12-24",
+      "claim": "Caída fuerte con alta volatilidad y liquidación masiva de longs.",
+      "validation_status": "partially_supported",
+      "observation": "El máximo del tramo fue 125126 el 2025-10-07. El mínimo del tramo se observó el 2025-11-21 (80600) y al 2025-12-24 el cierre fue 87669. La dirección bajista es compatible, pero el mínimo y el final de onda no coinciden."
+    },
+    {
+      "id": "C2",
+      "phase": "Onda B: rebote/pump",
+      "claimed_period": "2025-12-25/2026-01-25",
+      "claim": "Rebote violento; inicio de narrativa de fin del bear market.",
+      "validation_status": "partially_refuted",
+      "observation": "Hubo un rebote hasta 97924 el 2026-01-14, pero el 2026-01-25 cerró 86670, por debajo del cierre del 2025-12-24 (87669). No es un tramo de rebote sostenido hasta el final declarado."
+    },
+    {
+      "id": "C3",
+      "phase": "Onda C bajista",
+      "claimed_period": "2026-01-26/2026-03-26",
+      "claim": "Caída lenta pero profunda hasta la capitulación final.",
+      "validation_status": "partially_refuted",
+      "observation": "El mínimo del tramo fue 60000 el 2026-02-06 y el 2026-03-26 cerró 68820. El timing del mínimo y el final declarado no coinciden."
+    },
+    {
+      "id": "C4",
+      "phase": "Lateralización",
+      "claimed_period": "2026-03-27/2026-10-31",
+      "claim": "Rango estrecho en BTC; alta y estable dominancia BTC; capital busca refugio.",
+      "validation_status": "partially_refuted",
+      "observation": "El rango observado en velas diarias fue aproximadamente 57800-87396: amplitud cercana a 51%, no un rango estrecho. También hubo un desplome mensual fuerte en junio (−20.4% de cierre a cierre)."
+    },
+    {
+      "id": "C5",
+      "phase": "Bull Market Fase 1",
+      "claimed_period": "2026-11-01/2027-01-31",
+      "claim": "BTC rompe el rango lateral al alza; volumen sube lentamente; nadie cree el movimiento.",
+      "validation_status": "refuted_so_far",
+      "observation": "El 2026-11-01 abrió ~77582; el 2026-11-04 alcanzó un máximo cercano a 81196; el 2026-12-05 cayó a ~40833; el 2026-12-22 cerró ~48034 y el ticker intradía del 2026-12-23 estaba ~47370. Lejos de una ruptura alcista, se produjo una caída pronunciada. El período aún no termina; el seguimiento debe continuar."
+    }
+  ],
+  "technical_heuristics": [
+    {
+      "topic": "Duración de movimientos por temporalidad",
+      "assessment": "research_candidate",
+      "notes": "La tabla 8-16 velas es una hipótesis práctica razonable, pero no una ley universal; depende del activo, régimen y definición de swing. Requiere medir distribución por timeframe."
+    },
+    {
+      "topic": "RSI",
+      "assessment": "useful_with_caveats",
+      "notes": "El RSI mide impulso y no dirección; los rangos operativos cambian con el régimen. Las bandas 40-80 / 20-60 son heurísticas, no reglas universales. No debe usarse aislado."
+    },
+    {
+      "topic": "MACD",
+      "assessment": "useful_with_caveats",
+      "notes": "Separar línea, señal e histograma es correcto. Un cruce de cero no confirma por sí mismo un impulso 'real'; es un indicador rezagado y puede dar señales falsas."
+    },
+    {
+      "topic": "Bandas de Bollinger",
+      "assessment": "useful_with_caveats",
+      "notes": "Las bandas miden volatilidad, no tendencia. El squeeze no determina dirección. No vender solo por tocar la banda superior es una advertencia válida. Las reglas de uso por timeframe son hipótesis a validar."
+    },
+    {
+      "topic": "Retornos 5x-20x y altseason",
+      "assessment": "not_admitted",
+      "notes": "Narrativa promocional sin evidencia ni modelo de riesgo; no se registra como expectativa ni regla."
+    }
+  ],
+  "validation": {
+    "as_of": "2026-12-23",
+    "status": "partially_refuted",
+    "data_source": "Binance Spot BTCUSDT, velas diarias públicas",
+    "endpoint": "https://data-api.binance.vision/api/v3/klines",
+    "coverage": "2025-09-01/2026-12-23",
+    "daily_bars": 479,
+    "evidence_file": "evidence/binance_daily_validation_2026-12-23.json",
+    "probability_assigned": null
+  },
+  "routing": {
+    "primary_archive": "RESEARCH/CYCLE_HYPOTHESES/DRS-01-007_GLOBAL_MARKET_INTELLIGENCE_AND_CYCLE_ANALYTICS/H-BTC-CICLO-2025-2028-001",
+    "cycle_hypothesis": "DRS-01-007",
+    "technical_foundations": "DRS-09-000 / DRS-09-013",
+    "statistical_validation": "DRS-10-000",
+    "scenario_only": "DRS-07-015",
+    "portfolio_or_execution": "DRS-04-011 / DRS-05-014 only after promotion",
+    "not_applicable": "DRS-02-007: no es un ciclo económico medido con variables macroeconómicas"
+  },
+  "decision": {
+    "usable_as_fact": false,
+    "usable_for_bot": false,
+    "usable_for_allocation": false,
+    "needs_further_validation": true,
+    "reason": "Varias fechas y descripciones de fase son incompatibles con los datos observados; la Fase 1 alcista fue contradicha por la caída de noviembre-diciembre de 2026. La autoría y metodología no constan."
+  },
+  "next_actions": [
+    "Mantener el expediente en estado partially_refuted y con uso prohibido.",
+    "No modificar el texto original para que parezca acertado; conservar la imagen como evidencia.",
+    "Medir duraciones de swings por timeframe con una definición reproducible.",
+    "Evaluar RSI, MACD y Bollinger por separado, con costos y validación fuera de muestra.",
+    "Si se crea una nueva versión de la hipótesis, versionarla y preregistrar fecha, método y umbrales antes de observar resultados.",
+    "No promover a estrategia ni a mandato de bot hasta aprobación formal."
+  ],
+  "files": {
+    "readme": "README.md",
+    "evidence": "evidence/binance_daily_validation_2026-12-23.json",
+    "source": "source/original.png"
+  }
+}

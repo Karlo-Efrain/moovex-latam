@@ -19,9 +19,9 @@ Solo Einstein puede escalar.
 
 ## G3 — Seguridad
 
-- Las credenciales viven en `/etc/moovex-einstein.env` (no en el cerebro).
+- Las credenciales viven en `/etc/moovex-dr-strange.env` (no en el cerebro).
 - La memoria financiera no almacena contraseñas ni claves privadas.
-- Cada acción se registra en `SECURITY/AUDIT_LOGS/`.
+- Cada acción se registra en `logs/`.
 
 ## G4 — Evidencia
 
@@ -33,8 +33,7 @@ Toda salida de un skill declara:
 
 ## G5 — Motor
 
-El motor está **pendiente de definición** (`docs/MOTOR_PENDIENTE.md`).
-Hasta definirlo no hay ejecución de lógica de negocio.
+El motor está **operativo**: Gemini (`gemini-3.5-flash-lite`) con fallback a OpenAI y Groq (`docs/LLM.md`). Ejecuta análisis/simulación; nunca operaciones financieras reales.
 
 ## Validador automático
 

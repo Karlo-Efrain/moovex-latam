@@ -20,9 +20,10 @@
     "market_trend_detector",
     "market_volatility_monitor",
     "market_session_analyzer",
-    "global_market_report_generator"
+    "global_market_report_generator",
+    "global_market_intelligence_cycle_analytics"
   ],
-  "n_skills": 6,
+  "n_skills": 7,
   "directorio": "FOUNDATIONS/DRS-01_GLOBAL_FINANCIAL_INTELLIGENCE",
   "reportes": [
     "DRS-R01"
@@ -38,5 +39,6 @@
     "analysis": true,
     "simulation": true,
     "real_execution": false
-  }
+  },
+  "estado": "activo"
 }

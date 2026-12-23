@@ -13,22 +13,9 @@
     "Diferenciar datos observados, estimaciones de proveedores y calculos propios"
   ],
   "skills": [
-    "orderbook_analyzer",
-    "market_depth_analyzer",
-    "spread_monitor",
-    "order_flow_analysis",
-    "market_liquidity_analysis",
-    "capital_flow_tracker",
-    "exchange_flow_analysis",
-    "open_interest_analysis",
-    "funding_rate_analysis",
-    "liquidation_analysis",
-    "liquidation_heatmap_analysis",
-    "market_impact_estimator",
-    "execution_slippage_analyzer",
-    "derivatives_flow_analyzer"
+    "liquidity_capital_flow_market_structure_analysis"
   ],
-  "n_skills": 14,
+  "n_skills": 1,
   "directorio": "FOUNDATIONS/DRS-11_MARKET_MICROSTRUCTURE",
   "reportes": [
     "DRS-R11"
@@ -44,5 +31,6 @@
     "analysis": true,
     "simulation": true,
     "real_execution": false
-  }
+  },
+  "estado": "activo"
 }

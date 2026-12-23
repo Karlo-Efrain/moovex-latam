@@ -1,62 +1,61 @@
-# DR-STRANGE — Inteligencia Financiera Global
+# DR-STRANGE — contrato vigente
 
-| Campo | Valor |
-|-------|-------|
-| Nombre | DR-STRANGE |
-| Rol | Cerebro especializado de inteligencia financiera global |
-| Puerto | 5108 |
-| Versión | 0.1.0 |
-| Servicio | `moovex-dr-strange.service` |
-| Gobernanza | Subordinado a **Einstein** (autoridad central) |
+**Actualizado:** 2026-12-22.
 
 ## Identidad
 
-`DR-STRANGE GLOBAL FINANCIAL INTELLIGENCE · 14 Strategic Foundations · MOOVEX LATAM`
+| Campo | Valor |
+|---|---|
+| Nombre | DR-STRANGE |
+| Rol | Cerebro especializado de inteligencia financiera global |
+| Puerto | 5108 |
+| Servicio | `moovex-dr-strange.service` |
+| Gobernanza | Subordinado a **Einstein** |
+| Fundamentos | 14 |
+| Skills | 31 activas: `DRS-01-001` a `DRS-01-007`, `DRS-02-007`, `DRS-02-008`, `DRS-03-001`, `DRS-03-006`, `DRS-04-001`, `DRS-04-002`, `DRS-04-005`, `DRS-04-007`, `DRS-04-011`, `DRS-05-001`, `DRS-05-002`, `DRS-05-003`, `DRS-05-006`, `DRS-05-009`, `DRS-05-012`, `DRS-05-013`, `DRS-05-014`, `DRS-06-001`, `DRS-07-015`, `DRS-08-000`, `DRS-09-000`, `DRS-09-013`, `DRS-10-000` y `DRS-11-000` |
+| Poderes | 21 (6 base + histórico + 14 conectores de datos) |
+| Motor | Gemini (`gemini-3.5-flash-lite`) → OpenAI → Groq |
 
-Naturaleza: cerebro especializado de inteligencia financiera global.
-Propósito: investigar, analizar, comprender, modelar, anticipar y evaluar los mercados y las oportunidades de inversión internacionales.
-Capacidad distintiva: integrar inteligencia financiera global con simulación de múltiples escenarios y optimización de decisiones de inversión.
-Principio: **inteligencia antes que ejecución; evidencia antes que conclusiones; protección del capital antes que búsqueda de rentabilidad.**
+Naturaleza: investigación y análisis financiero global. Principio: **inteligencia antes
+que ejecución; evidencia antes que conclusiones; protección del capital**.
 
-## Los 14 fundamentos
+## Poderes
 
-| ID | Fundamento | Skills |
-|----|-----------|--------|
-| DRS-01 | Global Financial Intelligence | 6 |
-| DRS-02 | Macroeconomic Intelligence | 9 |
-| DRS-03 | Institutional Intelligence | 9 |
-| DRS-04 | Portfolio Management | 10 |
-| DRS-05 | Trading Strategies | 12 |
-| DRS-06 | Opportunity & Threat Intelligence | 9 |
-| DRS-07 | Scenario Intelligence | 14 |
-| DRS-08 | Risk Management | 14 |
-| DRS-09 | Asset & Market Intelligence | 12 |
-| DRS-10 | Quantitative Intelligence | 12 |
-| DRS-11 | Market Microstructure | 14 |
-| DRS-12 | Geopolitical Intelligence | 10 |
-| DRS-13 | Financial Audit | 11 |
-| DRS-14 | Investment Decision Intelligence | 10 |
+**Base (6):** `consultar_llm`, `ejecutar_skill`, `estado_fundamento`,
+`listar_fundamentos`, `listar_skills`, `consultar_investigacion`.
+**Histórico (1):** `historico_activos`.
 
-Cada fundamento vive en `FOUNDATIONS/DRS-XX_<NOMBRE>/` con `FOUNDATION.json` y
-una carpeta por skill (`skills/<SKILL_ID>_<slug>/SKILL.json` + `SKILL.md`).
+**Datos (14):** `datos_tradingview`, `datos_coingecko`, `datos_binance`,
+`datos_coinbase`, `datos_treasury`, `datos_sec`, `datos_kraken`, `datos_cftc`,
+`datos_defillama`, `datos_worldbank`, `datos_coinmetrics`, `datos_red_bitcoin`,
+`datos_dexscreener`, `datos_coinmarketcap`. Además `historico_activos` consulta el almacén local.
 
-## Motor
+Los conectores están en `poderes/datos/` y descritos en su README. Todos son de
+solo lectura, con caché y `missing`/`error` explícitos; no requieren contraseñas.
 
-**Definido: Gemini** (`gemini-3.5-flash-lite`, endpoint OpenAI-compatible).
-Cliente en `motor/llm.py`, poder `consultar_llm`. Solo análisis y simulación
-(`real_execution: false`). Ver `docs/LLM_PENDIENTE.md`.
-
-## Qué NO hace
-
-- No asume la gobernanza central (eso es Einstein).
-- No ejecuta acciones financieras reales (`real_execution: false`).
-- No almacena credenciales ni claves privadas en memoria.
-- No toma decisiones de inversión sin evidencia y autorización.
+`ejecutar_skill` acepta `skill_id` o nombre de skill, `entrada` y datos opcionales:
+`simbolos`, `cripto_ids`, `simbolos_binance`, `productos_coinbase` y
+`fuentes_extra` (tesorería, SEC, CFTC, DefiLlama, Banco Mundial, Kraken, Coin Metrics, red Bitcoin, DexScreener, CoinMarketCap, históricos locales).
+Las respuestas incluyen proveedor, modelo, usage, `real_execution=false` y limitaciones.
 
 ## Endpoints
 
-- `GET /health`
-- `GET /health/detalle`
-- `GET /poderes`
-- `GET /metrics`
-- `POST /invocar`
+`GET /`, `/health`, `/health/detalle`, `/poderes`, `/metrics`;
+`POST /invocar`, `/task`, `/objetivo`. `POST /task` acepta envelopes MOOVNET.
+`/objetivo` es la ruta de consulta textual.
+
+## Reglas
+
+- Solo análisis o simulación: **ninguna operación financiera real**.
+- No inventar datos, precios ni fuentes; declarar supuestos, confianza y limitaciones.
+- Las credenciales viven en `/etc/moovex-dr-strange.env`; no hay `.env` en el cerebro.
+- No se guardan contraseñas ni claves privadas en memoria.
+- Los cambios de estructura se documentan y se respaldan.
+- Los poderes de datos no usan cuentas, balances ni órdenes.
+
+## Estructura
+
+`main.py`, `config.yaml`, `motor/`, `poderes/` (con `datos/`), `FOUNDATIONS/`,
+`CORE/GOVERNANCE_INTERFACE/`, `SECURITY/{PERMISSIONS,RISK_LIMITS}`,
+`TESTS/VALIDATION/`, `data/llm_cache/`, `data/historicos/`, `logs/`, `docs/`, `manuales/`, `prompts/`.
+El andamiaje planificado está archivado en `12-BASURERO/2026-12-22-dr-strange-scaffolds/`.

@@ -1,0 +1,245 @@
+{
+  "id": "H-BTC-CICLO-2025-2028-001",
+  "evidence_type": "binance_spot_daily_validation",
+  "as_of_utc": "2026-12-23T07:11:47.090237+00:00",
+  "as_of_ms": 1798009907090,
+  "source": {
+    "name": "Binance Spot public market data",
+    "base_url": "https://data-api.binance.vision",
+    "symbol": "BTCUSDT",
+    "interval": "1d",
+    "endpoint": "/api/v3/klines"
+  },
+  "coverage": {
+    "first_closed_bar": "2025-09-01",
+    "last_closed_bar": "2026-12-22",
+    "closed_daily_bars": 478,
+    "current_partial_daily_bar_excluded": true
+  },
+  "latest_closed_close": 48033.77,
+  "latest_ticker_price_reference": 47370.03,
+  "methodology": "Open/high/low/close from public daily candles. Only candles with close_time strictly before fetch time are included in period metrics. Monthly returns use last closed candles of consecutive months.",
+  "monthly_closed_bars": [
+    {
+      "month": "2025-09",
+      "open": 108246.36,
+      "high": 117900.0,
+      "low": 107255.0,
+      "close": 114048.93,
+      "close_to_close_return_pct": null,
+      "closed_days": 30
+    },
+    {
+      "month": "2025-10",
+      "open": 114048.94,
+      "high": 126199.63,
+      "low": 102000.0,
+      "close": 109608.01,
+      "close_to_close_return_pct": -3.89,
+      "closed_days": 31
+    },
+    {
+      "month": "2025-11",
+      "open": 109608.01,
+      "high": 111250.01,
+      "low": 80600.0,
+      "close": 90360.0,
+      "close_to_close_return_pct": -17.56,
+      "closed_days": 30
+    },
+    {
+      "month": "2025-12",
+      "open": 90360.01,
+      "high": 94588.99,
+      "low": 83822.76,
+      "close": 87648.22,
+      "close_to_close_return_pct": -3.0,
+      "closed_days": 31
+    },
+    {
+      "month": "2026-01",
+      "open": 87648.21,
+      "high": 97924.49,
+      "low": 75719.9,
+      "close": 78741.09,
+      "close_to_close_return_pct": -10.16,
+      "closed_days": 31
+    },
+    {
+      "month": "2026-02",
+      "open": 78741.1,
+      "high": 79424.0,
+      "low": 60000.0,
+      "close": 66973.26,
+      "close_to_close_return_pct": -14.94,
+      "closed_days": 28
+    },
+    {
+      "month": "2026-03",
+      "open": 66973.26,
+      "high": 76000.0,
+      "low": 65000.0,
+      "close": 68284.48,
+      "close_to_close_return_pct": 1.96,
+      "closed_days": 31
+    },
+    {
+      "month": "2026-04",
+      "open": 68284.49,
+      "high": 79485.66,
+      "low": 65712.12,
+      "close": 76346.57,
+      "close_to_close_return_pct": 11.81,
+      "closed_days": 30
+    },
+    {
+      "month": "2026-05",
+      "open": 76346.58,
+      "high": 82850.0,
+      "low": 72512.49,
+      "close": 73674.39,
+      "close_to_close_return_pct": -3.5,
+      "closed_days": 31
+    },
+    {
+      "month": "2026-06",
+      "open": 73674.39,
+      "high": 74092.0,
+      "low": 58115.01,
+      "close": 58624.71,
+      "close_to_close_return_pct": -20.43,
+      "closed_days": 30
+    },
+    {
+      "month": "2026-07",
+      "open": 58624.71,
+      "high": 66956.15,
+      "low": 57800.19,
+      "close": 62887.88,
+      "close_to_close_return_pct": 7.27,
+      "closed_days": 31
+    },
+    {
+      "month": "2026-08",
+      "open": 62887.88,
+      "high": 81478.87,
+      "low": 62275.0,
+      "close": 78581.29,
+      "close_to_close_return_pct": 24.95,
+      "closed_days": 31
+    },
+    {
+      "month": "2026-09",
+      "open": 78581.3,
+      "high": 87395.67,
+      "low": 74967.97,
+      "close": 83623.6,
+      "close_to_close_return_pct": 6.42,
+      "closed_days": 30
+    },
+    {
+      "month": "2026-10",
+      "open": 83623.59,
+      "high": 87220.0,
+      "low": 76325.98,
+      "close": 77582.02,
+      "close_to_close_return_pct": -7.22,
+      "closed_days": 31
+    },
+    {
+      "month": "2026-11",
+      "open": 77582.02,
+      "high": 81196.01,
+      "low": 55130.0,
+      "close": 59612.76,
+      "close_to_close_return_pct": -23.16,
+      "closed_days": 30
+    },
+    {
+      "month": "2026-12",
+      "open": 59612.77,
+      "high": 61500.0,
+      "low": 40832.87,
+      "close": 48033.77,
+      "close_to_close_return_pct": -19.42,
+      "closed_days": 22
+    }
+  ],
+  "claim_observations": {
+    "C1_Oct7_Dec24_2025": {
+      "period": [
+        "2025-10-07",
+        "2025-12-24"
+      ],
+      "open_first": 124658.54,
+      "last_close": 87669.45,
+      "period_return_pct": -29.67,
+      "max_high": 125126.0,
+      "max_high_date": "2025-10-07",
+      "min_low": 80600.0,
+      "min_low_date": "2025-11-21",
+      "range_amplitude_low_to_high_pct": 55.24
+    },
+    "C2_Dec25_Jan25": {
+      "period": [
+        "2025-12-25",
+        "2026-01-25"
+      ],
+      "open_first": 87669.44,
+      "last_close": 86670.36,
+      "period_return_pct": -1.14,
+      "max_high": 97924.49,
+      "max_high_date": "2026-01-14",
+      "min_low": 86074.72,
+      "min_low_date": "2026-01-25",
+      "range_amplitude_low_to_high_pct": 13.77
+    },
+    "C3_Jan26_Mar26": {
+      "period": [
+        "2026-01-26",
+        "2026-03-26"
+      ],
+      "open_first": 86670.36,
+      "last_close": 68820.31,
+      "period_return_pct": -20.6,
+      "max_high": 90600.0,
+      "max_high_date": "2026-01-28",
+      "min_low": 60000.0,
+      "min_low_date": "2026-02-06",
+      "range_amplitude_low_to_high_pct": 51.0
+    },
+    "C4_Mar27_Oct31_lateral": {
+      "period": [
+        "2026-03-27",
+        "2026-10-31"
+      ],
+      "open_first": 68820.31,
+      "last_close": 77582.02,
+      "period_return_pct": 12.73,
+      "max_high": 87395.67,
+      "max_high_date": "2026-09-21",
+      "min_low": 57800.19,
+      "min_low_date": "2026-07-01",
+      "range_amplitude_low_to_high_pct": 51.2
+    },
+    "C5_Nov1_last_closed": {
+      "period": [
+        "2026-11-01",
+        "2026-12-22"
+      ],
+      "open_first": 77582.02,
+      "last_close": 48033.77,
+      "period_return_pct": -38.09,
+      "max_high": 81196.01,
+      "max_high_date": "2026-11-04",
+      "min_low": 40832.87,
+      "min_low_date": "2026-12-05",
+      "range_amplitude_low_to_high_pct": 98.85
+    }
+  },
+  "notes": [
+    "Las cotizaciones son datos públicos de mercado y pueden variar ligeramente según fuente y hora.",
+    "La vela diaria del día en curso no se usó para cierres, extremos ni retornos.",
+    "Una refutación parcial no implica que la dirección de cada tramo haya sido incorrecta; mide consistencia de fechas, giros y caracterización."
+  ]
+}

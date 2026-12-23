@@ -38,11 +38,19 @@ def _leer_json(rel):
         return None
 
 
+def _contar_catalogo():
+    """Conteos efectivos desde los registries, sin valores hardcodeados."""
+    fr = _leer_json("DR_STRANGE_FOUNDATIONS_REGISTRY.json") or {}
+    sk = _leer_json("DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json") or {}
+    return fr.get("total", 0), sk.get("total", 0)
+
+
 @app.get("/")
 def root():
+    fundamentos, skills = _contar_catalogo()
     return {"cerebro": "dr-strange", "rol": "inteligencia_financiera",
             "version": VERSION, "puerto": PUERTO,
-            "fundamentos": 14, "skills": 152}
+            "fundamentos": fundamentos, "skills": skills}
 
 
 @app.get("/health")
@@ -59,6 +67,27 @@ def health_detalle():
     checks["fundamentos"] = {"ok": (BASE_DIR / "DR_STRANGE_FOUNDATIONS_REGISTRY.json").is_file()}
     checks["skills"] = {"ok": (BASE_DIR / "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json").is_file()}
     checks["estructura"] = {"ok": (BASE_DIR / "FOUNDATIONS").is_dir()}
+    try:
+        from motor import llm as _llm
+        cadena = _llm.config().get("cadena", [])
+        con_clave = sum(1 for p in cadena if p.get("clave_presente"))
+        checks["llm"] = {
+            "ok": con_clave > 0,
+            "n_proveedores": len(cadena),
+            "proveedores_con_clave": con_clave,
+            "primario": cadena[0].get("proveedor") if cadena else None,
+            "primario_con_clave": bool(cadena[0].get("clave_presente")) if cadena else False,
+            "cadena_completa": bool(cadena) and con_clave == len(cadena),
+        }
+    except Exception as e:
+        checks["llm"] = {"ok": False, "error": "%s: %s" % (type(e).__name__, e)}
+    try:
+        research_index = BASE_DIR / "RESEARCH" / "INDEX.json"
+        research = json.loads(research_index.read_text(encoding="utf-8"))
+        checks["research"] = {"ok": isinstance(research.get("items"), list),
+                              "items": len(research.get("items", []))}
+    except Exception as e:
+        checks["research"] = {"ok": False, "error": "%s: %s" % (type(e).__name__, e)}
     ok = all(c.get("ok") for c in checks.values())
     return JSONResponse(status_code=200 if ok else 503,
                         content={"status": "ok" if ok else "degradado",
@@ -168,7 +197,7 @@ def _ejecutar_objetivo(objetivo: str, payload: dict):
                                      "error": {"code": "E_NOT_IMPLEMENTED",
                                                "detail": "motor no disponible"}})
     try:
-        res = _invocar("consultar_llm", {"pregunta": objetivo})
+        res = _invocar("consultar_llm", {"pregunta": objetivo, "usar_herramientas": True})
         if res.get("status") != "ok":
             return {"ok": False, "status": "error", "cerebro": "dr-strange",
                     "objetivo": objetivo, "error": res.get("error"),
@@ -180,6 +209,8 @@ def _ejecutar_objetivo(objetivo: str, payload: dict):
                 "proveedor": data.get("proveedor"),
                 "modelo": data.get("modelo"),
                 "usage": data.get("usage", {}),
+                "herramientas_usadas": data.get("herramientas_usadas", []),
+                "usage_total": data.get("usage_total", {}),
                 "real_execution": False}
     except Exception as e:
         return JSONResponse(status_code=500,

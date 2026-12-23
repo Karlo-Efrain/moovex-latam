@@ -18,6 +18,7 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[1]
 ENV_FILE = BASE / ".env"
+ENV_FILE_SISTEMA = Path("/etc/moovex-dr-strange.env")
 
 # Cadena de proveedores (orden = prioridad). No se guardan claves aqui:
 # se leen de la variable api_key_env.
@@ -38,18 +39,24 @@ REINTENTOS_POR_PROVEEDOR = 1
 
 
 def _cargar_env() -> None:
-    """Carga .env si existe (sin sobrescribir variables ya definidas)."""
-    if not ENV_FILE.is_file():
-        return
-    try:
-        for linea in ENV_FILE.read_text(encoding="utf-8").splitlines():
-            linea = linea.strip()
-            if not linea or linea.startswith("#") or "=" not in linea:
-                continue
-            k, v = linea.split("=", 1)
-            os.environ.setdefault(k.strip(), v.strip())
-    except Exception:
-        pass
+    """Carga el env local y el EnvironmentFile del sistema sin sobrescribir.
+
+    El servicio systemd ya recibe ENV_FILE_SISTEMA. Esta lectura ademas permite
+    que invocaciones directas del motor (pruebas, CLI, tareas programadas)
+    encuentren las mismas credenciales sin depender de que el shell las exporte.
+    """
+    for env_file in (ENV_FILE, ENV_FILE_SISTEMA):
+        if not env_file.is_file():
+            continue
+        try:
+            for linea in env_file.read_text(encoding="utf-8").splitlines():
+                linea = linea.strip()
+                if not linea or linea.startswith("#") or "=" not in linea:
+                    continue
+                k, v = linea.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip())
+        except Exception:
+            pass
 
 
 def _api_key(env_name: str) -> str | None:
@@ -203,5 +210,9 @@ def chat(messages: list[dict], tools: list[dict] | None = None,
             if res.get("tipo") not in ("rate_limit", "server", "timeout"):
                 break
 
-    return {"ok": False, "error": "todos los proveedores fallaron",
+    resumen = "; ".join(
+        "%s: %s" % (e.get("proveedor", ""), str(e.get("error", ""))[:180])
+        for e in errores_previos[-3:])
+    return {"ok": False, "tipo": "all_failed",
+            "error": "todos los proveedores fallaron: %s" % resumen,
             "errores_previos": errores_previos}

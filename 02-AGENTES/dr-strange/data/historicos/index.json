@@ -1,0 +1,109 @@
+{
+ "schema": "moovex.dr-strange.historic-data-index.v1",
+ "updated_at": "2026-12-23T12:20:14.835913+00:00",
+ "base": "data/historicos",
+ "series": [
+  {
+   "id": "cripto_binance_BTCUSDT_1d",
+   "asset_class": "crypto",
+   "symbol": "BTCUSDT",
+   "name": "Binance BTCUSDT 1d",
+   "source": "Binance public klines",
+   "frequency": "1d",
+   "unit": "USDT",
+   "file": "cripto/binance_BTCUSDT_1d.json",
+   "rows": 501,
+   "first_date": "2025-08-10",
+   "last_date": "2026-12-23",
+   "fetched_at": "2026-12-23T12:20:14.835913+00:00"
+  },
+  {
+   "id": "cripto_binance_ETHUSDT_1d",
+   "asset_class": "crypto",
+   "symbol": "ETHUSDT",
+   "name": "Binance ETHUSDT 1d",
+   "source": "Binance public klines",
+   "frequency": "1d",
+   "unit": "USDT",
+   "file": "cripto/binance_ETHUSDT_1d.json",
+   "rows": 501,
+   "first_date": "2025-08-10",
+   "last_date": "2026-12-23",
+   "fetched_at": "2026-12-23T12:20:14.835913+00:00"
+  },
+  {
+   "id": "forex_frankfurter_USD_EUR_diario",
+   "asset_class": "forex",
+   "symbol": "USD/EUR",
+   "name": "USD/EUR referencia BCE",
+   "source": "Frankfurter / BCE reference rates",
+   "frequency": "business_day",
+   "unit": "EUR por 1 USD",
+   "file": "forex/frankfurter_USD_EUR_diario.json",
+   "rows": 526,
+   "first_date": "2024-11-29",
+   "last_date": "2026-12-22",
+   "fetched_at": "2026-12-23T12:20:14.835913+00:00"
+  },
+  {
+   "id": "fundamentales_sec_AAPL_ingresos_anuales",
+   "asset_class": "fundamentals",
+   "symbol": "AAPL",
+   "name": "Apple Inc. — ingresos anuales",
+   "source": "SEC EDGAR XBRL",
+   "frequency": "annual",
+   "unit": "USD",
+   "file": "fundamentales/sec_AAPL_ingresos_anuales.json",
+   "rows": 5,
+   "first_date": "2022-09-24",
+   "last_date": "2026-09-26",
+   "fetched_at": "2026-12-23T12:20:14.835913+00:00"
+  },
+  {
+   "id": "macro_worldbank_USA_gdp_anual",
+   "asset_class": "macro",
+   "symbol": "USA GDP",
+   "name": "PIB de Estados Unidos (USD corrientes)",
+   "source": "World Bank Indicators API v2",
+   "frequency": "annual",
+   "unit": "USD",
+   "file": "macro/worldbank_USA_gdp_anual.json",
+   "rows": 66,
+   "first_date": "1960",
+   "last_date": "2025",
+   "fetched_at": "2026-12-23T12:20:14.835913+00:00"
+  },
+  {
+   "id": "posicionamiento_cftc_GOLD_cot_semanal",
+   "asset_class": "positioning",
+   "symbol": "GOLD",
+   "name": "CFTC Commitments of Traders — GOLD",
+   "source": "CFTC Public Reporting (dataset 6dca-aqww)",
+   "frequency": "weekly",
+   "unit": "contratos",
+   "file": "posicionamiento/cftc_GOLD_cot_semanal.json",
+   "rows": 1948,
+   "first_date": "1986-01-15",
+   "last_date": "2026-12-16",
+   "fetched_at": "2026-12-23T12:20:14.835913+00:00"
+  },
+  {
+   "id": "renta_fija_treasury_yield_curve_2024_2026",
+   "asset_class": "fixed_income",
+   "symbol": "UST yield curve",
+   "name": "Curva de rendimientos del Tesoro EEUU",
+   "source": "U.S. Department of the Treasury",
+   "frequency": "daily",
+   "unit": "porcentaje",
+   "file": "renta_fija/treasury_yield_curve_2024_2026.json",
+   "rows": 743,
+   "first_date": "2024-01-02",
+   "last_date": "2026-12-22",
+   "fetched_at": "2026-12-23T12:20:14.835913+00:00"
+  }
+ ],
+ "notas": [
+  "Datos publicos historicos; pueden estar retrasados. No es recomendacion de inversion.",
+  "Cada archivo incluye source, fetched_at, frequency y filas."
+ ]
+}

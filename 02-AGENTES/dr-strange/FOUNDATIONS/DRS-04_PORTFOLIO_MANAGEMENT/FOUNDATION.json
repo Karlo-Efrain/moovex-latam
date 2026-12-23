@@ -18,16 +18,11 @@
   "skills": [
     "spot_portfolio_manager",
     "futures_portfolio_manager",
-    "forex_portfolio_manager",
-    "commodities_portfolio_manager",
     "global_portfolio_consolidator",
-    "portfolio_rebalancing",
     "portfolio_performance_analysis",
-    "portfolio_correlation",
-    "portfolio_allocation_optimizer",
-    "portfolio_transaction_ledger"
+    "portfolio_investment_decision_intelligence"
   ],
-  "n_skills": 10,
+  "n_skills": 5,
   "directorio": "FOUNDATIONS/DRS-04_PORTFOLIO_MANAGEMENT",
   "reportes": [
     "DRS-R04"
@@ -43,5 +38,6 @@
     "analysis": true,
     "simulation": true,
     "real_execution": false
-  }
+  },
+  "estado": "activo"
 }

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-23",
+  "description": "Índice de hipótesis de investigación de DR-STRANGE. No es catálogo de skills ni autoriza uso operativo.",
+  "items": [
+    {
+      "id": "H-BTC-CICLO-2025-2028-001",
+      "title": "Mapa de ciclo BTC/USDT 2025-2028: ondas A-B-C, lateralización y fases 1-5",
+      "type": "market_cycle_hypothesis",
+      "owner_skill": "DRS-01-007",
+      "created_at": "2026-12-23",
+      "epistemic_status": "partially_refuted",
+      "decision_use": "prohibited",
+      "needs_further_validation": true,
+      "path": "CYCLE_HYPOTHESES/DRS-01-007_GLOBAL_MARKET_INTELLIGENCE_AND_CYCLE_ANALYTICS/H-BTC-CICLO-2025-2028-001/README.md"
+    },
+    {
+      "id": "H-BTC-VENTANAS-HORARIAS-001",
+      "title": "Manual de ventanas de alta volatilidad y patrones horarios de BTC/USDT",
+      "type": "session_pattern_manual_review",
+      "owner_skill": "DRS-01-005",
+      "created_at": "2026-12-23",
+      "epistemic_status": "in_validation",
+      "decision_use": "research_only_no_signal_no_rule",
+      "needs_further_validation": true,
+      "path": "SESSION_HYPOTHESES/DRS-01-005_MARKET_SESSION_ANALYZER/H-BTC-VENTANAS-HORARIAS-001/README.md"
+    }
+  ]
+}

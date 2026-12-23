@@ -1,9 +1,17 @@
 """Poder consultar_llm — consulta al motor LLM (Gemini) de DR-STRANGE.
 
 Solo analisis: no ejecuta acciones financieras (real_execution=false).
+Con usar_herramientas=True permite tool-calling de solo lectura mediante el
+registro gobernado de poderes. Las preguntas directas conservan el flujo original.
 """
 from __future__ import annotations
+
 from . import _comun as C
+from .herramientas_llm import (
+    HERRAMIENTAS_DEFINICIONES,
+    INSTRUCCION_HERRAMIENTAS,
+    resolver_con_herramientas,
+)
 
 
 def _prompt_sistema() -> str:
@@ -27,21 +35,27 @@ def poder_consultar_llm(params):
     pregunta = params.get("pregunta") or params.get("prompt")
     if not isinstance(pregunta, str) or not pregunta.strip():
         return C._error("E_INVALID", "falta pregunta (texto)")
-    # El prompt de sistema se carga de prompts/ (no hardcodeado).
+    usar_herramientas = params.get("usar_herramientas", False)
+    if not isinstance(usar_herramientas, bool):
+        return C._error("E_INVALID", "usar_herramientas debe ser booleano")
     sistema = params.get("sistema") or _prompt_sistema()
+    if usar_herramientas:
+        sistema = sistema.rstrip() + "\n" + INSTRUCCION_HERRAMIENTAS
+
     try:
         from motor import llm
     except Exception as e:
         return C._error("E_CONFIG", "motor LLM no disponible: %s" % e)
+
     mensajes = [{"role": "system", "content": sistema},
                 {"role": "user", "content": pregunta.strip()}]
 
-    # Cache en data/llm_cache (TTL). Se puede desactivar con usar_cache=false.
+    # Cache en data/llm_cache (TTL). Las consultas con herramientas no se cachean
+    # porque deben leer el estado actual de las fuentes en cada objetivo.
     clave = None
-    if params.get("usar_cache", True):
+    if params.get("usar_cache", True) and not usar_herramientas:
         try:
             import hashlib, json as _j
-            from pathlib import Path
             datos = _j.dumps({"sistema": sistema, "pregunta": pregunta.strip()},
                              sort_keys=True, ensure_ascii=False)
             clave = hashlib.sha256(datos.encode("utf-8")).hexdigest()[:32]
@@ -60,7 +74,13 @@ def poder_consultar_llm(params):
         except Exception:
             clave = None
 
-    res = llm.chat(mensajes)
+    if usar_herramientas:
+        res, traza, usage_total, rondas = resolver_con_herramientas(llm, mensajes)
+    else:
+        res = llm.chat(mensajes)
+        traza = []
+        usage_total = res.get("usage", {}) if res.get("ok") else {}
+        rondas = 1
     if not res.get("ok"):
         return C._error("E_LLM", "%s: %s" % (res.get("tipo", ""), res.get("error", "")))
     data = {
@@ -71,6 +91,10 @@ def poder_consultar_llm(params):
         "latencia_ms": res.get("latencia_ms"),
         "real_execution": False,
         "cache": False,
+        "usar_herramientas": usar_herramientas,
+        "herramientas_usadas": traza,
+        "rondas_llm": rondas,
+        "usage_total": usage_total,
     }
     if clave:
         try:
