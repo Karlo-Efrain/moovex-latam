@@ -211,3 +211,11 @@
 - El presupuesto diario USD y las alertas usan costo facturable; las tarifas de lista se conservan para análisis de costo de oportunidad y cambio de plan.
 - **Corrección explícita:** la cifra anterior USD 0,005022 era costo de referencia a lista, no gasto facturable con las cuentas gratuitas. No se cambia el índice de madurez.
 - Suite: **90 pruebas**; CI pendiente de re-ejecutar con este ajuste.
+
+## Actualización: seguimiento prospectivo del análisis BTC y corrección de tickers
+
+- **Análisis real ejecutado:** skill DRS-09-013, `request_id=btc-daily-weekly-analysis-20261223-01`, proveedor Gemini, 20.315 tokens, costo facturable USD 0, referencia USD 0,0089105.
+- **Tesis prospectiva:** `TES-f72ff3bfc04e` con retorno y comparación contra SMA20 diaria/semanal congeladas. `EVI-71d8b7a595ac` congela niveles y precio 47.082,74.
+- **Seguimientos:** `SEG-b141fa021c4a` vence 2026-12-30T23:25:25Z (7d); `SEG-cb81c3e96c1a` vence 2027-01-22T23:25:25Z (30d); ambos `pendiente`. El scheduler ya los alertará al vencer. Producción: 3 seguimientos totales (1 atendido, 2 pendientes).
+- **Falso positivo detectado y corregido:** el regex de tickers tomaba horas/fechas ISO como símbolos. Se filtra formato hora/fecha y se exige mercado alfanumérico; prueba de regresión `test_ticker_detection.py`. Suite: **92 pruebas**.
+- **Pendiente derivado:** el análisis de BTC no es todavía resultado/lección hasta que venzan los seguimientos; falta también el validador automático de afirmaciones numéricas porque la salida de la skill mezcló EMA20 y cierre semanal.

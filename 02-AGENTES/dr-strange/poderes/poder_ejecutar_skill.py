@@ -19,6 +19,8 @@ from . import _comun as C
 
 FOUNDATIONS = C.BASE / "FOUNDATIONS"
 _RE_TV_SIMBOLO = re.compile(r"\b[A-Za-z0-9][A-Za-z0-9_.!-]{0,15}:[A-Za-z0-9_.!-]{1,24}\b")
+_RE_SOLO_HORA = re.compile(r"^\d{1,2}:\d{2}(?::\d{2})?$")
+_RE_FECHA_ISO = re.compile(r"^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}")
 
 
 def _iter_skills():
@@ -93,7 +95,16 @@ def _simbolos_tradingview(params, entrada):
              or params.get("tickers"))
     simbolos = normalizar_simbolos(valor)
     if not simbolos:
-        simbolos = normalizar_simbolos(_RE_TV_SIMBOLO.findall(entrada or ""))
+        candidatos = []
+        for token in _RE_TV_SIMBOLO.findall(entrada or ""):
+            # No confundir horas (23:25), timestamps ISO ni puertos con tickers.
+            if _RE_SOLO_HORA.match(token) or _RE_FECHA_ISO.match(token):
+                continue
+            mercado = token.split(":", 1)[0]
+            if len(mercado) < 2 or not any(ch.isalpha() for ch in mercado):
+                continue
+            candidatos.append(token)
+        simbolos = normalizar_simbolos(candidatos)
     return simbolos
 
 
