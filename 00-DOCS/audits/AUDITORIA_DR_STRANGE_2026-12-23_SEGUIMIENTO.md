@@ -133,3 +133,10 @@
 - **Informe:** `00-DOCS/audits/PILOTO_APRENDIZAJE_REAL_2026-12-23.md` + JSON del piloto.
 
 Índice estimado tras piloto real: **~84,3%** (memoria/aprendizaje 60→75; resto igual). El avance es de evidencia real inicial; falta replicar con muestra mayor antes de cambiar defaults.
+
+## Actualización: hardening systemd P1 aplicado
+
+- Drop-in instalado: `/etc/systemd/system/moovex-dr-strange.service.d/10-hardening.conf`; copia versionada en `02-AGENTES/dr-strange/deploy/systemd/10-hardening.conf`.
+- Valores efectivos verificados: `NoNewPrivileges=yes`, `PrivateTmp=yes`, `ProtectSystem=full`, `ProtectKernelTunables=yes`, `ProtectKernelModules=yes`, `ProtectControlGroups=yes`, `PrivateDevices=yes`, `RestrictSUIDSGID=yes`, `LockPersonality=yes`, `RestrictRealtime=yes`.
+- Tras reiniciar: servicio active, `/health/detalle` OK, lectura/escritura de memoria y logs correcta, sin errores recientes en journal.
+- Sigue pendiente el resto de P1: alertas automáticas, scheduler de seguimientos vencidos, costos monetarios, autenticación/roles reales y formalización CORE.
