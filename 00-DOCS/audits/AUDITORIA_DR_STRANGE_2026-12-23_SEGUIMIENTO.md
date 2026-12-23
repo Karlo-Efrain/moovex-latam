@@ -108,3 +108,16 @@
 - **Verificación real en GitHub Actions:** run `51450061077`, job `validation`, conclusión `success` en 11 s, con los cuatro bloques en verde. El mismo commit `8c55b50` pasó Security Scan: run `51450061106`, success en 35 s.
 
 Índice estimado tras CI de validación: **~79,8%** (pruebas/integración 80→95; resto igual). La siguiente ganancia importante sigue en memoria/aprendizaje con resultados reales.
+
+## Actualización: memoria estructurada v1
+
+- **Nuevo módulo:** `motor/memoria_estructurada.py`.
+- **Tesis de decisión:** tabla `tesis_decision` con pregunta, horizonte, alternativas, escenarios, supuestos, invalidación, métrica, resultado esperado y confianza. Se registra con `registrar_tesis`; el `request_id` se puede pasar a `/objetivo` y `/task` para vincular la decisión.
+- **Evidencia congelada:** tabla `evidencias_congeladas` con fuente, endpoint, valor JSON, `fetched_at`, `vigencia_hasta`, limitaciones y hash SHA-256 verificable. Al consultar se recalculan `vigente` y `hash_valido`; un dato vencido o alterado se detecta.
+- **Incidentes operativos:** tabla `incidentes_operativos` con severidad, estado, causa probable y resolución; acciones `registrar_incidente`/`cerrar_incidente`.
+- **Mandato de inversión:** tabla `mandatos_inversion` con horizonte, tolerancia drawdown, liquidez, activos permitidos/prohibidos y restricciones; acciones `registrar_mandato`/`revocar_mandato`.
+- **Lectura:** `consultar_memoria` incluye `memoria_estructurada` con tesis, evidencias, incidentes, mandatos, conteos y política.
+- **Seguridad:** toda la escritura sigue fuera del tool-calling automático; la evidencia no se modifica en sitio y no se almacenan secretos.
+- **Validación:** suite de 65 pruebas; validador OK; tablas de producción inicializadas en cero sin contaminarlas con tests. La suite sigue usando base temporal.
+
+Índice estimado tras memoria estructurada: **~82,0%** (memoria/aprendizaje 45→60; resto igual). La memoria ya tiene estructura premium; lo que falta para más puntuación es usarla con decisiones, evidencia y resultados reales. Siguen pendientes entidades/relaciones, estrategias/versiones y auditoría de acceso.

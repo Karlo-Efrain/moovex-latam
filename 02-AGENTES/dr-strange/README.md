@@ -160,3 +160,7 @@ Presupuesto por solicitud 120.000 tokens (máx. autorizable 500.000), límite di
 ## CI de validación
 
 El workflow `.github/workflows/dr-strange-tests.yml` ejecuta en GitHub Actions la suite completa (`pytest TESTS/VALIDATION`), `validar_guardarrailes.py`, las pruebas de ejecución de DRS-12-000/13-000/14-000 y las pruebas HTTP de `/objetivo`, `/presupuesto` y `/metrics`. Se dispara por push/PR en DR-STRANGE y por `workflow_dispatch`.
+
+## Memoria estructurada
+
+`gestionar_aprendizaje` ahora registra tesis completas, evidencia congelada con hash SHA-256 y vigencia, incidentes operativos y mandato de inversion. `/objetivo` y `/task` aceptan `request_id` para vincular la tesis con la decision. `consultar_memoria` devuelve `memoria_estructurada`. Ver `docs/MEMORIA_ESTRUCTURADA.md`.

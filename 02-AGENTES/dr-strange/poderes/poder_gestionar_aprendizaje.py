@@ -2,17 +2,23 @@
 from __future__ import annotations
 
 from . import _comun as C
-from motor import aprendizaje
+from motor import aprendizaje, memoria_estructurada
 
 
 ACCIONES = {
-    "registrar_resultado": "registrar_resultado",
-    "registrar_evaluacion": "registrar_evaluacion",
-    "revisar_evaluacion": "revisar_evaluacion",
-    "proponer_leccion": "proponer_leccion",
-    "revisar_leccion": "revisar_leccion",
-    "programar_seguimiento": "programar_seguimiento",
-    "cerrar_seguimiento": "cerrar_seguimiento",
+    "registrar_resultado": aprendizaje.registrar_resultado,
+    "registrar_evaluacion": aprendizaje.registrar_evaluacion,
+    "revisar_evaluacion": aprendizaje.revisar_evaluacion,
+    "proponer_leccion": aprendizaje.proponer_leccion,
+    "revisar_leccion": aprendizaje.revisar_leccion,
+    "programar_seguimiento": aprendizaje.programar_seguimiento,
+    "cerrar_seguimiento": aprendizaje.cerrar_seguimiento,
+    "registrar_tesis": memoria_estructurada.registrar_tesis,
+    "congelar_evidencia": memoria_estructurada.congelar_evidencia,
+    "registrar_incidente": memoria_estructurada.registrar_incidente,
+    "cerrar_incidente": memoria_estructurada.cerrar_incidente,
+    "registrar_mandato": memoria_estructurada.registrar_mandato,
+    "revocar_mandato": memoria_estructurada.revocar_mandato,
 }
 
 
@@ -30,8 +36,7 @@ def poder_gestionar_aprendizaje(params):
     if not isinstance(payload, dict):
         return C._error("E_INVALID", "datos debe ser un objeto")
     try:
-        fn = getattr(aprendizaje, ACCIONES[accion])
-        return C._ok(fn(payload))
+        return C._ok(ACCIONES[accion](payload))
     except aprendizaje.AprendizajeNoEncontrado as exc:
         return C._error("E_NOT_FOUND", str(exc))
     except aprendizaje.AprendizajeNoPermitido as exc:

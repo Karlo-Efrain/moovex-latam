@@ -37,6 +37,9 @@ def poder_consultar_memoria(params):
         if incluir_aprendizaje:
             from motor import aprendizaje
             data["aprendizaje"] = aprendizaje.consultar(limite=min(limite, 20))["memoria_aprendizaje"]
+            from motor import memoria_estructurada
+            data["memoria_estructurada"] = memoria_estructurada.consultar(
+                limite=min(limite, 20), request_id=request_id)
         return C._ok(data)
     except Exception as exc:
         return C._error("E_MEMORY", "%s: %s" % (type(exc).__name__, exc))

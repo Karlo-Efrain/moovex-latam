@@ -78,6 +78,7 @@ def test_objetivo_http_pasa_herramientas_y_autorizacion(monkeypatch):
         "usar_herramientas": True,
         "herramientas": ["listar_skills"],
         "autorizacion_tokens": 60000,
+        "request_id": "req-http-1",
     })
     assert r.status_code == 200, r.text
     out = r.json()
@@ -90,6 +91,7 @@ def test_objetivo_http_pasa_herramientas_y_autorizacion(monkeypatch):
     assert captured["args"]["usar_herramientas"] is True
     assert captured["args"]["herramientas"] == ["listar_skills"]
     assert captured["args"]["autorizacion_tokens"] == 60000
+    assert captured["args"]["request_id"] == "req-http-1"
 
 
 def test_objetivo_http_sin_herramientas_tambien_usa_autorizacion(monkeypatch):

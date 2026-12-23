@@ -167,6 +167,7 @@ class ObjetivoBody(BaseModel):
     usar_herramientas: bool = True
     herramientas: Optional[list] = None
     autorizacion_tokens: Optional[int] = Field(default=None, ge=1)
+    request_id: Optional[str] = None
 
 
 class PresupuestoBody(BaseModel):
@@ -204,7 +205,8 @@ def objetivo(body: ObjetivoBody):
     """Ejecuta un objetivo textual (via consultar_llm/Gemini)."""
     payload = {"usar_herramientas": body.usar_herramientas,
                "herramientas": body.herramientas,
-               "autorizacion_tokens": body.autorizacion_tokens}
+               "autorizacion_tokens": body.autorizacion_tokens,
+               "request_id": body.request_id}
     return _ejecutar_objetivo(body.objetivo, payload)
 
 
@@ -255,7 +257,7 @@ def _ejecutar_objetivo(objetivo: str, payload: dict):
     try:
         args = {"pregunta": objetivo,
                 "usar_herramientas": payload.get("usar_herramientas", True)}
-        for key in ("herramientas", "autorizacion_tokens"):
+        for key in ("herramientas", "autorizacion_tokens", "request_id"):
             if payload.get(key) is not None:
                 args[key] = payload[key]
         res = _invocar("consultar_llm", args)

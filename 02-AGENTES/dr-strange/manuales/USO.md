@@ -81,7 +81,7 @@ No es aprendizaje automático ni evaluación causal: es un registro de memoria d
 
 ### `gestionar_aprendizaje` (aprendizaje gobernado, escritura controlada)
 No está entre las herramientas automáticas del LLM. Se llama por `/invocar` con `accion`:
-`registrar_resultado`, `registrar_evaluacion`, `revisar_evaluacion`, `proponer_leccion`, `revisar_leccion`, `programar_seguimiento`, `cerrar_seguimiento`.
+`registrar_resultado`, `registrar_evaluacion`, `revisar_evaluacion`, `proponer_leccion`, `revisar_leccion`, `programar_seguimiento`, `cerrar_seguimiento`, `registrar_tesis`, `congelar_evidencia`, `registrar_incidente`, `cerrar_incidente`, `registrar_mandato`, `revocar_mandato`.
 Una asociación no se valida como causal; una evaluación debe tener contrafactual, supuestos y notas de revisión.
 Una lección aprobada queda `aprobada_para_experimentacion` y **no se aplica** a skills, prompts ni bot. Un seguimiento vencido se informa como vencido y no se cierra solo.
 Ejemplo completo y esquema: `docs/APRENDIZAJE_GOBERNADO.md`.
@@ -130,3 +130,7 @@ mismo motor. Ambos ejecutan solo análisis (`real_execution: false`).
 ## Gobernanza de costos
 
 Antes de una consulta costosa: `POST /presupuesto` con `objetivo` y `herramientas`. Luego llame `/objetivo` o `/invocar` con `autorizacion_tokens` y la lista `herramientas`. `/metrics` muestra `costos.hoy`. No hay truncamiento de texto: si no cabe otra ronda con tools pero sí la final, se sintetiza sin tools. Detalle en `docs/COSTOS.md`.
+
+## Memoria estructurada
+
+`registrar_tesis` + `congelar_evidencia` + `programar_seguimiento` forman el expediente de una decisión. `/objetivo`/`/task` aceptan `request_id` para usar el mismo identificador. `consultar_memoria` incluye `memoria_estructurada`. Detalle: `docs/MEMORIA_ESTRUCTURADA.md`.

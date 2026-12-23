@@ -108,3 +108,7 @@ La respuesta incluye `aprendizaje.resultados`, `evaluaciones_causales`, `leccion
 ## Límites honestos
 
 La infraestructura **obliga** a explicitar contrafactual, supuestos, confounders y revisión; no prueba por sí sola que una decisión cause el resultado. La fuerza causal depende del diseño real (experimento, cuasi-experimento, controles, datos suficientes). Actualmente producción tiene las tablas inicializadas en cero: falta ingresar resultados reales y revisarlos para que exista aprendizaje evidenciado.
+
+## Memoria estructurada v1
+
+Ver `MEMORIA_ESTRUCTURADA.md`: tesis de decisión con alternativas/escenarios/supuestos/invalidación, evidencia congelada con fecha/vigencia/hash, incidentes operativos y mandato de inversión.

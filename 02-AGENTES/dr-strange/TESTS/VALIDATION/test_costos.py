@@ -161,8 +161,9 @@ def test_objetivo_pasa_autorizacion_y_herramientas(monkeypatch):
     monkeypatch.setattr(main, "_invocar", fake_inv)
     out = main._ejecutar_objetivo("hola", {
         "usar_herramientas": True, "herramientas": ["listar_skills"],
-        "autorizacion_tokens": 55555})
+        "autorizacion_tokens": 55555, "request_id": "req-dispatch-1"})
     assert out["status"] == "ok"
     assert captured["herramientas"] == ["listar_skills"]
     assert captured["autorizacion_tokens"] == 55555
+    assert captured["request_id"] == "req-dispatch-1"
     assert out["presupuesto"] == {"gastado": 0}
