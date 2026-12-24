@@ -284,7 +284,8 @@ def _planificar_llm(workflow_id, wf, tareas, asignadas, agentes, params,
 
     res = _C.llm_analizar(prompt, timeout_s=params.get("timeout_s",
                                                        DEFAULT_TIMEOUT_S),
-                          max_tokens=DEFAULT_MAX_TOKENS)
+                          max_tokens=DEFAULT_MAX_TOKENS,
+                          etapa="task_assignment", workflow_id=workflow_id)
     if res.get("status") != "ok":
         return res
     proveedor = res["data"]["proveedor"]

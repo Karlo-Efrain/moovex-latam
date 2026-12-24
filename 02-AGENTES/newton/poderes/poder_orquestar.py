@@ -181,6 +181,13 @@ def descubrir_cerebros():
 def _http_json(url, payload=None, timeout=30):
     data = None
     headers = {"Content-Type": "application/json"}
+    try:
+        from trazabilidad import get_request_id
+        _rid = get_request_id()
+        if _rid:
+            headers["X-Request-ID"] = _rid
+    except Exception:
+        pass
     _tok = (os.environ.get("MOOVEX_AGENTS_TOKEN")
             or os.environ.get("NEWTON_TOKEN") or "").strip()
     if _tok:
@@ -340,6 +347,16 @@ def poder_delegar(params):
                     "objetivo": _objetivo_desde_payload(payload, cerebro)
                                  or "Objetivo no especificado en el payload.",
                 }
+                if cerebro == "sherlock-holmes":
+                    inner = payload.get("input_payload")
+                    fuente = dict(payload)
+                    if isinstance(inner, dict):
+                        for k, v in inner.items():
+                            fuente.setdefault(k, v)
+                    for k in ("funcion", "evidencia", "caso_id", "titulo",
+                              "fuente_evidencia", "max_tokens"):
+                        if fuente.get(k) is not None:
+                            cuerpo_objetivo[k] = fuente[k]
                 if max_iter is not None:
                     cuerpo_objetivo["max_iter"] = max_iter
                 res = _http_json(f"http://127.0.0.1:{destino['puerto']}/objetivo",

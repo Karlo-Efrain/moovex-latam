@@ -7,7 +7,7 @@
 | Nombre | Newton |
 | Rol | **Orquestador** del sistema MOOVEX LATAM |
 | Puerto | 5107 |
-| Versión | 0.2.0 (Premium) |
+| Versión | 0.3.0 (Premium) |
 | Servicio | `moovex-newton.service` (systemd) |
 
 Newton recibe las órdenes del CEO, descubre los cerebros disponibles,
@@ -104,6 +104,8 @@ headers = {"Content-Type": "application/json", "X-Newton-Token": token}
 - **Buscador de cerebros:** `GET /buscar-cerebro?q=root cause investigation`.
 - **Tests herméticos:** `test/conftest.py` redirige logs/cachés a temporal; correr la suite ya no contamina producción.
 - **CI propio:** `.github/workflows/newton-premium-validation.yml`.
+- **Trazabilidad 0.3.0:** `X-Request-ID` por petición en cabecera, cuerpo, logs, ledger y delegación.
+- **Ledger de costos 0.3.0:** `GET /costos`, presupuesto diario y bloqueo del respaldo pagado.
 
 ## Reglas
 

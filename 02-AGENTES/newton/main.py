@@ -37,6 +37,7 @@ import poderes as _poderes  # noqa: E402
 from poderes.poder_orquestar import descubrir_cerebros  # noqa: E402
 import logs  # noqa: E402
 import memoria  # noqa: E402
+import trazabilidad  # noqa: E402
 
 def _config():
     """Lee config.yaml si existe (PyYAML opcional). Devuelve dict o {}."""
@@ -63,7 +64,7 @@ if _CONFIG.get("puerto") is not None and int(_CONFIG["puerto"]) != PUERTO:
 # Token de acceso (opcional). Si NEWTON_TOKEN esta definido en el entorno,
 # todos los endpoints salvo /health exigen "X-Newton-Token" o "X-Bus-Token".
 TOKEN_ENV = "NEWTON_TOKEN"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 MAX_BODY = 1_048_576
 
 app = FastAPI(title="newton", version=VERSION,
@@ -174,6 +175,19 @@ async def exigir_token(request: Request, call_next):
                                  "Authorization: Bearer, ?token= o body.token"})
 
 
+@app.middleware("http")
+async def correlacionar_request(request: Request, call_next):
+    """Acepta/genera request_id y lo propaga por API, logs, costo y delegacion."""
+    rid, token = trazabilidad.set_request_id(
+        request.headers.get("X-Request-ID") or request.headers.get("X-Correlation-ID"))
+    try:
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = rid
+        return response
+    finally:
+        trazabilidad.reset(token)
+
+
 @app.get("/")
 def raiz():
     return {
@@ -222,6 +236,20 @@ def health_detalle():
         "planes": {p["proveedor"]: p["plan"] for p in cadena},
         "profundidad_disponible": len(prov),
     }
+
+    try:
+        from costos import estado_costos
+        cs = estado_costos()
+        h = cs["hoy"]
+        comprobaciones["costos"] = {
+            "ok": bool(cs.get("tarifa_version")),
+            "tarifa_version": cs.get("tarifa_version"),
+            "costo_usd_estimado_hoy": h.get("costo_usd_estimado_hoy"),
+            "limite_usd_diario": h.get("limite_usd_diario"),
+            "porcentaje_uso_usd_hoy": h.get("porcentaje_uso_usd_hoy"),
+        }
+    except Exception as exc:
+        comprobaciones["costos"] = {"ok": False, "error": type(exc).__name__}
 
     # errores recientes: solo los fallos reales de las ultimas 24 h degradan
     try:
@@ -298,6 +326,13 @@ def metrics():
     except Exception as exc:
         res["errores"] = {"error": type(exc).__name__}
     return res
+
+
+@app.get("/costos")
+def costos_endpoint():
+    """Ledger de costos real de Newton: tokens, facturable y referencia lista."""
+    import costos
+    return {"cerebro": "newton", "version": VERSION, **costos.estado_costos()}
 
 
 @app.get("/diagnostico/errores")
@@ -413,7 +448,10 @@ def cerebros():
 @app.post("/invocar")
 def invocar(body: InvocarBody):
     try:
-        return _poderes.invocar(body.nombre, body.args)
+        res = _poderes.invocar(body.nombre, body.args)
+        if isinstance(res, dict) and trazabilidad.get_request_id():
+            res.setdefault("request_id", trazabilidad.get_request_id())
+        return res
     except Exception as e:
         return JSONResponse(status_code=500,
                             content={"ok": False,

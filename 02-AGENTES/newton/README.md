@@ -27,7 +27,7 @@ curl -X POST http://127.0.0.1:5107/orden \
   -d '{"objetivo":"hola","tareas":[{"cerebro":"einstein","payload":{"objetivo":"hola"}}]}'
 ```
 
-## Newton Premium 0.2.0
+## Newton Premium 0.3.0
 
 El cerebro orquestador evolucionó de base v0.1 a una capa premium verificable:
 
@@ -41,3 +41,11 @@ El cerebro orquestador evolucionó de base v0.1 a una capa premium verificable:
 - **CI:** `Sherlock Validation` y `Newton Premium Validation` separados.
 
 Detalles y límites en `docs/PREMIUM_0.2.0.md`.
+
+### 0.3.0 — costos, trazabilidad y delegación real
+
+- `GET /costos`: ledger diario con tokens, costo facturable vs referencia de lista y límite USD.
+- `X-Request-ID`: aceptado/generado; se devuelve, se guarda en logs y se reenvía al delegar.
+- Presupuesto diario (`NEWTON_COST_DAILY_USD`, default 10): bloquea respaldo OpenAI si se agota.
+- Delegación real a Sherlock verificada con `brain_audit_engine`, pasando función y evidencia.
+- **110 pruebas**. Detalles en `docs/MADUREZ_0.3.0.md`.

@@ -41,13 +41,19 @@ def poder_centro_mando(params=None):
                        "plan": p["plan"],
                        "configurado": bool(os.environ.get(p["api_key_env"]))})
     d = diagnostico.resumen_ventanas()["resumen"]
-    data = {"nivel": "premium", "version": "0.2.0",
+    try:
+        import costos
+        costo = costos.estado_costos()
+    except Exception as exc:
+        costo = {"error": type(exc).__name__}
+    data = {"nivel": "premium", "version": "0.3.0",
             "generado_utc": datetime.now(timezone.utc).isoformat(),
             "proveedores": cadena,
             "errores": {k: d.get(k) for k in (
                 "errores_24h", "fallos_reales_24h", "errores_7d",
                 "fallos_reales_7d", "errores_historicos_totales",
                 "fallos_reales_historicos", "ultimo_error")},
+            "costos": costo,
             "cerebros": rows}
     if not rows:
         data["error_cerebros"] = error_cerebros

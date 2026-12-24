@@ -1,0 +1,36 @@
+name: Newton Premium Validation
+
+on:
+  push:
+    paths:
+      - "02-AGENTES/newton/**"
+      - "02-AGENTES/dr-strange/data/skills_registry.json"
+      - ".github/workflows/newton-premium-validation.yml"
+  pull_request:
+    paths:
+      - "02-AGENTES/newton/**"
+      - "02-AGENTES/dr-strange/data/skills_registry.json"
+      - ".github/workflows/newton-premium-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    runs-on: [self-hosted, Linux, ARM64]
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: 02-AGENTES/newton
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version de Python
+        run: python3 --version
+
+      - name: Compilacion sintactica
+        run: python3 -m py_compile main.py diagnostico.py logs.py poderes/*.py
+
+      - name: Suite completa de Newton Premium
+        run: python3 -m pytest -q test

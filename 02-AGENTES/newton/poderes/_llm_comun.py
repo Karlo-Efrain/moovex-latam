@@ -169,6 +169,15 @@ def log_append(ruta, registro):
         ruta = Path(ruta)
         ruta.parent.mkdir(parents=True, exist_ok=True)
         rotar_log(ruta)
+        if isinstance(registro, dict) and not registro.get("request_id"):
+            try:
+                from trazabilidad import get_request_id
+                rid = get_request_id()
+                if rid:
+                    registro = dict(registro)
+                    registro["request_id"] = rid
+            except Exception:
+                pass
         with open(ruta, "a", encoding="utf-8") as f:
             f.write(safe(registro) + "\n")
     except Exception:
@@ -238,6 +247,16 @@ def cache_escribir(cache_dir, clave, plan, proveedor, modelo):
 
 # ---------------------------------------------------------------------- LLM
 
+class _TextoConUso(str):
+    """str compatible que transporta usage sin romper llamadas existentes."""
+    usage = {}
+
+    def __new__(cls, texto, usage=None):
+        obj = str.__new__(cls, texto)
+        obj.usage = dict(usage or {})
+        return obj
+
+
 def llm_call(url, api_key, model, prompt, timeout_s=DEFAULT_TIMEOUT_S,
              max_tokens=DEFAULT_MAX_TOKENS, user_agent="moovex-newton-skill/1"):
     """Llamada generica a un LLM (chat completions). Devuelve (ok, texto_o_error)."""
@@ -265,7 +284,18 @@ def llm_call(url, api_key, model, prompt, timeout_s=DEFAULT_TIMEOUT_S,
                 return False, ("respuesta vacia (finish_reason=" + str(finish) + "). "
                                "Probable agotamiento de tokens en razonamiento; "
                                "aumenta max_tokens.")
-            return True, texto
+            usage = data.get("usage") or {}
+            details = usage.get("prompt_tokens_details") or {}
+            cached = details.get("cached_tokens")
+            if cached is None:
+                cached = usage.get("cached_tokens", 0)
+            usage_limpio = {
+                "prompt_tokens": int(usage.get("prompt_tokens") or 0),
+                "completion_tokens": int(usage.get("completion_tokens") or 0),
+                "total_tokens": int(usage.get("total_tokens") or 0),
+                "cached_tokens": int(cached or 0),
+            }
+            return True, _TextoConUso(texto, usage_limpio)
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", errors="replace") if e.fp else ""
         return False, "HTTP " + str(e.code) + ": " + body[:200]
@@ -276,7 +306,8 @@ def llm_call(url, api_key, model, prompt, timeout_s=DEFAULT_TIMEOUT_S,
 
 
 def llm_analizar(prompt, timeout_s=DEFAULT_TIMEOUT_S,
-                 max_tokens=DEFAULT_MAX_TOKENS, user_agent="moovex-newton-skill/1"):
+                 max_tokens=DEFAULT_MAX_TOKENS, user_agent="moovex-newton-skill/1",
+                 request_id=None, etapa=None, workflow_id=None):
     """Prueba Gemini -> Groq -> OpenAI -> DeepSeek opt-in via ok()/error()."""
     if not prompt or not isinstance(prompt, str):
         return error("E_INVALID", "prompt (str) es requerido")
@@ -285,11 +316,36 @@ def llm_analizar(prompt, timeout_s=DEFAULT_TIMEOUT_S,
         key = os.environ.get(prov["api_key_env"])
         if not key:
             continue
+        if prov["plan"] == "pago":
+            try:
+                from costos import permite_pago
+                permitido, _estado = permite_pago()
+                if not permitido:
+                    intentos.append({"proveedor": prov["proveedor"],
+                                     "error": "PRESUPUESTO_USD_DIARIO agotado"})
+                    continue
+            except Exception:
+                pass
         ok_, r = llm_call(prov["url"], key, prov["modelo"], prompt,
                           timeout_s, max_tokens, user_agent)
         if ok_ and r and r.strip():
+            usage = getattr(r, "usage", {}) or {}
+            try:
+                from trazabilidad import get_request_id
+                rid = request_id or get_request_id()
+            except Exception:
+                rid = request_id
+            costo = None
+            try:
+                from costos import registrar
+                costo = registrar(prov["proveedor"], prov["modelo"], usage,
+                                  request_id=rid, etapa=etapa,
+                                  workflow_id=workflow_id or request_id)
+            except Exception:
+                pass
             return ok({"proveedor": prov["proveedor"], "modelo": prov["modelo"],
-                       "texto": r, "intentos": intentos})
+                       "texto": str(r), "intentos": intentos,
+                       "usage": usage, "costo": costo})
         intentos.append({"proveedor": prov["proveedor"], "error": r or "respuesta vacia"})
 
     if not intentos:

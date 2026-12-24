@@ -10,6 +10,10 @@ import pytest
 from poderes import _llm_comun as C
 from poderes import poder_premium
 import diagnostico
+import costos
+import trazabilidad
+from fastapi.testclient import TestClient
+import main
 
 
 def test_cadena_prioriza_gratuitos_y_excluye_deepseek_por_defecto(monkeypatch):
@@ -102,3 +106,74 @@ def test_buscar_cerebro_por_capacidad_recomienda_coincidente(monkeypatch):
     assert r["data"]["candidatos"][0]["skills_coincidentes"] == ["root_cause_investigation"]
     invalido = poder_premium.poder_buscar_cerebro({"requisito": "x"})
     assert invalido["status"] == "error" and invalido["error"]["code"] == "E_INVALID"
+
+
+def test_costos_gratis_vs_pago_y_registro_ledger(tmp_path, monkeypatch):
+    monkeypatch.setenv("NEWTON_COST_DB", str(tmp_path / "costos.sqlite3"))
+    g = costos.calcular_costo("gemini", "gemini-3.5-flash-lite",
+                               {"prompt_tokens": 1_000_000, "completion_tokens": 100_000,
+                                "cached_tokens": 200_000})
+    assert g["costo_usd"] == 0.0 and g["costo_referencia_usd"] == 0.496
+    assert g["plan_comercial"] == "gratuito"
+    corto = costos.calcular_costo("openai", "gpt-6-luna",
+                                  {"prompt_tokens": 100_000, "completion_tokens": 10_000,
+                                   "cached_tokens": 20_000})
+    assert corto["costo_usd"] == 0.0132
+    largo = costos.calcular_costo("openai", "gpt-6-luna",
+                                  {"prompt_tokens": 300_000, "completion_tokens": 100_000,
+                                   "cached_tokens": 100_000})
+    assert largo["costo_usd"] == 0.117
+    costos.registrar("gemini", "gemini-3.5-flash-lite",
+                     {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120},
+                     request_id="req-cost-1", etapa="prueba")
+    r = costos.resumen_diario()
+    assert r["costo_usd_estimado_hoy"] == 0.0
+    assert r["costo_referencia_usd_estimado_hoy"] > 0
+    assert r["llamadas_hoy"] == 1 and r["tokens_hoy"] == 120
+
+
+def test_presupuesto_agotado_bloquea_openai(tmp_path, monkeypatch):
+    monkeypatch.setenv("NEWTON_COST_DB", str(tmp_path / "costos.sqlite3"))
+    monkeypatch.setenv("NEWTON_COST_DAILY_USD", "0.001")
+    for k in ("GEMINI_API_KEY", "GROQ_API_KEY", "DEEPSEEK_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "dummy-openai")
+    costos.registrar("openai", "gpt-6-luna",
+                     {"prompt_tokens": 1_000_000, "completion_tokens": 0}, request_id="x")
+    called = []
+    monkeypatch.setattr(C, "llm_call", lambda *a, **k: called.append(1))
+    r = C.llm_analizar("test")
+    assert called == []
+    assert r["status"] == "error"
+    assert "PRESUPUESTO_USD_DIARIO" in str(r)
+
+
+def test_request_id_se_propaga_en_cabecera_logs_y_ledger(tmp_path, monkeypatch):
+    monkeypatch.setenv("NEWTON_COST_DB", str(tmp_path / "costos.sqlite3"))
+    client = TestClient(main.app)
+    r = client.get("/health", headers={"X-Request-ID": "req-trace-abc"})
+    assert r.headers.get("X-Request-ID") == "req-trace-abc"
+    rid, token = trazabilidad.set_request_id("req-trace-abc")
+    try:
+        log = tmp_path / "x.jsonl"
+        C.log_append(log, {"evento": "prueba"})
+        assert json.loads(log.read_text(encoding="utf-8"))["request_id"] == "req-trace-abc"
+        monkeypatch.setenv("GEMINI_API_KEY", "dummy")
+        for k in ("GROQ_API_KEY", "OPENAI_API_KEY", "DEEPSEEK_API_KEY"):
+            monkeypatch.delenv(k, raising=False)
+        monkeypatch.delenv("NEWTON_INCLUIR_DEEPSEEK", raising=False)
+        monkeypatch.setattr(C, "llm_call", lambda *a, **k: (
+            True, C._TextoConUso('{"ok":true}', {"prompt_tokens": 1000, "completion_tokens": 50,
+                                                  "total_tokens": 1050, "cached_tokens": 0})))
+        out = C.llm_analizar("test", max_tokens=100, etapa="agent_selection")
+        assert out["status"] == "ok" and out["data"]["proveedor"] == "gemini"
+        assert out["data"]["usage"]["total_tokens"] == 1050
+        conn = costos._conectar()
+        row = dict(conn.execute("SELECT * FROM costos_consumo ORDER BY id DESC LIMIT 1").fetchone())
+        conn.close()
+        assert row["request_id"] == "req-trace-abc"
+        assert row["etapa"] == "agent_selection"
+        assert row["costo_usd"] == 0.0 and row["costo_referencia_usd"] > 0
+        assert row["plan_comercial"] == "gratuito"
+    finally:
+        trazabilidad.reset(token)

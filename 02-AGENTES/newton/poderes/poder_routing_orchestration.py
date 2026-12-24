@@ -75,8 +75,8 @@ def _llm_call(url, api_key, model, prompt, timeout_s=DEFAULT_TIMEOUT_S,
     return _C.llm_call(url, api_key, model, prompt, timeout_s, max_tokens)
 
 def _llm_analizar(prompt, timeout_s=DEFAULT_TIMEOUT_S,
-                  max_tokens=DEFAULT_MAX_TOKENS):
-    return _C.llm_analizar(prompt, timeout_s, max_tokens)
+                  max_tokens=DEFAULT_MAX_TOKENS, **kwargs):
+    return _C.llm_analizar(prompt, timeout_s, max_tokens, **kwargs)
 
 def _parse_json_laxo(texto):
     return _C.parse_json_laxo(texto)
@@ -352,7 +352,8 @@ def poder_routing_orchestration(params):
         prompt += "\n\nCONTEXTO:\n" + json.dumps(contexto, ensure_ascii=False)
     prompt += "\n\nDevuelve SOLO el JSON de routing/orchestration, sin markdown ni texto extra."
 
-    res = _llm_analizar(prompt, timeout_s=timeout_s, max_tokens=max_tokens)
+    res = _llm_analizar(prompt, timeout_s=timeout_s, max_tokens=max_tokens,
+                        etapa="routing_orchestration")
     if res.get("status") != "ok":
         err = res.get("error") or {}
         _log("error", {"error": err.get("code"),
