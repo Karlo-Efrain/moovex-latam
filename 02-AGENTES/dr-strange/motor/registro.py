@@ -6,11 +6,12 @@ Cada skill debe registrar su actividad (guardarrail de la seccion IV).
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[1]
-LOGS = BASE / "logs"
+LOGS = Path(os.environ.get("DR_STRANGE_LOG_DIR") or (BASE / "logs"))
 
 MAX_BYTES = 5_000_000  # rota a los 5 MB
 MAX_BACKUPS = 10

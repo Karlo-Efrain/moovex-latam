@@ -47,3 +47,11 @@ def test_determinista_rechaza_stop_invalido():
     r = es.poder_ejecutar_skill({"skill_id": "DRS-10-002", "capital": 1000,
                                  "precio_entrada": 100, "precio_stop": 100})
     assert r["status"] == "error" and r["error"]["code"] == "E_INVALID"
+
+
+def test_logs_de_tests_no_apuntan_a_produccion():
+    from pathlib import Path
+    import motor.registro as registro
+    produccion = (Path(__file__).resolve().parents[2] / "logs").resolve()
+    assert Path(registro.LOGS).resolve() != produccion
+    assert "dr-strange-tests-logs-" in str(registro.LOGS)

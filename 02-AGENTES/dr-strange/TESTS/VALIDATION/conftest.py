@@ -1,7 +1,15 @@
-"""Aislamiento de la base de costos para toda la suite de validacion."""
+"""Aislamiento de costos y logs para toda la suite de validacion."""
 from __future__ import annotations
 
+import os
+import tempfile
+
 import pytest
+
+# Debe ocurrir antes de importar main/motor.registro en los módulos de prueba:
+# los tests de aprendizaje/autenticación generan E_NOT_ALLOWED a propósito y no
+# deben ensuciar la auditoría de producción.
+os.environ["DR_STRANGE_LOG_DIR"] = tempfile.mkdtemp(prefix="dr-strange-tests-logs-")
 
 
 @pytest.fixture(autouse=True)
