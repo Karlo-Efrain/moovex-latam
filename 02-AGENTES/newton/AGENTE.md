@@ -7,7 +7,7 @@
 | Nombre | Newton |
 | Rol | **Orquestador** del sistema MOOVEX LATAM |
 | Puerto | 5107 |
-| Versión | 0.3.0 (Premium) |
+| Versión | 0.4.0 (Premium) |
 | Servicio | `moovex-newton.service` (systemd) |
 
 Newton recibe las órdenes del CEO, descubre los cerebros disponibles,
@@ -108,6 +108,15 @@ headers = {"Content-Type": "application/json", "X-Newton-Token": token}
 - **CI propio:** `.github/workflows/newton-premium-validation.yml`.
 - **Trazabilidad 0.3.0:** `X-Request-ID` por petición en cabecera, cuerpo, logs, ledger y delegación.
 - **Ledger de costos 0.3.0:** `GET /costos`, presupuesto diario y bloqueo del respaldo pagado.
+
+## Skills avanzadas 0.4.0
+
+- `evaluar_plan` — score 0-100 y problemas de un workflow real.
+- `optimizar_ruta_critica` — camino crítico y niveles paralelos de un DAG.
+- `recomendar_ruta` — ranking por capacidad y carga actual de cerebros.
+- `recuperar_workflow` — plan de reintento solo lectura para tareas fallidas.
+- `diagnosticar_errores` — triage por ventana y separación de fallos reales/controlados.
+- Poderes totales: **25**. Skills registradas: **11**. Suite: **115**.
 
 ## Reglas
 

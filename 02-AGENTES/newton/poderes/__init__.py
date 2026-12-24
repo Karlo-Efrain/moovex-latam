@@ -23,6 +23,9 @@ from .poder_workflow_management import poder_workflow_management
 from .poder_task_assignment import poder_task_assignment
 from .poder_orchestrate import poder_orchestrate
 from .poder_premium import poder_centro_mando, poder_buscar_cerebro
+from .poder_avanzado import (evaluar_calidad_plan, optimizar_ruta_critica,
+                             recomendar_ruta_por_carga, planificar_recuperacion,
+                             diagnosticar_errores)
 
 
 _REGISTRO = {
@@ -46,6 +49,11 @@ _REGISTRO = {
     "orchestrate": poder_orchestrate,
     "centro_mando": poder_centro_mando,
     "buscar_cerebro": poder_buscar_cerebro,
+    "evaluar_plan": evaluar_calidad_plan,
+    "optimizar_ruta_critica": optimizar_ruta_critica,
+    "recomendar_ruta": recomendar_ruta_por_carga,
+    "recuperar_workflow": planificar_recuperacion,
+    "diagnosticar_errores": diagnosticar_errores,
 }
 
 

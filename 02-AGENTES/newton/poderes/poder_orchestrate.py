@@ -173,6 +173,9 @@ def poder_orchestrate(params):
     # --- 4. workflow_management ---
     wf_id = params.get("workflow_id") or plan_ro.get("workflow_id")
     plan_para_wf = dict(plan_ro)
+    # El plan de routing puede no repetir el objetivo; el workflow debe conservarlo
+    # para trazabilidad y para el auditor de calidad (hallazgo real de 0.4.0).
+    plan_para_wf["objetivo"] = plan_para_wf.get("objetivo") or objetivo
     if wf_id:
         plan_para_wf["workflow_id"] = wf_id
     r = _llamar_poder("workflow_management",
@@ -190,6 +193,13 @@ def poder_orchestrate(params):
             return _fallo("workflow_management", r)
     workflow = (r.get("data") or {}).get("workflow") or r.get("data")
     wf_id = (workflow or {}).get("workflow_id") or wf_id
+    if isinstance(workflow, dict) and not str(workflow.get("objetivo") or "").strip():
+        # Reparación controlada de workflows creados antes del fix 0.4.0:
+        # solo rellena un objetivo vacío, nunca sobrescribe uno existente.
+        rr = _llamar_poder("workflow_management", {
+            "accion": "reparar_objetivo", "workflow_id": wf_id, "objetivo": objetivo})
+        if rr.get("status") == "ok":
+            workflow = (rr.get("data") or {}).get("workflow") or workflow
     etapas["workflow_management"] = {
         "ok": True, "workflow_id": wf_id,
         "estado": (workflow or {}).get("estado"),

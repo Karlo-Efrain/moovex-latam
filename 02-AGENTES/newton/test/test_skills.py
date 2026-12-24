@@ -889,8 +889,21 @@ def test_orch_retry_real_reintenta_y_se_recupera():
     """
     m = _cargar("orch", "poder_orchestrate.py")
     llamadas = {"agent_selection": 0}
+    capturado = {}
 
     def fake_poder(nombre, params):
+        if nombre == "workflow_management":
+            plan = params.get("plan")
+            if isinstance(plan, dict):
+                capturado["plan"] = plan
+                return {"status": "ok", "data": {"workflow": {
+                    "workflow_id": "wf_retry_test", "objetivo": plan.get("objetivo") or "",
+                    "estado": "pending", "tareas": [{"task_id": "T1", "estado": "ready",
+                                                      "agente": "einstein", "objetivo": "x"}],
+                    "siguiente": ["T1"]}}}
+            return {"status": "ok", "data": {"workflow": {
+                "workflow_id": "wf_retry_test", "objetivo": "objetivo de prueba para retry",
+                "estado": "pending", "tareas": [], "siguiente": []}}}
         if nombre == "agent_selection":
             llamadas["agent_selection"] += 1
             if llamadas["agent_selection"] == 1:
@@ -912,6 +925,7 @@ def test_orch_retry_real_reintenta_y_se_recupera():
     assert r.get("status") == "ok", r
     assert llamadas["agent_selection"] == 2
     assert (r["data"]["etapas"]["agent_selection"].get("intentos")) == 2
+    assert capturado["plan"]["objetivo"] == "objetivo de prueba para retry"
 
 
 # ---------- P5: metricas por etapa ----------

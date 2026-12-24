@@ -50,6 +50,16 @@ Detalles y límites en `docs/PREMIUM_0.2.0.md`.
 - Delegación real a Sherlock verificada con `brain_audit_engine`, pasando función y evidencia.
 - **110 pruebas**. Detalles en `docs/MADUREZ_0.3.0.md`.
 
+### 0.4.0 — 5 skills avanzadas deterministas y persistencia de objetivo
+
+- **25 poderes**, **11 skills**, **115 pruebas**.
+- Nuevas skills deterministas (sin LLM): `evaluar_plan`, `optimizar_ruta_critica`,
+  `recomendar_ruta`, `recuperar_workflow`, `diagnosticar_errores`.
+- `evaluar_plan` detectó un bug real: los workflows antiguos guardaban objetivo vacío.
+  `orchestrate` ya inyecta el objetivo y `workflow_management` puede reparar solo
+  objetivos vacíos; no sobrescribe objetivos existentes.
+- `docs/PREMIUM_0.4.0.md` y las 5 fichas nuevas en `skills/`.
+
 ## Credenciales (M-06)
 
 - `NEWTON_TOKEN` es propio de Newton y vive en `/etc/moovex-newton.env`.

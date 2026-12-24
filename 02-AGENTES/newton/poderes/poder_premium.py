@@ -46,7 +46,7 @@ def poder_centro_mando(params=None):
         costo = costos.estado_costos()
     except Exception as exc:
         costo = {"error": type(exc).__name__}
-    data = {"nivel": "premium", "version": "0.3.0",
+    data = {"nivel": "premium", "version": "0.4.0",
             "generado_utc": datetime.now(timezone.utc).isoformat(),
             "proveedores": cadena,
             "errores": {k: d.get(k) for k in (

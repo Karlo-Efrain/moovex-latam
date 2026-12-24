@@ -67,7 +67,7 @@ if _CONFIG.get("puerto") is not None and int(_CONFIG["puerto"]) != PUERTO:
 # Token de acceso (opcional). Si NEWTON_TOKEN esta definido en el entorno,
 # todos los endpoints salvo /health exigen "X-Newton-Token" o "X-Bus-Token".
 TOKEN_ENV = "NEWTON_TOKEN"
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 MAX_BODY = 1_048_576
 
 app = FastAPI(title="newton", version=VERSION,

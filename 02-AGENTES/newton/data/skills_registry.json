@@ -53,6 +53,56 @@
       "archivo_skill": "skills/orchestrate_intelligence.md",
       "archivo_poder": "poderes/poder_orchestrate.py",
       "registrado": "2026-12-19"
+    },
+    "evaluar_plan": {
+      "skill": "plan_quality_audit_intelligence",
+      "version": "1.0",
+      "estado": "activo",
+      "poder": "evaluar_plan",
+      "archivo_skill": "skills/plan_quality_audit_intelligence.md",
+      "archivo_poder": "poderes/poder_avanzado.py",
+      "registrado": "2026-12-24",
+      "modo": "deterministic"
+    },
+    "optimizar_ruta_critica": {
+      "skill": "critical_path_optimizer_intelligence",
+      "version": "1.0",
+      "estado": "activo",
+      "poder": "optimizar_ruta_critica",
+      "archivo_skill": "skills/critical_path_optimizer_intelligence.md",
+      "archivo_poder": "poderes/poder_avanzado.py",
+      "registrado": "2026-12-24",
+      "modo": "deterministic"
+    },
+    "recomendar_ruta": {
+      "skill": "capacity_aware_router_intelligence",
+      "version": "1.0",
+      "estado": "activo",
+      "poder": "recomendar_ruta",
+      "archivo_skill": "skills/capacity_aware_router_intelligence.md",
+      "archivo_poder": "poderes/poder_avanzado.py",
+      "registrado": "2026-12-24",
+      "modo": "deterministic"
+    },
+    "recuperar_workflow": {
+      "skill": "workflow_recovery_planner_intelligence",
+      "version": "1.0",
+      "estado": "activo",
+      "poder": "recuperar_workflow",
+      "archivo_skill": "skills/workflow_recovery_planner_intelligence.md",
+      "archivo_poder": "poderes/poder_avanzado.py",
+      "registrado": "2026-12-24",
+      "modo": "deterministic"
+    },
+    "diagnosticar_errores": {
+      "skill": "error_triage_intelligence",
+      "version": "1.0",
+      "estado": "activo",
+      "poder": "diagnosticar_errores",
+      "archivo_skill": "skills/error_triage_intelligence.md",
+      "archivo_poder": "poderes/poder_avanzado.py",
+      "registrado": "2026-12-24",
+      "modo": "deterministic"
     }
   }
 }

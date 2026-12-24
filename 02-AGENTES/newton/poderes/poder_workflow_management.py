@@ -74,7 +74,7 @@ TRANSICIONES = {
 }
 
 ACCIONES = ("iniciar", "siguiente", "marcar", "estado", "listar", "cancelar",
-            "reintentar")
+            "reintentar", "reparar_objetivo")
 
 
 # --------------------------------------------------------------- validacion
@@ -380,6 +380,24 @@ def poder_workflow_management(params):
             return _error("E_NOT_FOUND", "workflow no encontrado: " + workflow_id)
 
         # ------------------------------------------------- estado / siguiente
+        if accion == "reparar_objetivo":
+            nuevo = params.get("objetivo")
+            if not isinstance(nuevo, str) or not nuevo.strip():
+                return _error("E_INVALID", "falta 'objetivo' no vacio")
+            if isinstance(wf.get("objetivo"), str) and wf["objetivo"].strip():
+                return _ok({"workflow": wf, "workflow_id": workflow_id,
+                            "reparado": False,
+                            "detalle": "el workflow ya tiene objetivo; no se sobrescribe"})
+            wf["objetivo"] = nuevo.strip()
+            wf["actualizado_en"] = _ts()
+            _evento(wf, "reparar_objetivo", detalle="objetivo vacio completado")
+            _sincronizar(wf)
+            if not _guardar_workflow(wf):
+                return _error("E_INTERNAL", "no se pudo guardar el objetivo reparado")
+            _log("ok", {"workflow_id": workflow_id, "reparado": True})
+            return _ok({"workflow": wf, "workflow_id": workflow_id,
+                        "reparado": True, "detalle": "objetivo vacio completado"})
+
         if accion == "estado":
             _sincronizar(wf)
             _log("ok", {"workflow_id": workflow_id, "estado": wf.get("estado")})
