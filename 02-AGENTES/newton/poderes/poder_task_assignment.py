@@ -298,9 +298,9 @@ def _planificar_llm(workflow_id, wf, tareas, asignadas, agentes, params,
     max_por_agente = params.get("max_por_agente")
     if max_por_agente is None:
         try:
-            max_por_agente = int(os.environ.get("TA_MAX_POR_AGENTE", "1"))
+            max_por_agente = int(os.environ.get("TA_MAX_POR_AGENTE", "2"))
         except Exception:
-            max_por_agente = 1
+            max_por_agente = 2
     actuales_lista = list((asignadas or {}).values()) \
         if isinstance(asignadas, dict) else list(asignadas or [])
     validos, rechazados = _validar_propuestas(

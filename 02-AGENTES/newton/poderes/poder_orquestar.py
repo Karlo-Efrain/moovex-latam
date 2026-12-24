@@ -10,6 +10,7 @@ Guardrail: autonomo (solo delega por HTTP, no modifica archivos).
 from __future__ import annotations
 
 import json
+import os
 import re
 import urllib.error
 import urllib.request
@@ -180,6 +181,10 @@ def descubrir_cerebros():
 def _http_json(url, payload=None, timeout=30):
     data = None
     headers = {"Content-Type": "application/json"}
+    _tok = (os.environ.get("MOOVEX_AGENTS_TOKEN")
+            or os.environ.get("NEWTON_TOKEN") or "").strip()
+    if _tok:
+        headers["X-Newton-Token"] = _tok
     if payload is not None:
         data = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers=headers,

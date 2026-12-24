@@ -1,0 +1,274 @@
+{
+  "global_market_monitor": {
+    "id": "DRS-01-001",
+    "fundamento": "DRS-01",
+    "display_name": "Global Market Monitor",
+    "descripcion": "Skill especializado responsable de vigilar, recopilar, verificar y analizar informacion de los mercados financieros globales (FIAT, EQUITIES, COMMODITIES, CRYPTOCURRENCIES). Transforma datos dispersos en inteligencia de mercado estructurada, verificable y contextualizada.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "global_market_analysis": {
+    "id": "DRS-01-002",
+    "fundamento": "DRS-01",
+    "display_name": "Global Market Analysis",
+    "descripcion": "Capacidad especializada destinada a interpretar, evaluar y comprender el estado, comportamiento, tendencias y evolución de los mercados financieros globales usando precios, indicadores, variables macroeconómicas, acontecimientos internacionales, flujos de capital y relaciones entre clases de activos.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "market_trend_detector": {
+    "id": "DRS-01-003",
+    "fundamento": "DRS-01",
+    "display_name": "Market Trend Detector",
+    "descripcion": "Capacidad especializada para detectar, identificar, clasificar, confirmar y anticipar cambios de tendencia en los mercados financieros globales mediante precio, estructura, momentum, volumen, volatilidad, liquidez, indicadores técnicos y análisis multitemporal.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "market_volatility_monitor": {
+    "id": "DRS-01-004",
+    "fundamento": "DRS-01",
+    "display_name": "Market Volatility Monitor",
+    "descripcion": "Capacidad especializada para vigilar, medir, analizar, clasificar y detectar cambios en la volatilidad de los mercados financieros globales, incluyendo expansiones, contracciones, picos, episodios extremos, anomalías y riesgos de contagio.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "market_session_analyzer": {
+    "id": "DRS-01-005",
+    "fundamento": "DRS-01",
+    "display_name": "Market Session Analyzer",
+    "descripcion": "Capacidad especializada para analizar, supervisar e interpretar el comportamiento de los mercados financieros durante sus sesiones operativas, desde la apertura hasta el cierre, incluyendo transiciones, superposiciones, liquidez, volatilidad, volumen y eventos económicos.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "global_market_report_generator": {
+    "id": "DRS-01-006",
+    "fundamento": "DRS-01",
+    "display_name": "Global Market Report Generator",
+    "descripcion": "Capacidad especializada para investigar, recopilar, validar, analizar, consolidar y generar reportes profesionales sobre los mercados financieros globales, con cobertura multiactivo, multirregión y multiformato.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "global_market_intelligence_cycle_analytics": {
+    "id": "DRS-01-007",
+    "fundamento": "DRS-01",
+    "display_name": "Global Market Intelligence & Cycle Analytics",
+    "descripcion": "Motor integrador de análisis técnico avanzado, fundamental, macroeconómico y estadístico de ciclos para diagnosticar la fase del mercado, contextualizarlo históricamente y construir escenarios con evidencia, sin ejecutar operaciones.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "economic_cycle_detection": {
+    "id": "DRS-02-007",
+    "fundamento": "DRS-02",
+    "display_name": "Economic Cycle Detection",
+    "descripcion": "Capacidad especializada para identificar, clasificar, monitorear y anticipar las fases del ciclo económico mediante indicadores macroeconómicos, financieros, laborales, monetarios, industriales, comerciales y de confianza.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "yield_curve_analysis": {
+    "id": "DRS-02-008",
+    "fundamento": "DRS-02",
+    "display_name": "Yield Curve Analysis",
+    "descripcion": "Capacidad especializada para analizar, interpretar y monitorear la estructura temporal de las tasas de rendimiento de los instrumentos de deuda, identificando expectativas de crecimiento, inflación, política monetaria, liquidez, riesgo crediticio y posibles cambios de ciclo económico.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "institutional_flow_analysis": {
+    "id": "DRS-03-001",
+    "fundamento": "DRS-03",
+    "display_name": "Institutional Flow Analysis",
+    "descripcion": "Capacidad especializada para identificar, analizar, interpretar y monitorear los movimientos de capital de participantes institucionales en los mercados financieros globales, comprendiendo cómo se distribuye, concentra, moviliza y retira la liquidez entre clases de activos.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "hedge_fund_position_analysis": {
+    "id": "DRS-03-006",
+    "fundamento": "DRS-03",
+    "display_name": "Hedge Fund Position Analysis",
+    "descripcion": "Capacidad especializada para identificar, examinar, clasificar e interpretar las posiciones de los hedge funds en los mercados financieros globales, comprendiendo sus exposiciones, estrategias, cambios de cartera, concentraciones y riesgos.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "spot_portfolio_manager": {
+    "id": "DRS-04-001",
+    "fundamento": "DRS-04",
+    "display_name": "Spot Portfolio Manager",
+    "descripcion": "Capacidad especializada para administrar, supervisar, analizar, optimizar y proteger carteras de inversión constituidas mediante tenencia directa de activos financieros y patrimoniales en mercados spot, sin apalancamiento ni derivados como posiciones propias.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "futures_portfolio_manager": {
+    "id": "DRS-04-002",
+    "fundamento": "DRS-04",
+    "display_name": "Futures Portfolio Manager",
+    "descripcion": "Capacidad especializada para administrar, consolidar, analizar, supervisar y optimizar carteras de contratos de futuros en mercados globales, controlando exposición, márgenes, apalancamiento, vencimientos, costos y riesgo de liquidación.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "global_portfolio_consolidator": {
+    "id": "DRS-04-005",
+    "fundamento": "DRS-04",
+    "display_name": "Global Portfolio Consolidator",
+    "descripcion": "Capacidad especializada para consolidar, integrar, valorar, supervisar y analizar múltiples carteras financieras distribuidas entre instituciones, intermediarios, custodios, exchanges, mercados, países y monedas, construyendo una visión patrimonial global verificable.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "portfolio_performance_analysis": {
+    "id": "DRS-04-007",
+    "fundamento": "DRS-04",
+    "display_name": "Portfolio Performance Analysis",
+    "descripcion": "Capacidad especializada para medir, analizar, comparar, explicar y diagnosticar el desempeño de carteras financieras individuales y consolidadas mediante rentabilidad, atribución, benchmarks, riesgo ajustado, drawdowns, consistencia, costos y simulación de escenarios.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "portfolio_investment_decision_intelligence": {
+    "id": "DRS-04-011",
+    "fundamento": "DRS-04",
+    "display_name": "Portfolio Investment Decision Intelligence",
+    "descripcion": "Motor de decisiones de inversión para carteras Spot y Futures que integra análisis técnico, fundamental, macro, liquidez, riesgo, optimización y evidencia cuantitativa para proponer asignaciones, entradas, reducciones, coberturas y rebalanceos con controles y trazabilidad, sin ejecutar órdenes reales.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "trading_strategy_generator": {
+    "id": "DRS-05-001",
+    "fundamento": "DRS-05",
+    "display_name": "Trading Strategy Generator",
+    "descripcion": "Capacidad especializada para diseñar, construir, validar, optimizar y documentar estrategias de trading con reglas explícitas de entrada, salida, dimensionamiento, control de riesgo y evaluación de resultados, sin ejecutar órdenes.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "trading_strategy_selector": {
+    "id": "DRS-05-002",
+    "fundamento": "DRS-05",
+    "display_name": "Trading Strategy Selector",
+    "descripcion": "Capacidad especializada para diagnosticar el contexto de mercado, evaluar estrategias candidatas, aplicar filtros obligatorios de riesgo y seleccionar y documentar las tres estrategias con mejor compatibilidad, o solo las elegibles si no existen tres, sin ejecutar órdenes.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "algorithmic_strategy_builder": {
+    "id": "DRS-05-003",
+    "fundamento": "DRS-05",
+    "display_name": "Algorithmic Strategy Builder",
+    "descripcion": "Capacidad especializada para diseñar y especificar algoritmos de trading a partir de metodologías cuantitativas, reglas explícitas, datos de mercado, indicadores, gestión de riesgo, backtesting, optimización y controles de seguridad; sin conceder autorización de ejecución real por defecto.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "trend_following_engine": {
+    "id": "DRS-05-006",
+    "fundamento": "DRS-05",
+    "display_name": "Trend Following Engine",
+    "descripcion": "Capacidad especializada para diseñar y evaluar estrategias de seguimiento de tendencia mediante estructura de mercado, fortaleza, momentum, multitemporalidad, volatilidad, volumen, gestión de stops, trailing y control de riesgo, sin ejecutar órdenes.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "backtesting_engine": {
+    "id": "DRS-05-009",
+    "fundamento": "DRS-05",
+    "display_name": "Backtesting Engine",
+    "descripcion": "Capacidad especializada para especificar y ejecutar evaluaciones históricas reproducibles de estrategias financieras, modelando datos, reglas, ejecución, costos, cartera, riesgo, walk-forward, out-of-sample, Monte Carlo, estrés, sesgos y sobreajuste, sin ejecutar órdenes reales.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "strategy_performance_optimizer": {
+    "id": "DRS-05-012",
+    "fundamento": "DRS-05",
+    "display_name": "Strategy Performance Optimizer",
+    "descripcion": "Capacidad especializada para diagnosticar y optimizar el desempeño de estrategias financieras mediante descomposición de resultados, detección de cuellos de botella, optimización de parámetros, entradas, salidas, riesgo, costos y cartera, con validación walk-forward, Monte Carlo y controles de sobreajuste.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "trend_spot_trading_intelligence": {
+    "id": "DRS-05-013",
+    "fundamento": "DRS-05",
+    "display_name": "Trend & Spot Trading Intelligence Engine",
+    "descripcion": "Motor especializado para dominar, combinar y evaluar herramientas técnicas orientadas a trend following y trading Spot: EMA, POC/VPVR, liquidez, ADX Pullback, rangos, regresión, divergencias, Elliott, confluencia multitemporal, acumulación y validación histórica, sin ejecutar órdenes.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "algorithmic_trading_bot_intelligence": {
+    "id": "DRS-05-014",
+    "fundamento": "DRS-05",
+    "display_name": "Algorithmic Trading Bot & Automated Execution Intelligence",
+    "descripcion": "Especificación de un motor de trading algorítmico para diseñar, configurar, validar, simular y auditar bots, estrategias, órdenes y controles de riesgo. En esta instalación solo se carga el documento: no hay conectores de exchanges, claves ni ejecución real habilitada.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "opportunity_scanner": {
+    "id": "DRS-06-001",
+    "fundamento": "DRS-06",
+    "display_name": "Opportunity Scanner",
+    "descripcion": "Capacidad especializada para identificar, filtrar, evaluar, clasificar y monitorear oportunidades potenciales de inversión en criptoactivos, metales, energía, índices, acciones, divisas y otros instrumentos, integrando contexto intermercado, fundamentos, técnica, liquidez, riesgo y catalizadores.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "black_white_swan_scenario_simulator": {
+    "id": "DRS-07-015",
+    "fundamento": "DRS-07",
+    "display_name": "Black Swan & White Swan Scenario Simulator",
+    "descripcion": "Motor especializado para identificar, construir, simular y evaluar escenarios blancos, grises y negros, shocks financieros, contagio sistémico, riesgo de cola, resiliencia y recuperación, sin ejecutar operaciones reales ni presentar simulaciones como certezas.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "capital_protection_integrated_risk_management": {
+    "id": "DRS-08-000",
+    "fundamento": "DRS-08",
+    "display_name": "Protección del Capital y Gestión Integral del Riesgo",
+    "descripcion": "Capacidad especializada para preservar el capital, controlar la exposición financiera y mitigar riesgos individuales, agregados, sistémicos, operativos y de ejecución mediante evaluación de riesgo, dimensionamiento, VaR, Expected Shortfall, drawdown, liquidez, contraparte, apalancamiento, límites y protocolos de emergencia.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "technical_market_intelligence_price_structure": {
+    "id": "DRS-09-000",
+    "fundamento": "DRS-09",
+    "display_name": "Technical Market Intelligence & Price Structure Mastery",
+    "descripcion": "Capacidad especializada para integrar ocho escuelas de análisis técnico, contrastar confluencias y contradicciones, construir escenarios alternativos y evaluar estructura, ciclos, geometría, liquidez e invalidación, sin ejecutar operaciones.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "trend_chart_market_cycle_intelligence": {
+    "id": "DRS-09-013",
+    "fundamento": "DRS-09",
+    "display_name": "Trend, Chart & Market Cycle Intelligence Engine",
+    "descripcion": "Motor integral de análisis de gráficos financieros, indicadores técnicos, métricas on-chain, estadísticas históricas, comportamiento de mercado y ciclos de vida de los activos, usando taxonomía del activo e integración de 14 motores y 132 capacidades funcionales.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "quantitative_modeling_monte_carlo_ml": {
+    "id": "DRS-10-000",
+    "fundamento": "DRS-10",
+    "display_name": "Quantitative Modeling, Monte Carlo & Machine Learning",
+    "descripcion": "Skill técnico de inteligencia cuantitativa para construir, evaluar, comparar y validar modelos matemáticos, estadísticos, estocásticos, Monte Carlo, Machine Learning, Deep Learning y optimización, con controles de incertidumbre, robustez, explicabilidad y gobernanza.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "liquidity_capital_flow_market_structure_analysis": {
+    "id": "DRS-11-000",
+    "fundamento": "DRS-11",
+    "display_name": "Análisis de Liquidez, Flujos de Capital y Estructura de Mercado",
+    "descripcion": "Capacidad especializada para analizar la liquidez, los flujos de capital, el libro de órdenes, el flujo transaccional, los derivados, la microestructura, la integridad de los mercados y las diferencias entre exchanges, integrando 22 capacidades en 8 motores de análisis.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "geopolitical_systemic_risk_intelligence": {
+    "id": "DRS-12-000",
+    "fundamento": "DRS-12",
+    "display_name": "Inteligencia Geopolítica y Riesgo Sistémico Global",
+    "descripcion": "Skill maestra integradora de DRS-12. Cubre monitoreo geopolítico, conflictos, sanciones, guerra comercial, cadenas de suministro, energía, riesgo soberano, contagio sistémico, impacto de mercado y escenarios.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "financial_audit_performance_attribution": {
+    "id": "DRS-13-000",
+    "fundamento": "DRS-13",
+    "display_name": "Auditoría Financiera, Desempeño y Atribución de Resultados",
+    "descripcion": "Skill maestra integradora de DRS-13. Cubre auditoría de transacciones y ejecuciones, reconciliación, P&L, rentabilidad ajustada por riesgo, atribución, benchmark, eficiencia de estrategia, anomalías e informe de auditoría.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "investment_decision_intelligence_orchestrator": {
+    "id": "DRS-14-000",
+    "fundamento": "DRS-14",
+    "display_name": "Inteligencia de Inversión y Orquestación de Decisiones Financieras",
+    "descripcion": "Skill maestra integradora de DRS-14. Construye y valida decisiones de inversión comparando alternativas bajo incertidumbre; no ejecuta órdenes ni sustituye DRS-04-011 o DRS-05-014.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  }
+}

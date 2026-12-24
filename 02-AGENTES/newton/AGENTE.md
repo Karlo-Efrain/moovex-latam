@@ -7,7 +7,7 @@
 | Nombre | Newton |
 | Rol | **Orquestador** del sistema MOOVEX LATAM |
 | Puerto | 5107 |
-| Versión | 0.1.0 |
+| Versión | 0.2.0 (Premium) |
 | Servicio | `moovex-newton.service` (systemd) |
 
 Newton recibe las órdenes del CEO, descubre los cerebros disponibles,
@@ -92,6 +92,18 @@ headers = {"Content-Type": "application/json", "X-Newton-Token": token}
 | `task_assignment` | Asigna tareas del workflow a agentes reales: CRUD determinista + `planificar` (LLM con justificación) |
 | `workflow_management` | Gestiona el ciclo de vida de un workflow (iniciar, siguiente, marcar, estado, listar, cancelar) a partir del plan de routing |
 | `find_skills` | Expone la skill FIND SKILLS (buscar/investigar/evaluar/comparar/recomendar/listar/consultar/historico/oportunidades/advisories/llm_analizar/snyk/socket) |
+| `centro_mando` | Estado consolidado premium: proveedores LLM con plan/costo, errores 24 h/7 días/total y cerebros con número de skills y capacidades |
+| `buscar_cerebro` | Ranking determinista de cerebros por coincidencia con las skills/capacidades descubiertas; no sustituye `agent_selection` |
+
+## Premium 0.2.0
+
+- **Proveedores:** Gemini gratuito → Groq gratuito → OpenAI pago → DeepSeek solo opt-in (`NEWTON_INCLUIR_DEEPSEEK=1`).
+- **Diagnóstico de errores:** `GET /diagnostico/errores?horas=24` separa validaciones controladas de fallos reales; `/metrics` incluye resumen 24 h/7 días/total.
+- **Health profundo:** `/health/detalle` incluye cadena LLM ordenada y fallos reales de 24 h.
+- **Centro de mando:** `GET /centro-mando`.
+- **Buscador de cerebros:** `GET /buscar-cerebro?q=root cause investigation`.
+- **Tests herméticos:** `test/conftest.py` redirige logs/cachés a temporal; correr la suite ya no contamina producción.
+- **CI propio:** `.github/workflows/newton-premium-validation.yml`.
 
 ## Reglas
 

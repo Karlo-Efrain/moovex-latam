@@ -26,3 +26,18 @@ curl -X POST http://127.0.0.1:5107/orden \
   -H "X-Newton-Token: $NEWTON_TOKEN" \
   -d '{"objetivo":"hola","tareas":[{"cerebro":"einstein","payload":{"objetivo":"hola"}}]}'
 ```
+
+## Newton Premium 0.2.0
+
+El cerebro orquestador evolucionó de base v0.1 a una capa premium verificable:
+
+- **20 poderes**, incluyendo `centro_mando` y `buscar_cerebro`.
+- **Cadena LLM con costo controlado:** Gemini gratuito → Groq gratuito → OpenAI pago; DeepSeek solo si se activa explícitamente.
+- **Diagnóstico de errores por ventana:** `GET /diagnostico/errores?horas=24`.
+- **Centro de mando:** `GET /centro-mando`.
+- **Buscador determinista de cerebro por capacidad:** `GET /buscar-cerebro?q=root%20cause%20investigation`.
+- **Descubrimiento completo:** 4 cerebros disponibles y 34 skills de DR-STRANGE visibles (antes 0).
+- **Tests herméticos:** 107 pruebas; ya no escriben logs/cachés en producción.
+- **CI:** `Sherlock Validation` y `Newton Premium Validation` separados.
+
+Detalles y límites en `docs/PREMIUM_0.2.0.md`.

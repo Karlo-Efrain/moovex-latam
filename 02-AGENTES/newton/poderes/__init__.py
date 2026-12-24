@@ -22,6 +22,7 @@ from .poder_find_skills import poder_find_skills
 from .poder_workflow_management import poder_workflow_management
 from .poder_task_assignment import poder_task_assignment
 from .poder_orchestrate import poder_orchestrate
+from .poder_premium import poder_centro_mando, poder_buscar_cerebro
 
 
 _REGISTRO = {
@@ -43,6 +44,8 @@ _REGISTRO = {
     "workflow_management": poder_workflow_management,
     "task_assignment": poder_task_assignment,
     "orchestrate": poder_orchestrate,
+    "centro_mando": poder_centro_mando,
+    "buscar_cerebro": poder_buscar_cerebro,
 }
 
 

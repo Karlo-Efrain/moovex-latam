@@ -28,6 +28,7 @@ if str(BASE_DIR) not in sys.path:
 
 from fastapi import FastAPI, Request  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
+from starlette.concurrency import run_in_threadpool  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 from typing import Optional  # noqa: E402
 import uvicorn  # noqa: E402
@@ -62,7 +63,7 @@ if _CONFIG.get("puerto") is not None and int(_CONFIG["puerto"]) != PUERTO:
 # Token de acceso (opcional). Si NEWTON_TOKEN esta definido en el entorno,
 # todos los endpoints salvo /health exigen "X-Newton-Token" o "X-Bus-Token".
 TOKEN_ENV = "NEWTON_TOKEN"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 MAX_BODY = 1_048_576
 
 app = FastAPI(title="newton", version=VERSION,
@@ -152,7 +153,7 @@ async def exigir_token(request: Request, call_next):
     tokens = _tokens_validos()
     if not tokens:
         return await call_next(request)
-    if request.url.path in ("/health", "/", "/poderes"):
+    if request.url.path in ("/health", "/", "/poderes", "/metrics"):
         return await call_next(request)
     recibido = _token_recibido(request)
     if recibido in tokens:
@@ -206,16 +207,36 @@ def health_detalle():
     except Exception as e:
         comprobaciones["poderes"] = {"ok": False, "error": type(e).__name__}
 
-    # directorios de estado
-    for nombre, ruta in (("logs", BASE_DIR / "logs"),
-                         ("data", BASE_DIR / "data"),
+    # directorios de estado (respetan overrides de test: NEWTON_LOGS_DIR / NEWTON_DATA_DIR)
+    for nombre, ruta in (("logs", Path(logs.LOGS_DIR)),
+                         ("data", _C.DATA_DIR),
                          ("memoria", BASE_DIR / "memoria")):
         comprobaciones[nombre] = {"ok": ruta.is_dir()}
 
     # proveedores LLM configurados
-    prov = [v for v in ("OPENAI_API_KEY", "DEEPSEEK_API_KEY", "GROQ_API_KEY")
-            if os.environ.get(v)]
-    comprobaciones["llm_proveedores"] = {"ok": bool(prov), "configurados": prov}
+    cadena = _C.proveedores_activos()
+    prov = _C.proveedores_configurados()
+    comprobaciones["llm_proveedores"] = {
+        "ok": bool(prov), "configurados": prov,
+        "orden": [p["proveedor"] for p in cadena],
+        "planes": {p["proveedor"]: p["plan"] for p in cadena},
+        "profundidad_disponible": len(prov),
+    }
+
+    # errores recientes: solo los fallos reales de las ultimas 24 h degradan
+    try:
+        import diagnostico
+        d = diagnostico.resumen_ventanas()["resumen"]
+        comprobaciones["errores_recientes"] = {
+            "ok": d["fallos_reales_24h"] == 0,
+            "fallos_reales_24h": d["fallos_reales_24h"],
+            "errores_controlados_24h": d["errores_controlados_24h"],
+            "errores_7d": d["errores_7d"],
+            "errores_historicos_totales": d["errores_historicos_totales"],
+            "ultimo_error": d["ultimo_error"],
+        }
+    except Exception as exc:
+        comprobaciones["errores_recientes"] = {"ok": False, "error": type(exc).__name__}
 
     # cerebros vivos
     try:
@@ -229,7 +250,7 @@ def health_detalle():
 
     # escritura (un socket de escritura en data)
     try:
-        probe = BASE_DIR / "data" / ".health_write_probe"
+        probe = _C.DATA_DIR / ".health_write_probe"
         probe.write_text("ok", encoding="utf-8")
         probe.unlink()
         comprobaciones["escritura"] = {"ok": True}
@@ -252,7 +273,7 @@ def metrics():
     for nombre in ("task_decomposition", "agent_selection",
                    "routing_orchestration", "workflow_management",
                    "task_assignment", "orchestrate", "ordenes"):
-        ruta = BASE_DIR / "logs" / (nombre + ".jsonl")
+        ruta = _C.LOGS_DIR / (nombre + ".jsonl")
         n = 0
         if ruta.is_file():
             try:
@@ -265,13 +286,27 @@ def metrics():
     # caches y workflows
     for nombre in ("task_decomposition_cache", "agent_selection_cache",
                    "routing_orchestration_cache"):
-        d = BASE_DIR / "data" / nombre
+        d = _C.DATA_DIR / nombre
         res["logs"][nombre] = {"archivos": (len(list(d.glob("*.json")))
                                             if d.is_dir() else 0)}
-    wf = BASE_DIR / "data" / "workflow_management"
+    wf = _C.DATA_DIR / "workflow_management"
     res["workflows"] = {"total": len(list(wf.glob("*.json"))) if wf.is_dir() else 0}
     res["etapas"] = _metricas_etapas()
+    try:
+        from diagnostico import resumen_ventanas
+        res["errores"] = resumen_ventanas()
+    except Exception as exc:
+        res["errores"] = {"error": type(exc).__name__}
     return res
+
+
+@app.get("/diagnostico/errores")
+def diagnostico_errores(horas: int = 24):
+    """Errores reales vs validaciones controladas en la ventana solicitada."""
+    import diagnostico
+    res = diagnostico.resumen_ventanas()
+    return {"cerebro": "newton", "version": VERSION, **res,
+            "ventana_solicitada": diagnostico.analizar_errores(horas)}
 
 
 def _metricas_etapas():
@@ -282,9 +317,10 @@ def _metricas_etapas():
     de entradas success tras error). Solo lee archivos de log; nunca falla.
     """
     import json as _json
+    from poderes import _llm_comun as _C
     etapas = {}
     # 1) orchestrate.jsonl: intentos y resultados por etapa
-    ruta = BASE_DIR / "logs" / "orchestrate.jsonl"
+    ruta = _C.LOGS_DIR / "orchestrate.jsonl"
     if ruta.is_file():
         try:
             for linea in ruta.read_text(encoding="utf-8").splitlines():
@@ -314,7 +350,7 @@ def _metricas_etapas():
     for nombre in ("task_decomposition", "agent_selection",
                    "routing_orchestration", "workflow_management",
                    "task_assignment"):
-        ruta = BASE_DIR / "logs" / (nombre + ".jsonl")
+        ruta = _C.LOGS_DIR / (nombre + ".jsonl")
         if not ruta.is_file():
             continue
         directas = etapas.setdefault(nombre, {
@@ -341,7 +377,7 @@ def _metricas_etapas():
     # 3) resumen
     # Errores esperados (validacion de entrada) vs fallos reales.
     ESPERADOS = {"E_INVALID", "E_VALIDATION", "E_NOT_FOUND", "E_CONFLICT",
-                 "E_PRECONDITION", "E_CONFIG"}
+                 "E_PRECONDITION"}
     salida = {}
     for nombre, e in etapas.items():
         lat = e.pop("latencia_s", [])
@@ -384,23 +420,52 @@ def invocar(body: InvocarBody):
                                      "error": "error interno: %s" % type(e).__name__})
 
 
-@app.post("/orden")
-def orden(body: OrdenBody):
-    """Recibe una orden del CEO y delega cada tarea a su cerebro."""
+@app.get("/centro-mando")
+def centro_mando():
+    """Centro de mando premium: proveedores, errores y cerebros."""
+    return _poderes.invocar("centro_mando", {})
+
+
+@app.get("/buscar-cerebro")
+def buscar_cerebro(q: str):
+    """Ranking determinista de cerebros por requisito/capacidad."""
+    return _poderes.invocar("buscar_cerebro", {"requisito": q})
+
+
+def _ejecutar_tareas_orden(objetivo, tareas, timeout_default=300):
+    """Delega una lista de tareas y registra la orden (usado por /orden y /task)."""
     resultados = []
-    for t in body.tareas:
-        r = _poderes.invocar("delegar", {"cerebro": t.cerebro,
-                                         "payload": t.payload,
-                                         "timeout_s": t.timeout_s or 300})
-        resultados.append({"cerebro": t.cerebro, "resultado": r})
+    tareas_norm = []
+    for t in tareas:
+        if not isinstance(t, dict):
+            resultados.append({"cerebro": None,
+                               "resultado": {"status": "error", "cerebro": "newton",
+                                             "error": {"code": "E_INVALID",
+                                                       "detail": "cada tarea debe ser un objeto"}}})
+            continue
+        cerebro = t.get("cerebro")
+        payload_t = t.get("payload") if isinstance(t.get("payload"), dict) else {}
+        timeout_s = t.get("timeout_s") or timeout_default
+        r = _poderes.invocar("delegar", {"cerebro": cerebro,
+                                          "payload": payload_t,
+                                          "timeout_s": timeout_s})
+        resultados.append({"cerebro": cerebro, "resultado": r})
+        tareas_norm.append(t)
     # Registro de la orden en logs/ordenes.jsonl y memoria de largo plazo
-    logs.registrar_orden(body.objetivo, [t.model_dump() for t in body.tareas],
-                         resultados)
+    logs.registrar_orden(objetivo, tareas_norm, resultados)
     try:
-        memoria.guardar("largo", f"orden:{body.objetivo[:80]}",
+        memoria.guardar("largo", f"orden:{objetivo[:80]}",
                         {"resultados": resultados}, ttl_segundos=None)
     except Exception:
         pass
+    return resultados
+
+
+@app.post("/orden")
+def orden(body: OrdenBody):
+    """Recibe una orden del CEO y delega cada tarea a su cerebro."""
+    resultados = _ejecutar_tareas_orden(
+        body.objetivo, [t.model_dump() for t in body.tareas], 300)
     return {"status": "ok", "cerebro": "newton", "rol": "orquestador",
             "objetivo": body.objetivo, "cerebros": descubrir_cerebros(),
             "resultados": resultados}
@@ -414,7 +479,16 @@ def ordenes(limite: int = 20):
 
 @app.post("/task")
 async def task(request: Request):
-    """Recibe un envelope MOOVNET task.request (formato bus)."""
+    """Recibe un envelope MOOVNET task.request y EJECUTA la skill pedida.
+
+    Skills soportadas en payload["skill"]:
+      - orquestar: ejecuta el pipeline `orchestrate` (o una orden si trae tareas)
+      - delegar: ejecuta el poder `delegar` (cerebro/payload/timeout_s o
+        workflow_id+task_id), o una orden si trae `tareas`.
+
+    Antes esta ruta solo devolvia un acuse de recibo; ahora devuelve el
+    resultado real de la orquestacion/delegacion.
+    """
     try:
         env = await request.json()
     except Exception:
@@ -422,12 +496,59 @@ async def task(request: Request):
                             content={"status": "error",
                                      "error": {"code": "E_BAD_JSON",
                                                "detail": "body no es JSON"}})
-    payload = env.get("payload") if isinstance(env, dict) else {}
-    return {"status": "ok", "cerebro": "newton", "rol": "orquestador",
-            "recibido": {"id": (env or {}).get("id"),
-                         "from": (env or {}).get("from"),
-                         "payload": payload},
-            "nota": "Usa POST /orden con tareas para delegar."}
+    if not isinstance(env, dict) or not isinstance(env.get("payload"), dict):
+        return JSONResponse(status_code=400,
+                            content={"status": "error", "cerebro": "newton",
+                                     "error": {"code": "E_INVALID",
+                                               "detail": "envelope sin payload objeto"}})
+    payload = env["payload"]
+    skill = str(payload.get("skill") or "").strip().lower()
+    recibido = {"id": env.get("id"), "from": env.get("from"), "skill": skill or None}
+
+    if skill not in ("orquestar", "delegar"):
+        return JSONResponse(status_code=400,
+                            content={"status": "error", "cerebro": "newton",
+                                     "error": {"code": "E_INVALID",
+                                               "detail": "skill no soportada: %r (usa 'orquestar' o 'delegar')" % (skill or None)},
+                                     "recibido": recibido})
+
+    tareas = payload.get("tareas")
+    if isinstance(tareas, list) and tareas:
+        objetivo = payload.get("objetivo") or payload.get("objective") or ""
+        if not isinstance(objetivo, str):
+            objetivo = str(objetivo)
+        resultados = await run_in_threadpool(_ejecutar_tareas_orden, objetivo, tareas, 300)
+        exitos = [x for x in resultados
+                  if (x.get("resultado") or {}).get("status") == "ok"]
+        ok = len(exitos) == len(resultados)
+        resp = {"ok": ok, "status": "ok" if ok else "error",
+                "cerebro": "newton", "rol": "orquestador",
+                "skill": skill, "objetivo": objetivo,
+                "resultados": resultados, "resultado": resultados,
+                "recibido": recibido}
+        if not ok:
+            resp["error"] = {"code": "E_TASK_PARTIAL",
+                             "detail": "%d de %d tareas fallaron" % (len(resultados) - len(exitos), len(resultados))}
+        return resp
+
+    if skill == "orquestar":
+        r = await run_in_threadpool(_poderes.invocar, "orchestrate", dict(payload))
+    else:
+        r = await run_in_threadpool(_poderes.invocar, "delegar", dict(payload))
+
+    ok = isinstance(r, dict) and r.get("status") == "ok"
+    resp = {"ok": ok, "status": "ok" if ok else "error",
+            "cerebro": "newton", "rol": "orquestador", "skill": skill,
+            "recibido": recibido,
+            "data": r.get("data") if isinstance(r, dict) else None}
+    if ok:
+        resp["resultado"] = ((r.get("data") if isinstance(r, dict) else None)
+                             or (r.get("mensaje") if isinstance(r, dict) else None) or {})
+    else:
+        resp["error"] = ((r.get("error") if isinstance(r, dict) else None)
+                         or {"code": "E_INTERNAL",
+                             "detail": "respuesta invalida del poder"})
+    return resp
 
 
 def main() -> None:

@@ -7,7 +7,7 @@ import os
 from datetime import datetime, timezone
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-LOGS_DIR = os.path.join(BASE, "logs")
+LOGS_DIR = os.environ.get("NEWTON_LOGS_DIR") or os.path.join(BASE, "logs")
 ORDENES = os.path.join(LOGS_DIR, "ordenes.jsonl")
 AUDIT = os.path.join(LOGS_DIR, "audit.jsonl")
 

@@ -1,6 +1,6 @@
 """Helpers comunes de los skills LLM de Newton.
 
-Centraliza config de proveedores (OpenAI -> DeepSeek -> Groq), llamada HTTP,
+Centraliza config de proveedores (Gemini -> Groq -> OpenAI -> DeepSeek opt-in), llamada HTTP,
 parseo/extraccion de JSON de la respuesta, cache con TTL y logs JSONL con
 rotacion. Cada poder LLM importa esto en lugar de duplicar ~200 lineas.
 
@@ -28,7 +28,11 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-# --- Providers (cadena de fallback: OpenAI -> DeepSeek -> Groq) ---
+# --- Providers. La cadena por defecto usa primero los planes gratuitos del usuario. ---
+GEMINI_API_KEY_ENV = "GEMINI_API_KEY"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+
 OPENAI_API_KEY_ENV = "OPENAI_API_KEY"
 OPENAI_MODEL = "gpt-6-luna"
 OPENAI_URL = "https://api.openai.com/v1/chat/completions"
@@ -41,6 +45,31 @@ GROQ_API_KEY_ENV = "GROQ_API_KEY"
 GROQ_MODEL = "openai/gpt-oss-120b"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
+
+def proveedores_activos():
+    """Cadena efectiva: Gemini gratuito -> Groq gratuito -> OpenAI pago.
+
+    DeepSeek queda fuera por defecto porque el usuario no aclaro su plan y no
+    queremos enviar trafico a un proveedor de costo desconocido. Se habilita
+    explicitamente con NEWTON_INCLUIR_DEEPSEEK=1.
+    """
+    out = [
+        {"proveedor": "gemini", "api_key_env": GEMINI_API_KEY_ENV,
+         "modelo": GEMINI_MODEL, "url": GEMINI_URL, "plan": "gratuito"},
+        {"proveedor": "groq", "api_key_env": GROQ_API_KEY_ENV,
+         "modelo": GROQ_MODEL, "url": GROQ_URL, "plan": "gratuito"},
+        {"proveedor": "openai", "api_key_env": OPENAI_API_KEY_ENV,
+         "modelo": OPENAI_MODEL, "url": OPENAI_URL, "plan": "pago"},
+    ]
+    if os.environ.get("NEWTON_INCLUIR_DEEPSEEK", "").strip().lower() in ("1", "on", "true", "si"):
+        out.append({"proveedor": "deepseek", "api_key_env": DEEPSEEK_API_KEY_ENV,
+                    "modelo": DEEPSEEK_MODEL, "url": DEEPSEEK_URL, "plan": "no_declarado"})
+    return out
+
+
+def proveedores_configurados():
+    return [p["proveedor"] for p in proveedores_activos() if os.environ.get(p["api_key_env"])]
+
 # Los modelos de razonamiento consumen tokens en razonamiento oculto y
 # devuelven content vacio con max_tokens bajo (finish_reason="length").
 DEFAULT_MAX_TOKENS = 16000
@@ -49,8 +78,8 @@ MIN_MAX_TOKENS = 4000
 MIN_TIMEOUT_S = 30
 
 NEWTON_DIR = Path(__file__).resolve().parents[1]
-LOGS_DIR = NEWTON_DIR / "logs"
-DATA_DIR = NEWTON_DIR / "data"
+LOGS_DIR = Path(os.environ.get("NEWTON_LOGS_DIR") or (NEWTON_DIR / "logs"))
+DATA_DIR = Path(os.environ.get("NEWTON_DATA_DIR") or (NEWTON_DIR / "data"))
 
 CACHE_TTL_S = 7 * 24 * 3600  # 7 dias
 MAX_LOG_BYTES = 5_000_000    # 5 MB por archivo
@@ -248,40 +277,23 @@ def llm_call(url, api_key, model, prompt, timeout_s=DEFAULT_TIMEOUT_S,
 
 def llm_analizar(prompt, timeout_s=DEFAULT_TIMEOUT_S,
                  max_tokens=DEFAULT_MAX_TOKENS, user_agent="moovex-newton-skill/1"):
-    """Prueba OpenAI -> DeepSeek -> Groq. Devuelve dict via ok()/error()."""
+    """Prueba Gemini -> Groq -> OpenAI -> DeepSeek opt-in via ok()/error()."""
     if not prompt or not isinstance(prompt, str):
         return error("E_INVALID", "prompt (str) es requerido")
     intentos = []
-
-    openai_key = os.environ.get(OPENAI_API_KEY_ENV)
-    if openai_key:
-        ok_, r = llm_call(OPENAI_URL, openai_key, OPENAI_MODEL, prompt,
+    for prov in proveedores_activos():
+        key = os.environ.get(prov["api_key_env"])
+        if not key:
+            continue
+        ok_, r = llm_call(prov["url"], key, prov["modelo"], prompt,
                           timeout_s, max_tokens, user_agent)
         if ok_ and r and r.strip():
-            return ok({"proveedor": "openai", "modelo": OPENAI_MODEL,
+            return ok({"proveedor": prov["proveedor"], "modelo": prov["modelo"],
                        "texto": r, "intentos": intentos})
-        intentos.append({"proveedor": "openai", "error": r or "respuesta vacia"})
-
-    deepseek_key = os.environ.get(DEEPSEEK_API_KEY_ENV)
-    if deepseek_key:
-        ok_, r = llm_call(DEEPSEEK_URL, deepseek_key, DEEPSEEK_MODEL, prompt,
-                          timeout_s, max_tokens, user_agent)
-        if ok_ and r and r.strip():
-            return ok({"proveedor": "deepseek", "modelo": DEEPSEEK_MODEL,
-                       "texto": r, "intentos": intentos})
-        intentos.append({"proveedor": "deepseek", "error": r or "respuesta vacia"})
-
-    groq_key = os.environ.get(GROQ_API_KEY_ENV)
-    if groq_key:
-        ok_, r = llm_call(GROQ_URL, groq_key, GROQ_MODEL, prompt,
-                          timeout_s, max_tokens, user_agent)
-        if ok_ and r and r.strip():
-            return ok({"proveedor": "groq", "modelo": GROQ_MODEL,
-                       "texto": r, "intentos": intentos})
-        intentos.append({"proveedor": "groq", "error": r or "respuesta vacia"})
+        intentos.append({"proveedor": prov["proveedor"], "error": r or "respuesta vacia"})
 
     if not intentos:
-        return error("E_CONFIG", "no hay OPENAI_API_KEY, DEEPSEEK_API_KEY ni GROQ_API_KEY en el entorno")
+        return error("E_CONFIG", "no hay GEMINI_API_KEY, GROQ_API_KEY ni OPENAI_API_KEY en el entorno")
     return error("E_LLM", "todos los proveedores fallaron: " + json.dumps(intentos))
 
 
