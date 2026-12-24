@@ -13,7 +13,7 @@ def _json_response(resp):
 def test_root_lee_catalogo_real_del_registry():
     r = main.root()
     assert r["fundamentos"] == 14
-    assert r["skills"] == 34
+    assert r["skills"] == 36
     assert r["skills"] != 152
 
 

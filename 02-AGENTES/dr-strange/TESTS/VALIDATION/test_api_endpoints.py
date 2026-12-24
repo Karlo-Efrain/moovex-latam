@@ -15,7 +15,7 @@ def test_metrics_expone_catalogo_y_costos():
     assert r.status_code == 200
     data = r.json()
     assert data["fundamentos"] == 14
-    assert data["skills"] == 34
+    assert data["skills"] == 36
     assert "llm" in data and len(data["llm"]["cadena"]) == 3
     assert "costos" in data
     assert data["costos"]["limites"]["por_solicitud_por_defecto"] == 120000

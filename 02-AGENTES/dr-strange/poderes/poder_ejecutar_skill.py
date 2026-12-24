@@ -198,11 +198,43 @@ def poder_ejecutar_skill(params):
                         "Instalar primero su SKILL.md/SKILL.json completo." % (
                             skill.get("skill_id"), skill.get("slug") or skill.get("name")))
     entrada = _texto_entrada(params)
-    if not entrada:
+    try:
+        from motor import deterministas as _det_previo
+        es_determinista = skill.get("skill_id") in _det_previo.HANDLERS
+    except ImportError:
+        es_determinista = False
+    if not entrada and not es_determinista:
         return C._error("E_INVALID", "falta entrada/datos/consulta para ejecutar la skill")
     if len(entrada) > 50000:
         return C._error("E_INVALID", "entrada demasiado larga (max 50000 caracteres)")
     fundamento = _fundamento(skill)
+    # Skills deterministas: se ejecutan en Python puro, sin llamar al LLM ni a red.
+    try:
+        from motor import deterministas
+        if skill.get("skill_id") in deterministas.HANDLERS:
+            try:
+                resultado = deterministas.HANDLERS[skill["skill_id"]](params, entrada)
+            except deterministas.ErrorCalculo as exc:
+                return C._error("E_INVALID", str(exc))
+            data = {
+                "skill_id": skill.get("skill_id"), "skill": skill.get("name"),
+                "slug": skill.get("slug"), "fundamento_id": skill.get("foundation_id"),
+                "fundamento": fundamento.get("titulo", skill.get("foundation")),
+                "resultado": resultado, "proveedor": "deterministico", "modelo": "python_stdlib",
+                "usage": {"prompt_tokens": 0, "completion_tokens": 0,
+                          "total_tokens": 0, "cached_tokens": 0},
+                "usage_total": {"prompt_tokens": 0, "completion_tokens": 0,
+                                "total_tokens": 0, "cached_tokens": 0},
+                "usar_herramientas": False, "herramientas_habilitadas": [],
+                "herramientas_usadas": [], "rondas_llm": 0,
+                "implementacion": "ejecutar_skill_determinista_v1",
+                "determinista": True, "real_execution": False, "estado": "ejecutada",
+                "limitaciones": ["Cálculo determinista con datos aportados; no verifica la fuente externa.",
+                                  "No es asesoramiento financiero ni ejecuta operaciones."],
+            }
+            return C._ok(data)
+    except ImportError:
+        pass
     md = ""
     try:
         p = Path(skill["_md"])

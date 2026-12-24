@@ -1,0 +1,42 @@
+{
+  "skill_id": "DRS-10-002",
+  "name": "deterministic_position_sizing",
+  "foundation_id": "DRS-10",
+  "foundation": "QUANTITATIVE_INTELLIGENCE",
+  "display_name": "Dimensionamiento Determinista de Posición",
+  "slug": "deterministic_position_sizing",
+  "purpose": "Calcular unidades, valor de posición, pérdida máxima en stop y riesgo efectivo a partir de capital, entrada, stop y riesgo porcentual, con Python puro y sin LLM.",
+  "description": "Calculadora determinista de tamaño de posición y riesgo; no ejecuta órdenes ni incluye comisiones o slippage.",
+  "inputs": [
+    "capital",
+    "precio_entrada",
+    "precio_stop",
+    "riesgo_pct default 1.0",
+    "direccion long|short default long",
+    "max_exposicion_pct opcional",
+    "objetivo_precio opcional"
+  ],
+  "outputs": [
+    "unidades",
+    "valor_posicion",
+    "perdida_maxima_en_stop",
+    "riesgo_efectivo_pct",
+    "exposicion_pct",
+    "r_multiple_bruto opcional",
+    "metodo"
+  ],
+  "dependencies": [],
+  "validation_required": true,
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  },
+  "logging": true,
+  "version": "1.0.0",
+  "status": "ACTIVE",
+  "spec_status": "completa",
+  "implemented": true,
+  "implementation": "ejecutar_skill_determinista_v1",
+  "documentation": "SKILL.md"
+}

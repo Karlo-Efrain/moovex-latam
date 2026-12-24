@@ -1,0 +1,37 @@
+{
+  "skill_id": "DRS-10-001",
+  "name": "deterministic_financial_metrics",
+  "foundation_id": "DRS-10",
+  "foundation": "QUANTITATIVE_INTELLIGENCE",
+  "display_name": "Métricas Financieras Deterministas",
+  "slug": "deterministic_financial_metrics",
+  "purpose": "Calcular retorno total, volatilidad anualizada, máximo drawdown, SMA20, SMA50 y RSI14 Wilder desde una serie de precios conocida usando Python puro, sin LLM ni red.",
+  "description": "Motor determinista de métricas descriptivas de precios; no predice ni ejecuta operaciones.",
+  "inputs": [
+    "precios (lista de al menos 2 precios positivos)",
+    "periodos_anuales opcional, default 365"
+  ],
+  "outputs": [
+    "retorno_total_pct",
+    "volatilidad_log_anualizada_pct",
+    "max_drawdown_pct",
+    "sma20",
+    "sma50",
+    "rsi14_wilder",
+    "metodo"
+  ],
+  "dependencies": [],
+  "validation_required": true,
+  "permissions": {
+    "analysis": true,
+    "simulation": true,
+    "real_execution": false
+  },
+  "logging": true,
+  "version": "1.0.0",
+  "status": "ACTIVE",
+  "spec_status": "completa",
+  "implemented": true,
+  "implementation": "ejecutar_skill_determinista_v1",
+  "documentation": "SKILL.md"
+}

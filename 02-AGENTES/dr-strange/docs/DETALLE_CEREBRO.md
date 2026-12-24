@@ -69,4 +69,7 @@ DRS-01 tiene 7 skills activas; DRS-02 tiene 2; DRS-03 tiene 2; DRS-04 tiene 5; D
 
 - Base: `consultar_llm`, `ejecutar_skill`, `historico_activos`, `estado_fundamento`, `listar_fundamentos`, `listar_skills`, `consultar_investigacion`, `consultar_memoria`, `gestionar_aprendizaje`, `gestionar_costos`.
 - Datos: 14 conectores públicos en `poderes/datos/`.
-- `listar_skills` devuelve solo las 34 skills reales; las fichas mínimas archivadas no aparecen.
+- `listar_skills` devuelve solo las 36 skills reales; las fichas mínimas archivadas no aparecen.
+
+
+**A-02 determinismo:** contiene 2 skills deterministas nuevas, `DRS-10-001 deterministic_financial_metrics` y `DRS-10-002 deterministic_position_sizing`, que se ejecutan en Python puro sin LLM ni red. Siguen sin ejecución real.

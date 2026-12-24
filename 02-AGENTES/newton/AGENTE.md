@@ -39,7 +39,7 @@ el token en una de estas formas:
 - campo `"token"` en el body JSON
 
 Tokens aceptados: `NEWTON_TOKEN` y `MOOVEX_AGENTS_TOKEN` (leídos de
-`/etc/moovex-einstein.env`). Sin `NEWTON_AUTH` activo, los tokens no
+`/etc/moovex-newton.env`). Sin `NEWTON_AUTH` activo, los tokens no
 bloquean nada.
 
 ### Para cerebros futuros
@@ -52,9 +52,11 @@ Un cerebro nuevo que necesite llamar a Newton debe:
    `X-Newton-Token`, `X-Bus-Token`, `Authorization: Bearer`,
    `?token=`, o `"token"` en el body JSON.
 
-`MOOVEX_AGENTS_TOKEN` es el token compartido entre cerebros: se agrega una
-sola vez en `/etc/moovex-einstein.env` y cualquier cerebro nuevo lo lee de
-su propio `EnvironmentFile`. Newton acepta cualquiera de los dos.
+`NEWTON_TOKEN` es propio de Newton. `MOOVEX_AGENTS_TOKEN` fue rotado y solo
+lo comparten Newton y MOOVNET (bus/worker) para llamar al API de Newton;
+ya no se guarda en `/etc/moovex-einstein.env`. Einstein no usa autenticación
+entrante. Para un cerebro nuevo se debe emitir una credencial propia, no reutilizar
+la de Einstein.
 
 Ejemplo mínimo en un cerebro nuevo:
 

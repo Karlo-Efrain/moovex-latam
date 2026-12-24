@@ -19,7 +19,7 @@ Servicio systemd: `moovex-newton.service`
 curl http://127.0.0.1:5107/health
 
 # El resto requiere token si NEWTON_TOKEN esta configurado:
-# export NEWTON_TOKEN=<token>   (esta en /etc/moovex-einstein.env)
+# export NEWTON_TOKEN=<token>   (esta en /etc/moovex-newton.env)
 curl -H "X-Newton-Token: $NEWTON_TOKEN" http://127.0.0.1:5107/cerebros
 curl -X POST http://127.0.0.1:5107/orden \
   -H 'Content-Type: application/json' \
@@ -49,3 +49,11 @@ Detalles y límites en `docs/PREMIUM_0.2.0.md`.
 - Presupuesto diario (`NEWTON_COST_DAILY_USD`, default 10): bloquea respaldo OpenAI si se agota.
 - Delegación real a Sherlock verificada con `brain_audit_engine`, pasando función y evidencia.
 - **110 pruebas**. Detalles en `docs/MADUREZ_0.3.0.md`.
+
+## Credenciales (M-06)
+
+- `NEWTON_TOKEN` es propio de Newton y vive en `/etc/moovex-newton.env`.
+- `MOOVEX_AGENTS_TOKEN` fue rotado y solo lo comparten Newton y MOOVNET (bus/worker)
+  para llamadas al API de Newton; ya no está en `/etc/moovex-einstein.env`.
+- Einstein no usa autenticación entrante y ya no recibe esas credenciales.
+- Los archivos son `root:opc 640`; nunca se imprimen valores.

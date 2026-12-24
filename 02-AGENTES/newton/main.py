@@ -20,6 +20,9 @@ from __future__ import annotations
 import json
 import os
 import sys
+import time
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -180,9 +183,15 @@ async def correlacionar_request(request: Request, call_next):
     """Acepta/genera request_id y lo propaga por API, logs, costo y delegacion."""
     rid, token = trazabilidad.set_request_id(
         request.headers.get("X-Request-ID") or request.headers.get("X-Correlation-ID"))
+    t0 = time.monotonic()
     try:
         response = await call_next(request)
         response.headers["X-Request-ID"] = rid
+        try:
+            logs.registrar_solicitud(rid, request.method, request.url.path,
+                                     response.status_code, (time.monotonic() - t0) * 1000.0)
+        except Exception:
+            pass
         return response
     finally:
         trazabilidad.reset(token)

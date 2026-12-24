@@ -15,7 +15,7 @@ def test_catalogo_lista_las_tres_nuevas():
     salida = catalogo.poder_listar_skills({})
     assert salida["status"] == "ok"
     ids = {x["skill_id"] for x in salida["data"]["skills"]}
-    assert salida["data"]["total"] == 34
+    assert salida["data"]["total"] == 36
     assert all(x in ids for x in NUEVAS)
 
 

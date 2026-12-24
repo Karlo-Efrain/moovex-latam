@@ -56,6 +56,14 @@ def auditar(accion, detalle=None):
     return entrada
 
 
+def registrar_solicitud(request_id, metodo, ruta, status, latencia_ms):
+    """Log HTTP transversal homologado; nunca guarda tokens ni cuerpos."""
+    entrada = {"ts": _ts(), "request_id": request_id, "metodo": metodo,
+               "ruta": ruta, "status": status, "latencia_ms": round(float(latencia_ms), 2)}
+    _append(os.path.join(LOGS_DIR, "solicitudes.jsonl"), entrada)
+    return entrada
+
+
 def ultimas(nombre="ordenes", limite=50):
     ruta = ORDENES if nombre == "ordenes" else AUDIT
     if not os.path.isfile(ruta):

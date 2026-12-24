@@ -32,7 +32,7 @@ def test_estado_general_doce_servicios_operativos(tmp_path, monkeypatch):
     assert ids == set(core.SERVICIOS)
     assert all(s["estado"] == "operativo_v1" for s in out["servicios"])
     by = {s["id"]: s for s in out["servicios"]}
-    assert by["skill_registry"]["total"] == 34
+    assert by["skill_registry"]["total"] == 36
     assert by["knowledge_engine"]["hipotesis"] == 2
     assert by["correlation_engine"]["series"] >= 2
     assert by["security_engine"]["roles_con_token"] == {

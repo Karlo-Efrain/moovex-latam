@@ -6,7 +6,7 @@ endpoint OpenAI-compatible. Ver `motor/llm.py` y `docs/LLM.md`.
 ## Qué existe
 
 - Estructura completa del cerebro (carpetas, subcarpetas, contratos).
-- Registries: fundamentos (14), skills activas (34), core (12 servicios OPERATIVO_V1).
+- Registries: fundamentos (14), skills activas (36), core (12 servicios OPERATIVO_V1).
 - Guardarraíles: gobernanza, permisos, límites de riesgo, validador.
 - **Motor LLM**: `motor/llm.py` (Gemini) + poder `consultar_llm`.
 - Servicio `moovex-dr-strange.service` **activo** (:5108).
@@ -22,7 +22,7 @@ endpoint OpenAI-compatible. Ver `motor/llm.py` y `docs/LLM.md`.
 | `consultar_memoria` | Lee el registro de decisiones v1: última consulta, tokens, herramientas y snapshots del bot paper |
 | `gestionar_aprendizaje` | Registra resultados, evaluación causal y lecciones con revisión obligatoria; no modifica skills ni bot |
 | `consultar_llm` | Consulta al motor Gemini (solo análisis) |
-| `ejecutar_skill` | Ejecuta las 34 skills activas con especificación completa |
+| `ejecutar_skill` | Ejecuta las 36 skills activas con especificación completa |
 | `datos_*` (14) | Conectores públicos de datos de mercado |
 
 ## Permisos
@@ -44,3 +44,6 @@ Los conectores de datos y la ejecución de skills ya están implementados.
 ```
 python3 TESTS/VALIDATION/validar_guardarrailes.py
 ```
+
+
+**A-02 determinismo:** contiene 2 skills deterministas nuevas, `DRS-10-001 deterministic_financial_metrics` y `DRS-10-002 deterministic_position_sizing`, que se ejecutan en Python puro sin LLM ni red. Siguen sin ejecución real.

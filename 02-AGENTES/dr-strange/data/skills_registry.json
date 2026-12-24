@@ -270,5 +270,21 @@
     "descripcion": "Skill maestra integradora de DRS-14. Construye y valida decisiones de inversión comparando alternativas bajo incertidumbre; no ejecuta órdenes ni sustituye DRS-04-011 o DRS-05-014.",
     "estado": "ACTIVE",
     "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "deterministic_financial_metrics": {
+    "id": "DRS-10-001",
+    "fundamento": "DRS-10",
+    "display_name": "Métricas Financieras Deterministas",
+    "descripcion": "Motor determinista de métricas descriptivas de precios; no predice ni ejecuta operaciones.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
+  },
+  "deterministic_position_sizing": {
+    "id": "DRS-10-002",
+    "fundamento": "DRS-10",
+    "display_name": "Dimensionamiento Determinista de Posición",
+    "descripcion": "Calculadora determinista de tamaño de posición y riesgo; no ejecuta órdenes ni incluye comisiones o slippage.",
+    "estado": "ACTIVE",
+    "fuente": "DR_STRANGE_FINANCIAL_SKILLS_REGISTRY.json"
   }
 }

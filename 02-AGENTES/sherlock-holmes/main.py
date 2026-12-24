@@ -5,10 +5,15 @@ No contiene acciones para iniciar, detener, reiniciar ni modificar servicios aje
 """
 from __future__ import annotations
 
+import json
+import os
 import time
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Dict, Optional
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
@@ -22,6 +27,34 @@ _INICIO = time.time()
 
 app = FastAPI(title="SHERLOCK HOLMES", version=VERSION,
               description="Cerebro forense digital de MOOVEX LATAM — investigacion no interventora")
+
+
+def _registrar_traza_http(request, response, rid, latencia_ms):
+    """Persiste la solicitud con su request_id; no guarda tokens ni cuerpos."""
+    if os.environ.get("PYTEST_CURRENT_TEST") and os.environ.get("MOOVEX_TRACE_FORCE") != "1":
+        return
+    try:
+        ruta = Path(os.environ.get("MOOVEX_TRACE_FILE") or (Path(__file__).resolve().parent / "logs" / "solicitudes.jsonl"))
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        entrada = {"ts": datetime.now(timezone.utc).isoformat(), "request_id": rid,
+                   "metodo": request.method, "ruta": request.url.path,
+                   "status": response.status_code, "latencia_ms": round(latencia_ms, 2)}
+        with ruta.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(entrada, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+
+@app.middleware("http")
+async def trazar_http(request: Request, call_next):
+    rid = (request.headers.get("X-Request-ID") or request.headers.get("X-Correlation-ID") or "").strip()
+    if not rid or len(rid) > 128:
+        rid = "ntn-" + uuid.uuid4().hex[:20]
+    t0 = time.monotonic()
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = rid
+    _registrar_traza_http(request, response, rid, (time.monotonic() - t0) * 1000.0)
+    return response
 
 
 class InvocarBody(BaseModel):

@@ -11,9 +11,11 @@
     "Validacion: separacion train/test, validacion temporal, walk-forward, data leakage, overfitting, comparacion con baseline, monitoreo de drift y reentrenamiento controlado"
   ],
   "skills": [
+    "deterministic_financial_metrics",
+    "deterministic_position_sizing",
     "quantitative_modeling_monte_carlo_ml"
   ],
-  "n_skills": 1,
+  "n_skills": 3,
   "directorio": "FOUNDATIONS/DRS-10_QUANTITATIVE_INTELLIGENCE",
   "reportes": [
     "DRS-R10"
